@@ -44,12 +44,44 @@
       max-width: 480px;
       display: flex;
       flex-direction: column;
-      gap: 16px;
+      gap: 14px;
+    }
+
+    /* Barra de Idiomas */
+    .lang-bar {
+      display: flex;
+      justify-content: center;
+      gap: 8px;
+      padding-top: 4px;
+    }
+
+    .lang-btn {
+      background: var(--card);
+      border: 1px solid var(--card-light);
+      border-radius: 10px;
+      padding: 6px 10px;
+      font-size: 1.25rem;
+      line-height: 1;
+      cursor: pointer;
+      opacity: 0.6;
+      transition: all 0.15s;
+    }
+
+    .lang-btn:hover {
+      opacity: 0.9;
+      transform: translateY(-1px);
+    }
+
+    .lang-btn.active {
+      opacity: 1;
+      border-color: var(--primary);
+      background: rgba(59, 130, 246, 0.2);
+      box-shadow: 0 0 0 1px var(--primary);
     }
 
     header {
       text-align: center;
-      padding: 8px 0;
+      padding: 4px 0 8px;
     }
 
     header h1 {
@@ -93,7 +125,7 @@
       border: 1px solid transparent;
       border-radius: 10px;
       padding: 10px 6px;
-      font-size: 0.85rem;
+      font-size: 0.82rem;
       font-weight: 600;
       cursor: pointer;
       transition: all 0.15s;
@@ -242,7 +274,7 @@
     }
 
     .sub-clock {
-      font-size: 1.1rem;
+      font-size: 1.05rem;
       color: var(--muted);
       margin-bottom: 16px;
     }
@@ -321,100 +353,110 @@
 </head>
 <body>
   <div class="container">
+    <!-- BARRA DE IDIOMAS -->
+    <div class="lang-bar" role="group" aria-label="Language selector">
+      <button class="lang-btn active" data-lang="pt" onclick="setLanguage('pt')" title="Português">🇧🇷</button>
+      <button class="lang-btn" data-lang="en" onclick="setLanguage('en')" title="English">🇺🇸</button>
+      <button class="lang-btn" data-lang="es" onclick="setLanguage('es')" title="Español">🇪🇸</button>
+      <button class="lang-btn" data-lang="de" onclick="setLanguage('de')" title="Deutsch">🇩🇪</button>
+      <button class="lang-btn" data-lang="fr" onclick="setLanguage('fr')" title="Français">🇫🇷</button>
+      <button class="lang-btn" data-lang="it" onclick="setLanguage('it')" title="Italiano">🇮🇹</button>
+    </div>
+
     <header>
-      <h1>Timer de Estudo</h1>
-      <p>Sessão fixa com sorteios aleatórios e pausas</p>
+      <h1 data-i18n="appTitle">Timer de Estudo</h1>
+      <p data-i18n="appSubtitle">Sessão fixa com sorteios aleatórios e pausas</p>
     </header>
 
     <!-- TELA DE CONFIGURAÇÃO -->
     <div id="setupView">
       <div class="card" style="margin-bottom: 14px;">
-        <div class="section-title">Presets Rápidos</div>
+        <div class="section-title" data-i18n="presetsTitle">Presets Rápidos</div>
         <div class="presets">
-          <button class="preset-btn" onclick="applyPreset(20, 30, 180, 2, 10, 1, this)">Curta 20m</button>
-          <button class="preset-btn" onclick="applyPreset(30, 30, 300, 3, 15, 2, this)">Padrão 30m</button>
-          <button class="preset-btn active" onclick="applyPreset(50, 60, 360, 4, 15, 2, this)">Bloco 50m</button>
+          <button class="preset-btn" data-i18n="presetShort" onclick="applyPreset(20, 30, 180, 2, 10, 1, this)">Curta 20m</button>
+          <button class="preset-btn" data-i18n="presetStd" onclick="applyPreset(30, 30, 300, 3, 15, 2, this)">Padrão 30m</button>
+          <button class="preset-btn active" data-i18n="presetLong" onclick="applyPreset(50, 60, 360, 4, 15, 2, this)">Bloco 50m</button>
         </div>
       </div>
 
       <div class="card" style="margin-bottom: 14px;">
-        <div class="section-title">Assunto 1 (Foco Principal)</div>
+        <div class="section-title" data-i18n="mainSection">Assunto 1 (Foco Principal)</div>
         <div class="form-group">
-          <label for="mainTopic">Nome do assunto</label>
-          <input type="text" id="mainTopic" value="Estudo Principal" placeholder="Ex: Leitura / Técnica" />
+          <label for="mainTopic" data-i18n="topicNameLabel">Nome do assunto</label>
+          <input type="text" id="mainTopic" value="Estudo Principal" />
         </div>
         <div class="form-group">
-          <label for="totalMinutes">Duração total da sessão (minutos)</label>
+          <label for="totalMinutes" data-i18n="totalMinLabel">Duração total da sessão (minutos)</label>
           <input type="number" id="totalMinutes" value="50" min="1" max="240" />
         </div>
       </div>
 
       <div class="card" style="margin-bottom: 14px;">
-        <div class="section-title">Assunto 2 (Desafio Aleatório)</div>
+        <div class="section-title" data-i18n="challengeSection">Assunto 2 (Desafio Aleatório)</div>
         <div class="form-group">
-          <label for="challengeTopic">Nome do desafio</label>
-          <input type="text" id="challengeTopic" value="Tocar a peça inteira" placeholder="Ex: Peça inteira / Escala" />
+          <label for="challengeTopic" data-i18n="challengeNameLabel">Nome do desafio</label>
+          <input type="text" id="challengeTopic" value="Tocar a peça inteira" />
         </div>
         <div class="row form-group">
           <div>
-            <label for="minSec">Mínimo (segundos)</label>
+            <label for="minSec" data-i18n="minSecLabel">Mínimo (segundos)</label>
             <input type="number" id="minSec" value="60" min="5" max="3600" />
           </div>
           <div>
-            <label for="maxSec">Máximo (segundos)</label>
+            <label for="maxSec" data-i18n="maxSecLabel">Máximo (segundos)</label>
             <input type="number" id="maxSec" value="360" min="10" max="3600" />
           </div>
         </div>
         <div class="form-group">
-          <label for="challengeCount">Quantidade de sorteios na sessão</label>
+          <label for="challengeCount" data-i18n="countLabel">Quantidade de sorteios na sessão</label>
           <input type="number" id="challengeCount" value="4" min="0" max="50" />
         </div>
       </div>
 
       <div class="card" style="margin-bottom: 14px;">
-        <div class="section-title">Pausas Programadas (dentro do tempo total)</div>
+        <div class="section-title" data-i18n="breaksSection">Pausas Programadas (dentro do tempo total)</div>
         <div class="row">
           <div>
-            <label for="breakInterval">A cada (minutos)</label>
+            <label for="breakInterval" data-i18n="breakEveryLabel">A cada (minutos)</label>
             <input type="number" id="breakInterval" value="15" min="0" max="120" />
           </div>
           <div>
-            <label for="breakDuration">Duração (minutos)</label>
+            <label for="breakDuration" data-i18n="breakDurLabel">Duração (minutos)</label>
             <input type="number" id="breakDuration" value="2" min="0" max="30" />
           </div>
         </div>
-        <p class="hint">Coloque 0 em "A cada" se não quiser pausas automáticas.</p>
+        <p class="hint" data-i18n="breakHint">Coloque 0 em "A cada" se não quiser pausas automáticas.</p>
       </div>
 
       <div class="card" style="margin-bottom: 16px;">
-        <div class="section-title">Sons dos Alarmes</div>
+        <div class="section-title" data-i18n="soundsSection">Sons dos Alarmes</div>
         <div class="form-group">
-          <label for="soundChallenge">Alerta do Assunto 2</label>
+          <label for="soundChallenge" data-i18n="soundChallengeLabel">Alerta do Assunto 2</label>
           <div class="sound-row">
             <select id="soundChallenge">
-              <option value="bell">Sino Claro</option>
-              <option value="doubleBeep">Duplo Bipe</option>
-              <option value="chord">Acorde Maior</option>
-              <option value="pulse">Pulso Digital</option>
+              <option value="bell" data-i18n="soundBell">Sino Claro</option>
+              <option value="doubleBeep" data-i18n="soundDoubleBeep">Duplo Bipe</option>
+              <option value="chord" data-i18n="soundChord">Acorde Maior</option>
+              <option value="pulse" data-i18n="soundPulse">Pulso Digital</option>
             </select>
-            <button class="btn-test" onclick="playSound(document.getElementById('soundChallenge').value)">Testar</button>
+            <button class="btn-test" data-i18n="btnTest" onclick="playSound(document.getElementById('soundChallenge').value)">Testar</button>
           </div>
         </div>
         <div class="form-group">
-          <label for="soundBreak">Pausa e Fim da Sessão</label>
+          <label for="soundBreak" data-i18n="soundBreakLabel">Pausa e Fim da Sessão</label>
           <div class="sound-row">
             <select id="soundBreak">
-              <option value="gong">Gong Suave</option>
-              <option value="chord">Acorde Maior</option>
-              <option value="bell">Sino Claro</option>
-              <option value="doubleBeep">Duplo Bipe</option>
+              <option value="gong" data-i18n="soundGong">Gong Suave</option>
+              <option value="chord" data-i18n="soundChord">Acorde Maior</option>
+              <option value="bell" data-i18n="soundBell">Sino Claro</option>
+              <option value="doubleBeep" data-i18n="soundDoubleBeep">Duplo Bipe</option>
             </select>
-            <button class="btn-test" onclick="playSound(document.getElementById('soundBreak').value)">Testar</button>
+            <button class="btn-test" data-i18n="btnTest" onclick="playSound(document.getElementById('soundBreak').value)">Testar</button>
           </div>
         </div>
       </div>
 
-      <button class="btn-primary" onclick="startSession()">Iniciar Sessão</button>
+      <button class="btn-primary" data-i18n="btnStart" onclick="startSession()">Iniciar Sessão</button>
     </div>
 
     <!-- TELA DA SESSÃO ATIVA -->
@@ -426,25 +468,25 @@
           <div id="mainClock" class="big-clock">50:00</div>
           <div id="subClock" class="sub-clock">Tempo restante da sessão</div>
 
-          <button id="doneBtn" class="btn-done hidden" onclick="finishChallenge()">
+          <button id="doneBtn" class="btn-done hidden" data-i18n="btnDone" onclick="finishChallenge()">
             Terminei
           </button>
         </div>
 
         <div class="stats-bar">
           <div class="stat-item">
-            <span>Sorteios feitos</span>
+            <span data-i18n="statDraws">Sorteios feitos</span>
             <strong id="drawsStat">0 / 4</strong>
           </div>
           <div class="stat-item">
-            <span>Próxima pausa</span>
+            <span data-i18n="statNextBreak">Próxima pausa</span>
             <strong id="nextBreakStat">15:00</strong>
           </div>
         </div>
 
         <div class="controls-row">
           <button id="pauseBtn" class="btn-secondary" onclick="togglePause()">Pausar</button>
-          <button class="btn-danger" onclick="stopSession()">Encerrar</button>
+          <button class="btn-danger" data-i18n="btnStop" onclick="stopSession()">Encerrar</button>
         </div>
       </div>
       <p id="wakeLockStatus" class="hint"></p>
@@ -452,324 +494,110 @@
   </div>
 
   <script>
-    // --- AUDIO ENGINE (Web Audio API) ---
-    let audioCtx = null;
-
-    function initAudio() {
-      if (!audioCtx) {
-        const AudioContext = window.AudioContext || window.webkitAudioContext;
-        audioCtx = new AudioContext();
-      }
-      if (audioCtx.state === 'suspended') {
-        audioCtx.resume();
-      }
-    }
-
-    function playTone(freq, startTime, duration, type = 'sine', volume = 0.3) {
-      const osc = audioCtx.createOscillator();
-      const gain = audioCtx.createGain();
-      osc.type = type;
-      osc.frequency.setValueAtTime(freq, startTime);
-
-      gain.gain.setValueAtTime(0.001, startTime);
-      gain.gain.exponentialRampToValueAtTime(volume, startTime + 0.02);
-      gain.gain.exponentialRampToValueAtTime(0.001, startTime + duration);
-
-      osc.connect(gain);
-      gain.connect(audioCtx.destination);
-      osc.start(startTime);
-      osc.stop(startTime + duration + 0.05);
-    }
-
-    function playSound(soundType) {
-      initAudio();
-      const now = audioCtx.currentTime;
-
-      if (soundType === 'bell') {
-        playTone(880, now, 1.2, 'sine', 0.35);
-        playTone(1760, now, 0.8, 'sine', 0.15);
-      } else if (soundType === 'doubleBeep') {
-        playTone(740, now, 0.18, 'triangle', 0.35);
-        playTone(987, now + 0.22, 0.25, 'triangle', 0.35);
-      } else if (soundType === 'chord') {
-        playTone(523.25, now, 1.2, 'sine', 0.22); // C5
-        playTone(659.25, now + 0.08, 1.2, 'sine', 0.22); // E5
-        playTone(783.99, now + 0.16, 1.4, 'sine', 0.22); // G5
-      } else if (soundType === 'pulse') {
-        playTone(600, now, 0.12, 'square', 0.15);
-        playTone(600, now + 0.18, 0.12, 'square', 0.15);
-        playTone(900, now + 0.36, 0.25, 'square', 0.18);
-      } else if (soundType === 'gong') {
-        playTone(220, now, 2.2, 'sine', 0.35);
-        playTone(330, now, 1.8, 'sine', 0.18);
-        playTone(440, now, 1.4, 'sine', 0.1);
-      }
-    }
-
-    // --- WAKE LOCK ---
-    let wakeLock = null;
-    async function requestWakeLock() {
-      const statusEl = document.getElementById('wakeLockStatus');
-      if ('wakeLock' in navigator) {
-        try {
-          wakeLock = await navigator.wakeLock.request('screen');
-          statusEl.textContent = 'Tela mantida acesa durante a sessão.';
-        } catch (err) {
-          statusEl.textContent = 'Dica: evite bloquear a tela do celular para o alarme não pausar.';
-        }
-      } else {
-        statusEl.textContent = 'Dica: mantenha a tela acesa durante o estudo.';
-      }
-    }
-
-    function releaseWakeLock() {
-      if (wakeLock) {
-        wakeLock.release().catch(() => {});
-        wakeLock = null;
-      }
-    }
-
-    // --- PRESETS ---
-    function applyPreset(totalMin, minS, maxS, count, brkInt, brkDur, btn) {
-      document.getElementById('totalMinutes').value = totalMin;
-      document.getElementById('minSec').value = minS;
-      document.getElementById('maxSec').value = maxS;
-      document.getElementById('challengeCount').value = count;
-      document.getElementById('breakInterval').value = brkInt;
-      document.getElementById('breakDuration').value = brkDur;
-
-      document.querySelectorAll('.preset-btn').forEach(b => b.classList.remove('active'));
-      if (btn) btn.classList.add('active');
-    }
-
-    // --- STATE ---
-    let timerInterval = null;
-    let state = {
-      running: false,
-      paused: false,
-      mode: 'main', // 'main' | 'challenge' | 'break' | 'finished'
-      mainTopic: '',
-      challengeTopic: '',
-      totalSecLeft: 0,
-      minChallengeSec: 60,
-      maxChallengeSec: 300,
-      totalChallenges: 4,
-      challengesDone: 0,
-      nextChallengeInSec: null,
-      breakIntervalSec: 0,
-      breakDurationSec: 0,
-      secUntilBreak: 0,
-      breakTimeLeft: 0,
-      breakPending: false,
-      soundChallenge: 'bell',
-      soundBreak: 'gong'
-    };
-
-    function formatTime(sec) {
-      const s = Math.max(0, Math.floor(sec));
-      const m = Math.floor(s / 60);
-      const r = s % 60;
-      return `${String(m).padStart(2, '0')}:${String(r).padStart(2, '0')}`;
-    }
-
-    function scheduleNextChallenge() {
-      if (state.challengesDone >= state.totalChallenges) {
-        state.nextChallengeInSec = null;
-        return;
-      }
-      const min = Math.min(state.minChallengeSec, state.maxChallengeSec);
-      const max = Math.max(state.minChallengeSec, state.maxChallengeSec);
-      state.nextChallengeInSec = Math.floor(Math.random() * (max - min + 1)) + min;
-    }
-
-    function startSession() {
-      initAudio();
-      requestWakeLock();
-
-      const totalMin = parseInt(document.getElementById('totalMinutes').value, 10) || 30;
-      const minS = parseInt(document.getElementById('minSec').value, 10) || 30;
-      const maxS = parseInt(document.getElementById('maxSec').value, 10) || 180;
-      const count = parseInt(document.getElementById('challengeCount').value, 10) || 0;
-      const brkInt = parseInt(document.getElementById('breakInterval').value, 10) || 0;
-      const brkDur = parseInt(document.getElementById('breakDuration').value, 10) || 0;
-
-      state = {
-        running: true,
-        paused: false,
-        mode: 'main',
-        mainTopic: document.getElementById('mainTopic').value.trim() || 'Assunto 1',
-        challengeTopic: document.getElementById('challengeTopic').value.trim() || 'Assunto 2',
-        totalSecLeft: totalMin * 60,
-        minChallengeSec: minS,
-        maxChallengeSec: maxS,
-        totalChallenges: count,
-        challengesDone: 0,
-        nextChallengeInSec: null,
-        breakIntervalSec: brkInt * 60,
-        breakDurationSec: brkDur * 60,
-        secUntilBreak: brkInt * 60,
-        breakTimeLeft: 0,
-        breakPending: false,
-        soundChallenge: document.getElementById('soundChallenge').value,
-        soundBreak: document.getElementById('soundBreak').value
-      };
-
-      scheduleNextChallenge();
-
-      document.getElementById('setupView').classList.add('hidden');
-      document.getElementById('sessionView').classList.remove('hidden');
-      document.getElementById('pauseBtn').textContent = 'Pausar';
-
-      renderUI();
-      clearInterval(timerInterval);
-      timerInterval = setInterval(tick, 1000);
-    }
-
-    function tick() {
-      if (!state.running || state.paused) return;
-
-      // Relógio principal (Modelo A: tempo total fixo)
-      state.totalSecLeft--;
-
-      if (state.totalSecLeft <= 0) {
-        finishSession();
-        return;
-      }
-
-      // Controle de Pausa
-      if (state.mode === 'break') {
-        state.breakTimeLeft--;
-        if (state.breakTimeLeft <= 0) {
-          playSound(state.soundBreak);
-          state.mode = 'main';
-          state.secUntilBreak = state.breakIntervalSec;
-        }
-      } else {
-        // Contagem para próxima pausa (tempo real tocando)
-        if (state.breakIntervalSec > 0 && state.breakDurationSec > 0) {
-          state.secUntilBreak--;
-          if (state.secUntilBreak <= 0) {
-            if (state.mode === 'challenge') {
-              // Não interrompe o Assunto 2; agenda para assim que clicar "Terminei"
-              state.breakPending = true;
-            } else {
-              startBreak();
-            }
-          }
-        }
-
-        // Contagem do sorteio aleatório (só roda durante o Assunto 1)
-        if (state.mode === 'main' && state.nextChallengeInSec !== null) {
-          state.nextChallengeInSec--;
-          if (state.nextChallengeInSec <= 0) {
-            triggerChallenge();
-          }
-        }
-      }
-
-      renderUI();
-    }
-
-    function triggerChallenge() {
-      state.mode = 'challenge';
-      state.challengesDone++;
-      playSound(state.soundChallenge);
-      renderUI();
-    }
-
-    function finishChallenge() {
-      if (state.mode !== 'challenge') return;
-      scheduleNextChallenge();
-
-      if (state.breakPending) {
-        state.breakPending = false;
-        startBreak();
-      } else {
-        state.mode = 'main';
-      }
-      renderUI();
-    }
-
-    function startBreak() {
-      state.mode = 'break';
-      state.breakTimeLeft = state.breakDurationSec;
-      playSound(state.soundBreak);
-      renderUI();
-    }
-
-    function finishSession() {
-      clearInterval(timerInterval);
-      state.running = false;
-      state.mode = 'finished';
-      state.totalSecLeft = 0;
-      playSound(state.soundBreak);
-      releaseWakeLock();
-      renderUI();
-    }
-
-    function togglePause() {
-      if (!state.running) return;
-      state.paused = !state.paused;
-      document.getElementById('pauseBtn').textContent = state.paused ? 'Retomar' : 'Pausar';
-      renderUI();
-    }
-
-    function stopSession() {
-      clearInterval(timerInterval);
-      state.running = false;
-      releaseWakeLock();
-      document.getElementById('sessionView').classList.add('hidden');
-      document.getElementById('setupView').classList.remove('hidden');
-    }
-
-    function renderUI() {
-      const card = document.getElementById('sessionCard');
-      const badge = document.getElementById('statusBadge');
-      const topicEl = document.getElementById('currentTopicDisplay');
-      const clockEl = document.getElementById('mainClock');
-      const subClockEl = document.getElementById('subClock');
-      const doneBtn = document.getElementById('doneBtn');
-
-      card.classList.remove('mode-main', 'mode-challenge', 'mode-break');
-      doneBtn.classList.add('hidden');
-
-      if (state.mode === 'main') {
-        card.classList.add('mode-main');
-        badge.textContent = state.paused ? 'Pausado' : 'Assunto 1';
-        topicEl.textContent = state.mainTopic;
-        clockEl.textContent = formatTime(state.totalSecLeft);
-        subClockEl.textContent = 'Tempo restante da sessão';
-      } else if (state.mode === 'challenge') {
-        card.classList.add('mode-challenge');
-        badge.textContent = 'Assunto 2 • Sorteado!';
-        topicEl.textContent = state.challengeTopic;
-        clockEl.textContent = formatTime(state.totalSecLeft);
-        subClockEl.textContent = state.breakPending
-          ? 'Pausa programada aguardando você terminar'
-          : 'Clique abaixo quando terminar de executar';
-        doneBtn.classList.remove('hidden');
-      } else if (state.mode === 'break') {
-        card.classList.add('mode-break');
-        badge.textContent = 'Pausa';
-        topicEl.textContent = 'Hora de descansar';
-        clockEl.textContent = formatTime(state.breakTimeLeft);
-        subClockEl.textContent = `Sessão total restante: ${formatTime(state.totalSecLeft)}`;
-      } else if (state.mode === 'finished') {
-        card.classList.add('mode-break');
-        badge.textContent = 'Concluído';
-        topicEl.textContent = 'Sessão finalizada!';
-        clockEl.textContent = '00:00';
-        subClockEl.textContent = 'Bom trabalho no estudo.';
-      }
-
-      document.getElementById('drawsStat').textContent = `${state.challengesDone} / ${state.totalChallenges}`;
-      if (state.breakIntervalSec > 0 && state.breakDurationSec > 0) {
-        document.getElementById('nextBreakStat').textContent =
-          state.mode === 'break' ? 'Em pausa' : formatTime(state.secUntilBreak);
-      } else {
-        document.getElementById('nextBreakStat').textContent = 'Desativada';
-      }
-    }
-  </script>
-</body>
-</html>
+    // --- TRADUÇÕES (i18n) ---
+    const translations = {
+      pt: {
+        appTitle: 'Timer de Estudo',
+        appSubtitle: 'Sessão fixa com sorteios aleatórios e pausas',
+        presetsTitle: 'Presets Rápidos',
+        presetShort: 'Curta 20m',
+        presetStd: 'Padrão 30m',
+        presetLong: 'Bloco 50m',
+        mainSection: 'Assunto 1 (Foco Principal)',
+        topicNameLabel: 'Nome do assunto',
+        defaultMainTopic: 'Estudo Principal',
+        mainPlaceholder: 'Ex: Leitura / Técnica',
+        totalMinLabel: 'Duração total da sessão (minutos)',
+        challengeSection: 'Assunto 2 (Desafio Aleatório)',
+        challengeNameLabel: 'Nome do desafio',
+        defaultChallengeTopic: 'Tocar a peça inteira',
+        challengePlaceholder: 'Ex: Peça inteira / Escala',
+        minSecLabel: 'Mínimo (segundos)',
+        maxSecLabel: 'Máximo (segundos)',
+        countLabel: 'Quantidade de sorteios na sessão',
+        breaksSection: 'Pausas Programadas (dentro do tempo total)',
+        breakEveryLabel: 'A cada (minutos)',
+        breakDurLabel: 'Duração (minutos)',
+        breakHint: 'Coloque 0 em "A cada" se não quiser pausas automáticas.',
+        soundsSection: 'Sons dos Alarmes',
+        soundChallengeLabel: 'Alerta do Assunto 2',
+        soundBreakLabel: 'Pausa e Fim da Sessão',
+        soundBell: 'Sino Claro',
+        soundDoubleBeep: 'Duplo Bipe',
+        soundChord: 'Acorde Maior',
+        soundPulse: 'Pulso Digital',
+        soundGong: 'Gong Suave',
+        btnTest: 'Testar',
+        btnStart: 'Iniciar Sessão',
+        btnDone: 'Terminei',
+        btnPause: 'Pausar',
+        btnResume: 'Retomar',
+        btnStop: 'Encerrar',
+        statDraws: 'Sorteios feitos',
+        statNextBreak: 'Próxima pausa',
+        badgeMain: 'Assunto 1',
+        badgePaused: 'Pausado',
+        badgeChallenge: 'Assunto 2 • Sorteado!',
+        badgeBreak: 'Pausa',
+        badgeFinished: 'Concluído',
+        subMain: 'Tempo restante da sessão',
+        subChallenge: 'Clique abaixo quando terminar de executar',
+        subChallengeBreakPending: 'Pausa programada aguardando você terminar',
+        topicBreak: 'Hora de descansar',
+        subBreakPrefix: 'Sessão total restante:',
+        topicFinished: 'Sessão finalizada!',
+        subFinished: 'Bom trabalho no estudo.',
+        statusInBreak: 'Em pausa',
+        statusDisabled: 'Desativada',
+        wakeActive: 'Tela mantida acesa durante a sessão.',
+        wakeFallback: 'Dica: mantenha a tela acesa para o alarme não pausar.'
+      },
+      en: {
+        appTitle: 'Practice Timer',
+        appSubtitle: 'Fixed session with random prompts & breaks',
+        presetsTitle: 'Quick Presets',
+        presetShort: 'Short 20m',
+        presetStd: 'Standard 30m',
+        presetLong: 'Block 50m',
+        mainSection: 'Topic 1 (Main Focus)',
+        topicNameLabel: 'Topic name',
+        defaultMainTopic: 'Main Practice',
+        mainPlaceholder: 'e.g. Sight-reading / Technique',
+        totalMinLabel: 'Total session duration (minutes)',
+        challengeSection: 'Topic 2 (Random Challenge)',
+        challengeNameLabel: 'Challenge name',
+        defaultChallengeTopic: 'Play the whole piece',
+        challengePlaceholder: 'e.g. Whole piece / Scale',
+        minSecLabel: 'Minimum (seconds)',
+        maxSecLabel: 'Maximum (seconds)',
+        countLabel: 'Number of random prompts',
+        breaksSection: 'Scheduled Breaks (inside total time)',
+        breakEveryLabel: 'Every (minutes)',
+        breakDurLabel: 'Duration (minutes)',
+        breakHint: 'Set "Every" to 0 to disable automatic breaks.',
+        soundsSection: 'Alarm Sounds',
+        soundChallengeLabel: 'Topic 2 Alert',
+        soundBreakLabel: 'Break & End of Session',
+        soundBell: 'Clear Bell',
+        soundDoubleBeep: 'Double Beep',
+        soundChord: 'Major Chord',
+        soundPulse: 'Digital Pulse',
+        soundGong: 'Soft Gong',
+        btnTest: 'Test',
+        btnStart: 'Start Session',
+        btnDone: 'Done',
+        btnPause: 'Pause',
+        btnResume: 'Resume',
+        btnStop: 'Stop',
+        statDraws: 'Prompts done',
+        statNextBreak: 'Next break',
+        badgeMain: 'Topic 1',
+        badgePaused: 'Paused',
+        badgeChallenge: 'Topic 2 • Triggered!',
+        badgeBreak: 'Break',
+        badgeFinished: 'Completed',
+        subMain: 'Remaining session time',
+        subChallenge: 'Click below when you finish playing',
+        subChallengeBreakPending: 'Scheduled break waiting for you to finish',
+        topicBreak: 'Time to rest',
+        subBreakPrefix: 'Total session remaining
