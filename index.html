@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>Timer de Estudo Aleatório</title>
+  <title>Timer de Estudo</title>
   <style>
     :root {
       --bg: #0f172a;
@@ -165,6 +165,12 @@
       outline: none;
     }
 
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--primary);
+      cursor: pointer;
+    }
+
     input:focus, select:focus {
       border-color: var(--primary);
     }
@@ -193,6 +199,86 @@
       font-size: 0.85rem;
       font-weight: 600;
       cursor: pointer;
+      white-space: nowrap;
+    }
+
+    /* Cards independentes de BPM por assunto */
+    .metro-topic-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .metro-topic-card {
+      background: rgba(15, 23, 42, 0.65);
+      border: 1px solid var(--card-light);
+      border-radius: 12px;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .metro-topic-card.topic-main {
+      border-top: 2px solid var(--primary);
+    }
+
+    .metro-topic-card.topic-chal {
+      border-top: 2px solid var(--alert);
+    }
+
+    .check-inline {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.86rem;
+      font-weight: 600;
+      color: var(--text);
+      cursor: pointer;
+      user-select: none;
+      margin-bottom: 0;
+    }
+
+    .check-inline input[type="checkbox"] {
+      width: 17px;
+      height: 17px;
+      accent-color: var(--primary);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .topic-chal .check-inline input[type="checkbox"] {
+      accent-color: var(--alert);
+    }
+
+    .bpm-inline-wrap label {
+      font-size: 0.76rem;
+      margin-bottom: 4px;
+    }
+
+    .bpm-inline-wrap input[type="number"] {
+      padding: 8px 10px;
+      font-size: 0.95rem;
+      font-weight: 700;
+      text-align: center;
+    }
+
+    .vol-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 4px;
+    }
+
+    .vol-header label {
+      margin-bottom: 0;
+    }
+
+    .vol-val {
+      font-size: 0.82rem;
+      color: var(--text);
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
     }
 
     .btn-primary {
@@ -285,8 +371,9 @@
       background: rgba(15, 23, 42, 0.6);
       border-radius: 10px;
       padding: 12px;
-      margin: 16px 0;
+      margin: 14px 0;
       font-size: 0.85rem;
+      text-align: center;
     }
 
     .stat-item span {
@@ -298,6 +385,128 @@
     .stat-item strong {
       font-size: 1rem;
       color: var(--text);
+    }
+
+    /* Painel do Metrônomo na Sessão */
+    .metro-box {
+      background: rgba(15, 23, 42, 0.65);
+      border: 1px solid var(--card-light);
+      border-radius: 12px;
+      padding: 14px;
+      margin: 14px 0;
+    }
+
+    .metro-box-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+
+    .metro-box-title {
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+      font-weight: 700;
+    }
+
+    .beat-dots {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 6px;
+      margin-bottom: 10px;
+      min-height: 16px;
+    }
+
+    .beat-dot {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: var(--card-light);
+      transition: transform 0.06s ease, background-color 0.06s ease;
+    }
+
+    .beat-dot.active {
+      background: var(--primary);
+      transform: scale(1.2);
+    }
+
+    .beat-dot.active-accent {
+      background: var(--alert);
+      transform: scale(1.3);
+    }
+
+    .bpm-controls {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+
+    .bpm-step-btn {
+      background: var(--card-light);
+      color: var(--text);
+      border: none;
+      border-radius: 8px;
+      min-width: 40px;
+      height: 38px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .bpm-step-btn:active {
+      transform: scale(0.95);
+    }
+
+    .bpm-value {
+      min-width: 82px;
+      text-align: center;
+      font-size: 1.15rem;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .metro-toggles {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .metro-topic-btn {
+      background: var(--card);
+      color: var(--muted);
+      border: 1px solid var(--card-light);
+      border-radius: 10px;
+      padding: 10px 8px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s;
+      text-align: center;
+      line-height: 1.3;
+    }
+
+    .metro-topic-btn.is-on-main {
+      background: rgba(59, 130, 246, 0.22);
+      border-color: var(--primary);
+      color: #93c5fd;
+    }
+
+    .metro-topic-btn.is-on-chal {
+      background: rgba(245, 158, 11, 0.22);
+      border-color: var(--alert);
+      color: #fcd34d;
+    }
+
+    .metro-break-note {
+      font-size: 0.78rem;
+      color: var(--muted);
+      text-align: center;
+      margin-top: 8px;
     }
 
     .btn-done {
@@ -428,6 +637,95 @@
         <p class="hint" data-i18n="breakHint">Coloque 0 em "A cada" se não quiser pausas automáticas.</p>
       </div>
 
+      <!-- METRÔNOMO -->
+      <div class="card" style="margin-bottom: 14px;">
+        <div class="section-title" data-i18n="metroSection">Metrônomo (opcional)</div>
+        <div class="form-group">
+          <label data-i18n="metroPerTopicTitle">Ativar e definir andamento por assunto:</label>
+          <div class="metro-topic-grid">
+            <div class="metro-topic-card topic-main">
+              <label class="check-inline">
+                <input type="checkbox" id="metroOnMain" />
+                <span data-i18n="metroUseMain">Assunto 1</span>
+              </label>
+              <div class="bpm-inline-wrap">
+                <label for="metroBpmMain" data-i18n="metroBpmShort">BPM</label>
+                <input type="number" id="metroBpmMain" value="80" min="20" max="300" />
+              </div>
+            </div>
+
+            <div class="metro-topic-card topic-chal">
+              <label class="check-inline">
+                <input type="checkbox" id="metroOnChallenge" />
+                <span data-i18n="metroUseChallenge">Assunto 2</span>
+              </label>
+              <div class="bpm-inline-wrap">
+                <label for="metroBpmChallenge" data-i18n="metroBpmShort">BPM</label>
+                <input type="number" id="metroBpmChallenge" value="100" min="20" max="300" />
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="row form-group">
+          <div>
+            <label for="metroBeats" data-i18n="metroBeatsLabel">Tempos / compasso</label>
+            <select id="metroBeats">
+              <option value="1">1</option>
+              <option value="2">2</option>
+              <option value="3">3</option>
+              <option value="4" selected>4</option>
+              <option value="5">5</option>
+              <option value="6">6</option>
+              <option value="7">7</option>
+              <option value="8">8</option>
+              <option value="9">9</option>
+              <option value="10">10</option>
+              <option value="11">11</option>
+              <option value="12">12</option>
+            </select>
+          </div>
+          <div>
+            <label for="metroSub" data-i18n="metroSubLabel">Subdivisão</label>
+            <select id="metroSub">
+              <option value="1" data-i18n="sub1">1 (Semínima)</option>
+              <option value="2" data-i18n="sub2">2 (Colcheias)</option>
+              <option value="3" data-i18n="sub3">3 (Tercinas)</option>
+              <option value="4" data-i18n="sub4">4 (Semicolcheias)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="check-inline" style="font-weight: 500;">
+            <input type="checkbox" id="metroAccent" checked />
+            <span data-i18n="metroAccentLabel">Acentuar 1º tempo</span>
+          </label>
+        </div>
+
+        <div class="form-group">
+          <label for="metroSound" data-i18n="metroSoundLabel">Som do clique</label>
+          <div class="sound-row">
+            <select id="metroSound">
+              <option value="wood" data-i18n="metroWood">Madeira (Woodblock)</option>
+              <option value="click" data-i18n="metroClick">Clique seco</option>
+              <option value="beep" data-i18n="metroBeep">Bipe</option>
+            </select>
+            <button class="btn-test" data-i18n="btnTest" onclick="previewMetronome()">Testar</button>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <div class="vol-header">
+            <label for="metroVol" data-i18n="metroVolLabel">Volume do metrônomo</label>
+            <span id="metroVolVal" class="vol-val">70%</span>
+          </div>
+          <input type="range" id="metroVol" min="0.1" max="1" step="0.05" value="0.7" oninput="updateVolDisplay()" />
+        </div>
+
+        <p class="hint" data-i18n="metroBpmHint">Você também pode ligar/desligar e ajustar o BPM de cada assunto durante a sessão.</p>
+      </div>
+
       <div class="card" style="margin-bottom: 16px;">
         <div class="section-title" data-i18n="soundsSection">Sons dos Alarmes</div>
         <div class="form-group">
@@ -471,6 +769,33 @@
           <button id="doneBtn" class="btn-done hidden" data-i18n="btnDone" onclick="finishChallenge()">
             Terminei
           </button>
+        </div>
+
+        <!-- CONTROLE DO METRÔNOMO NA SESSÃO -->
+        <div id="sessionMetroBox" class="metro-box">
+          <div class="metro-box-header">
+            <span id="metroBoxTitle" class="metro-box-title">Metrônomo • Assunto 1</span>
+            <span id="metroBeatInfo" class="metro-box-title">4/4</span>
+          </div>
+
+          <div id="beatDots" class="beat-dots"></div>
+
+          <div class="bpm-controls">
+            <button class="bpm-step-btn" onclick="adjustBpm(-5)">-5</button>
+            <button class="bpm-step-btn" onclick="adjustBpm(-1)">-1</button>
+            <div id="sessionBpmDisplay" class="bpm-value">80 BPM</div>
+            <button class="bpm-step-btn" onclick="adjustBpm(1)">+1</button>
+            <button class="bpm-step-btn" onclick="adjustBpm(5)">+5</button>
+          </div>
+
+          <div class="metro-toggles">
+            <button id="sessionMetroMainBtn" class="metro-topic-btn" onclick="toggleMetroTopic('main')">Assunto 1: OFF • 80</button>
+            <button id="sessionMetroChalBtn" class="metro-topic-btn" onclick="toggleMetroTopic('challenge')">Assunto 2: OFF • 100</button>
+          </div>
+
+          <div id="metroBreakNote" class="metro-break-note hidden" data-i18n="metroBreakNote">
+            Metrônomo pausado durante o descanso
+          </div>
         </div>
 
         <div class="stats-bar">
@@ -519,6 +844,28 @@
         breakEveryLabel: 'A cada (minutos)',
         breakDurLabel: 'Duração (minutos)',
         breakHint: 'Coloque 0 em "A cada" se não quiser pausas automáticas.',
+        metroSection: 'Metrônomo (opcional)',
+        metroPerTopicTitle: 'Ativar e definir andamento por assunto:',
+        metroUseMain: 'Assunto 1',
+        metroUseChallenge: 'Assunto 2',
+        metroBpmShort: 'Andamento (BPM)',
+        metroBeatsLabel: 'Tempos / compasso',
+        metroSubLabel: 'Subdivisão',
+        sub1: '1 (Semínima)',
+        sub2: '2 (Colcheias)',
+        sub3: '3 (Tercinas)',
+        sub4: '4 (Semicolcheias)',
+        metroAccentLabel: 'Acentuar 1º tempo',
+        metroSoundLabel: 'Som do clique',
+        metroWood: 'Madeira (Woodblock)',
+        metroClick: 'Clique seco',
+        metroBeep: 'Bipe',
+        metroVolLabel: 'Volume do metrônomo',
+        metroBpmHint: 'Você também pode ligar/desligar e ajustar o BPM de cada assunto durante a sessão.',
+        metroLabelShort: 'Metrônomo',
+        metroBreakNote: 'Metrônomo pausado durante o descanso',
+        stateOn: 'ON',
+        stateOff: 'OFF',
         soundsSection: 'Sons dos Alarmes',
         soundChallengeLabel: 'Alerta do Assunto 2',
         soundBreakLabel: 'Pausa e Fim da Sessão',
@@ -575,6 +922,28 @@
         breakEveryLabel: 'Every (minutes)',
         breakDurLabel: 'Duration (minutes)',
         breakHint: 'Set "Every" to 0 to disable automatic breaks.',
+        metroSection: 'Metronome (optional)',
+        metroPerTopicTitle: 'Enable and set tempo per topic:',
+        metroUseMain: 'Topic 1',
+        metroUseChallenge: 'Topic 2',
+        metroBpmShort: 'Tempo (BPM)',
+        metroBeatsLabel: 'Beats / bar',
+        metroSubLabel: 'Subdivision',
+        sub1: '1 (Quarter)',
+        sub2: '2 (Eighths)',
+        sub3: '3 (Triplets)',
+        sub4: '4 (Sixteenths)',
+        metroAccentLabel: 'Accent beat 1',
+        metroSoundLabel: 'Click sound',
+        metroWood: 'Woodblock',
+        metroClick: 'Crisp Click',
+        metroBeep: 'Beep',
+        metroVolLabel: 'Metronome volume',
+        metroBpmHint: 'You can also toggle it and adjust each topic’s BPM during the session.',
+        metroLabelShort: 'Metronome',
+        metroBreakNote: 'Metronome paused during break',
+        stateOn: 'ON',
+        stateOff: 'OFF',
         soundsSection: 'Alarm Sounds',
         soundChallengeLabel: 'Topic 2 Alert',
         soundBreakLabel: 'Break & End of Session',
@@ -631,6 +1000,28 @@
         breakEveryLabel: 'Cada (minutos)',
         breakDurLabel: 'Duración (minutos)',
         breakHint: 'Pon 0 en "Cada" si no deseas pausas automáticas.',
+        metroSection: 'Metrónomo (opcional)',
+        metroPerTopicTitle: 'Activar y definir tempo por tema:',
+        metroUseMain: 'Tema 1',
+        metroUseChallenge: 'Tema 2',
+        metroBpmShort: 'Tempo (BPM)',
+        metroBeatsLabel: 'Tiempos / compás',
+        metroSubLabel: 'Subdivisión',
+        sub1: '1 (Negra)',
+        sub2: '2 (Corcheas)',
+        sub3: '3 (Tresillos)',
+        sub4: '4 (Semicorcheas)',
+        metroAccentLabel: 'Acentuar tiempo 1',
+        metroSoundLabel: 'Sonido del clic',
+        metroWood: 'Madera (Woodblock)',
+        metroClick: 'Clic seco',
+        metroBeep: 'Pitido',
+        metroVolLabel: 'Volumen del metrónomo',
+        metroBpmHint: 'También puedes activarlo/desactivarlo y ajustar el BPM de cada tema en la sesión.',
+        metroLabelShort: 'Metrónomo',
+        metroBreakNote: 'Metrónomo en pausa durante el descanso',
+        stateOn: 'ON',
+        stateOff: 'OFF',
         soundsSection: 'Sonidos de Alarma',
         soundChallengeLabel: 'Alerta del Tema 2',
         soundBreakLabel: 'Pausa y Fin de Sesión',
@@ -687,6 +1078,28 @@
         breakEveryLabel: 'Alle (Minuten)',
         breakDurLabel: 'Dauer (Minuten)',
         breakHint: 'Gib 0 bei „Alle“ ein, um Pausen zu deaktivieren.',
+        metroSection: 'Metronom (optional)',
+        metroPerTopicTitle: 'Pro Thema aktivieren & Tempo festlegen:',
+        metroUseMain: 'Thema 1',
+        metroUseChallenge: 'Thema 2',
+        metroBpmShort: 'Tempo (BPM)',
+        metroBeatsLabel: 'Schläge / Takt',
+        metroSubLabel: 'Unterteilung',
+        sub1: '1 (Viertel)',
+        sub2: '2 (Achtel)',
+        sub3: '3 (Triolen)',
+        sub4: '4 (Sechzehntel)',
+        metroAccentLabel: '1. Schlag betonen',
+        metroSoundLabel: 'Klick-Ton',
+        metroWood: 'Holzblock',
+        metroClick: 'Kurzer Klick',
+        metroBeep: 'Piepton',
+        metroVolLabel: 'Metronom-Lautstärke',
+        metroBpmHint: 'Ein-/Ausschalten und BPM pro Thema sind auch während der Sitzung anpassbar.',
+        metroLabelShort: 'Metronom',
+        metroBreakNote: 'Metronom während der Pause gestoppt',
+        stateOn: 'AN',
+        stateOff: 'AUS',
         soundsSection: 'Alarmtöne',
         soundChallengeLabel: 'Signal für Thema 2',
         soundBreakLabel: 'Pause & Sitzungsende',
@@ -743,6 +1156,28 @@
         breakEveryLabel: 'Toutes les (minutes)',
         breakDurLabel: 'Durée (minutes)',
         breakHint: 'Mettez 0 dans « Toutes les » pour désactiver les pauses.',
+        metroSection: 'Métronome (optionnel)',
+        metroPerTopicTitle: 'Activer et régler le tempo par sujet :',
+        metroUseMain: 'Sujet 1',
+        metroUseChallenge: 'Sujet 2',
+        metroBpmShort: 'Tempo (BPM)',
+        metroBeatsLabel: 'Temps / mesure',
+        metroSubLabel: 'Subdivision',
+        sub1: '1 (Noire)',
+        sub2: '2 (Croches)',
+        sub3: '3 (Triolets)',
+        sub4: '4 (Doubles-croches)',
+        metroAccentLabel: 'Accentuer le 1er temps',
+        metroSoundLabel: 'Son du clic',
+        metroWood: 'Woodblock',
+        metroClick: 'Clic sec',
+        metroBeep: 'Bip',
+        metroVolLabel: 'Volume du métronome',
+        metroBpmHint: 'Vous pouvez aussi activer/couper et régler le BPM de chaque sujet en séance.',
+        metroLabelShort: 'Métronome',
+        metroBreakNote: 'Métronome en pause pendant le repos',
+        stateOn: 'ON',
+        stateOff: 'OFF',
         soundsSection: 'Sons des Alarmes',
         soundChallengeLabel: 'Alerte du Sujet 2',
         soundBreakLabel: 'Pause et Fin de Séance',
@@ -799,6 +1234,28 @@
         breakEveryLabel: 'Ogni (minuti)',
         breakDurLabel: 'Durata (minuti)',
         breakHint: 'Imposta 0 in "Ogni" per disattivare le pause automatiche.',
+        metroSection: 'Metronomo (opzionale)',
+        metroPerTopicTitle: 'Attiva e imposta il tempo per argomento:',
+        metroUseMain: 'Argomento 1',
+        metroUseChallenge: 'Argomento 2',
+        metroBpmShort: 'Tempo (BPM)',
+        metroBeatsLabel: 'Movimenti / battuta',
+        metroSubLabel: 'Suddivisione',
+        sub1: '1 (Semiminima)',
+        sub2: '2 (Crome)',
+        sub3: '3 (Terzine)',
+        sub4: '4 (Semicrome)',
+        metroAccentLabel: 'Accenta il 1º tempo',
+        metroSoundLabel: 'Suono del clic',
+        metroWood: 'Woodblock',
+        metroClick: 'Clic secco',
+        metroBeep: 'Bip',
+        metroVolLabel: 'Volume del metronomo',
+        metroBpmHint: 'Puoi anche attivarlo/disattivarlo e regolare i BPM di ogni argomento in sessione.',
+        metroLabelShort: 'Metronomo',
+        metroBreakNote: 'Metronomo in pausa durante il riposo',
+        stateOn: 'ON',
+        stateOff: 'OFF',
         soundsSection: 'Suoni degli Allarmi',
         soundChallengeLabel: 'Avviso Argomento 2',
         soundBreakLabel: 'Pausa e Fine Sessione',
@@ -834,8 +1291,11 @@
       }
     };
 
-    let currentLang = localStorage.getItem('mustimer_lang') || 'pt';
-    if (!translations[currentLang]) currentLang = 'pt';
+    let savedLang = 'pt';
+    try {
+      savedLang = localStorage.getItem('mustimer_lang') || 'pt';
+    } catch (e) {}
+    let currentLang = translations[savedLang] ? savedLang : 'pt';
 
     function t(key) {
       return translations[currentLang][key] || translations.pt[key] || key;
@@ -847,21 +1307,20 @@
       const oldDefaultsChal = Object.values(translations).map(tr => tr.defaultChallengeTopic);
 
       currentLang = lang;
-      localStorage.setItem('mustimer_lang', lang);
+      try {
+        localStorage.setItem('mustimer_lang', lang);
+      } catch (e) {}
       document.documentElement.lang = lang;
       document.title = t('appTitle');
 
-      // Atualiza botões de bandeira
       document.querySelectorAll('.lang-btn').forEach(btn => {
         btn.classList.toggle('active', btn.dataset.lang === lang);
       });
 
-      // Atualiza todos os textos estáticos
       document.querySelectorAll('[data-i18n]').forEach(el => {
         el.textContent = t(el.dataset.i18n);
       });
 
-      // Atualiza placeholders e valores padrão (se o usuário não personalizou)
       const mainInput = document.getElementById('mainTopic');
       const chalInput = document.getElementById('challengeTopic');
       mainInput.placeholder = t('mainPlaceholder');
@@ -874,7 +1333,6 @@
         chalInput.value = t('defaultChallengeTopic');
       }
 
-      // Atualiza tela da sessão se estiver ativa
       if (state.running || state.mode === 'finished') {
         document.getElementById('pauseBtn').textContent = state.paused ? t('btnResume') : t('btnPause');
         renderUI();
@@ -883,14 +1341,23 @@
 
     // --- AUDIO ENGINE (Web Audio API) ---
     let audioCtx = null;
+    let noiseBuffer = null;
 
     function initAudio() {
       if (!audioCtx) {
-        const AudioContext = window.AudioContext || window.webkitAudioContext;
-        audioCtx = new AudioContext();
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        audioCtx = new AudioContextClass();
       }
       if (audioCtx.state === 'suspended') {
-        audioCtx.resume();
+        audioCtx.resume().catch(() => {});
+      }
+      if (!noiseBuffer && audioCtx) {
+        const bufferSize = Math.floor(audioCtx.sampleRate * 0.05);
+        noiseBuffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+        const data = noiseBuffer.getChannelData(0);
+        for (let i = 0; i < bufferSize; i++) {
+          data[i] = Math.random() * 2 - 1;
+        }
       }
     }
 
@@ -900,8 +1367,9 @@
       osc.type = type;
       osc.frequency.setValueAtTime(freq, startTime);
 
+      const peak = Math.max(0.002, volume);
       gain.gain.setValueAtTime(0.001, startTime);
-      gain.gain.exponentialRampToValueAtTime(volume, startTime + 0.02);
+      gain.gain.exponentialRampToValueAtTime(peak, startTime + 0.02);
       gain.gain.exponentialRampToValueAtTime(0.001, startTime + duration);
 
       osc.connect(gain);
@@ -912,6 +1380,7 @@
 
     function playSound(soundType) {
       initAudio();
+      if (!audioCtx) return;
       const now = audioCtx.currentTime;
 
       if (soundType === 'bell') {
@@ -933,6 +1402,276 @@
         playTone(330, now, 1.8, 'sine', 0.18);
         playTone(440, now, 1.4, 'sine', 0.1);
       }
+    }
+
+    // --- METRONOME ENGINE (Web Audio lookahead scheduler) ---
+    let metroRunning = false;
+    let metroTimerId = null;
+    let metroNextNoteTime = 0;
+    let metroCurrentSubStep = 0;
+    let metroLastRunningBpm = null;
+    let metroVisualTimeouts = [];
+    const METRO_LOOKAHEAD_MS = 25.0;
+    const METRO_SCHEDULE_AHEAD_S = 0.1;
+
+    function clampNumber(val, min, max, fallback) {
+      const n = Number(val);
+      if (Number.isNaN(n)) return fallback;
+      return Math.min(max, Math.max(min, n));
+    }
+
+    function getActiveBpmTarget() {
+      return state.mode === 'challenge' ? 'challenge' : 'main';
+    }
+
+    function getActiveBpm() {
+      return getActiveBpmTarget() === 'challenge' ? state.metroBpmChallenge : state.metroBpmMain;
+    }
+
+    function updateVolDisplay() {
+      const vol = parseFloat(document.getElementById('metroVol').value) || 0.7;
+      document.getElementById('metroVolVal').textContent = `${Math.round(vol * 100)}%`;
+      if (state.running) {
+        state.metroVol = vol;
+      }
+    }
+
+    function scheduleMetroClick(time, level, soundType, volume) {
+      if (!audioCtx) return;
+      const volScale = level === 'accent' ? 1.0 : level === 'beat' ? 0.7 : 0.35;
+      const gainLevel = Math.max(0.002, volume * 0.65 * volScale);
+
+      if (soundType === 'click' && noiseBuffer) {
+        const src = audioCtx.createBufferSource();
+        src.buffer = noiseBuffer;
+        const filter = audioCtx.createBiquadFilter();
+        filter.type = 'bandpass';
+        filter.frequency.setValueAtTime(level === 'accent' ? 2200 : level === 'beat' ? 1500 : 1100, time);
+        filter.Q.setValueAtTime(level === 'sub' ? 2.2 : 1.6, time);
+
+        const gain = audioCtx.createGain();
+        const dur = level === 'accent' ? 0.025 : level === 'beat' ? 0.02 : 0.015;
+        gain.gain.setValueAtTime(gainLevel * 1.4, time);
+        gain.gain.exponentialRampToValueAtTime(0.001, time + dur);
+
+        src.connect(filter);
+        filter.connect(gain);
+        gain.connect(audioCtx.destination);
+        src.start(time);
+        src.stop(time + dur + 0.01);
+        return;
+      }
+
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      let freq = 820;
+      let dur = 0.04;
+      if (soundType === 'wood') {
+        osc.type = 'triangle';
+        freq = level === 'accent' ? 1180 : level === 'beat' ? 840 : 620;
+        dur = level === 'accent' ? 0.048 : level === 'beat' ? 0.04 : 0.028;
+      } else {
+        osc.type = 'sine';
+        freq = level === 'accent' ? 1320 : level === 'beat' ? 880 : 660;
+        dur = level === 'accent' ? 0.055 : level === 'beat' ? 0.045 : 0.03;
+      }
+
+      osc.frequency.setValueAtTime(freq, time);
+      gain.gain.setValueAtTime(0.001, time);
+      gain.gain.exponentialRampToValueAtTime(gainLevel, time + 0.003);
+      gain.gain.exponentialRampToValueAtTime(0.001, time + dur);
+
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start(time);
+      osc.stop(time + dur + 0.01);
+    }
+
+    function flashBeatDot(beatIndex, isAccent) {
+      const container = document.getElementById('beatDots');
+      if (!container) return;
+      const dots = container.querySelectorAll('.beat-dot');
+      dots.forEach(d => d.classList.remove('active', 'active-accent'));
+      const dot = dots[beatIndex];
+      if (!dot) return;
+      dot.classList.add(isAccent ? 'active-accent' : 'active');
+
+      const clearId = setTimeout(() => {
+        dot.classList.remove('active', 'active-accent');
+      }, 110);
+      metroVisualTimeouts.push(clearId);
+    }
+
+    function clearMetroVisualTimeouts() {
+      while (metroVisualTimeouts.length > 0) {
+        clearTimeout(metroVisualTimeouts.pop());
+      }
+      const container = document.getElementById('beatDots');
+      if (container) {
+        container.querySelectorAll('.beat-dot').forEach(d => d.classList.remove('active', 'active-accent'));
+      }
+    }
+
+    function metroScheduler() {
+      if (!metroRunning || !audioCtx) return;
+
+      const activeBpm = getActiveBpm();
+      metroLastRunningBpm = activeBpm;
+      const totalSteps = state.metroBeats * state.metroSub;
+
+      while (metroNextNoteTime < audioCtx.currentTime + METRO_SCHEDULE_AHEAD_S) {
+        const subIndex = metroCurrentSubStep % state.metroSub;
+        const beatIndex = Math.floor(metroCurrentSubStep / state.metroSub) % state.metroBeats;
+
+        let level = 'sub';
+        let isAccent = false;
+        if (subIndex === 0) {
+          isAccent = state.metroAccent && beatIndex === 0 && state.metroBeats > 1;
+          level = isAccent ? 'accent' : 'beat';
+        }
+
+        scheduleMetroClick(metroNextNoteTime, level, state.metroSound, state.metroVol);
+
+        if (subIndex === 0) {
+          const delayMs = Math.max(0, (metroNextNoteTime - audioCtx.currentTime) * 1000);
+          const capturedBeat = beatIndex;
+          const capturedAccent = isAccent;
+          const visId = setTimeout(() => {
+            if (!metroRunning) return;
+            flashBeatDot(capturedBeat, capturedAccent);
+          }, delayMs);
+          metroVisualTimeouts.push(visId);
+        }
+
+        const secondsPerBeat = 60.0 / activeBpm;
+        metroNextNoteTime += secondsPerBeat / state.metroSub;
+        metroCurrentSubStep = (metroCurrentSubStep + 1) % totalSteps;
+      }
+    }
+
+    function startMetronome(startDelaySec = 0.05) {
+      if (metroRunning) return;
+      initAudio();
+      if (!audioCtx) return;
+      metroRunning = true;
+      metroCurrentSubStep = 0;
+      metroLastRunningBpm = getActiveBpm();
+      metroNextNoteTime = audioCtx.currentTime + startDelaySec;
+      clearInterval(metroTimerId);
+      metroTimerId = setInterval(metroScheduler, METRO_LOOKAHEAD_MS);
+    }
+
+    function stopMetronome() {
+      metroRunning = false;
+      metroLastRunningBpm = null;
+      clearInterval(metroTimerId);
+      metroTimerId = null;
+      clearMetroVisualTimeouts();
+    }
+
+    function syncMetronome(isTopicTransition = false) {
+      const shouldRun =
+        state.running &&
+        !state.paused &&
+        ((state.mode === 'main' && state.metroOnMain) ||
+          (state.mode === 'challenge' && state.metroOnChallenge));
+
+      if (!shouldRun) {
+        stopMetronome();
+        return;
+      }
+
+      const targetBpm = getActiveBpm();
+
+      // Se trocou de assunto e o andamento é diferente, reinicia limpo no tempo 1
+      if (metroRunning && isTopicTransition && metroLastRunningBpm !== null && metroLastRunningBpm !== targetBpm) {
+        stopMetronome();
+        startMetronome(0.18);
+        return;
+      }
+
+      if (!metroRunning) {
+        startMetronome(isTopicTransition ? 0.18 : 0.05);
+      }
+    }
+
+    function previewMetronome() {
+      initAudio();
+      if (!audioCtx) return;
+      const bpm = clampNumber(parseInt(document.getElementById('metroBpmMain').value, 10), 20, 300, 80);
+      const beats = clampNumber(parseInt(document.getElementById('metroBeats').value, 10), 1, 12, 4);
+      const accent = document.getElementById('metroAccent').checked;
+      const sound = document.getElementById('metroSound').value;
+      const vol = clampNumber(parseFloat(document.getElementById('metroVol').value), 0.1, 1.0, 0.7);
+
+      const now = audioCtx.currentTime + 0.02;
+      const gap = clampNumber(60.0 / bpm, 0.22, 0.65, 0.5);
+      scheduleMetroClick(now, accent && beats > 1 ? 'accent' : 'beat', sound, vol);
+      scheduleMetroClick(now + gap, 'beat', sound, vol);
+    }
+
+    function toggleMetroTopic(target) {
+      if (target === 'main') {
+        state.metroOnMain = !state.metroOnMain;
+        document.getElementById('metroOnMain').checked = state.metroOnMain;
+      } else if (target === 'challenge') {
+        state.metroOnChallenge = !state.metroOnChallenge;
+        document.getElementById('metroOnChallenge').checked = state.metroOnChallenge;
+      }
+      syncMetronome(false);
+      renderMetroPanel();
+    }
+
+    function adjustBpm(delta) {
+      if (getActiveBpmTarget() === 'challenge') {
+        state.metroBpmChallenge = clampNumber(state.metroBpmChallenge + delta, 20, 300, 100);
+        document.getElementById('metroBpmChallenge').value = state.metroBpmChallenge;
+      } else {
+        state.metroBpmMain = clampNumber(state.metroBpmMain + delta, 20, 300, 80);
+        document.getElementById('metroBpmMain').value = state.metroBpmMain;
+      }
+      renderMetroPanel();
+    }
+
+    function buildBeatDots() {
+      const container = document.getElementById('beatDots');
+      if (!container) return;
+      container.innerHTML = '';
+      for (let i = 0; i < state.metroBeats; i++) {
+        const dot = document.createElement('span');
+        dot.className = 'beat-dot';
+        container.appendChild(dot);
+      }
+    }
+
+    function renderMetroPanel() {
+      const box = document.getElementById('sessionMetroBox');
+      const titleEl = document.getElementById('metroBoxTitle');
+      const mainBtn = document.getElementById('sessionMetroMainBtn');
+      const chalBtn = document.getElementById('sessionMetroChalBtn');
+      const bpmEl = document.getElementById('sessionBpmDisplay');
+      const infoEl = document.getElementById('metroBeatInfo');
+      const breakNote = document.getElementById('metroBreakNote');
+
+      if (state.mode === 'finished') {
+        box.classList.add('hidden');
+        return;
+      }
+      box.classList.remove('hidden');
+
+      const activeTarget = getActiveBpmTarget();
+      const activeTopicLabel = activeTarget === 'challenge' ? t('metroUseChallenge') : t('metroUseMain');
+      titleEl.textContent = `${t('metroLabelShort')} • ${activeTopicLabel}`;
+      bpmEl.textContent = `${getActiveBpm()} BPM`;
+      infoEl.textContent = `${state.metroBeats}/4 • x${state.metroSub}`;
+
+      mainBtn.textContent = `${t('metroUseMain')}: ${state.metroOnMain ? t('stateOn') : t('stateOff')} • ${state.metroBpmMain}`;
+      mainBtn.classList.toggle('is-on-main', state.metroOnMain);
+
+      chalBtn.textContent = `${t('metroUseChallenge')}: ${state.metroOnChallenge ? t('stateOn') : t('stateOff')} • ${state.metroBpmChallenge}`;
+      chalBtn.classList.toggle('is-on-chal', state.metroOnChallenge);
+
+      breakNote.classList.toggle('hidden', state.mode !== 'break');
     }
 
     // --- WAKE LOCK ---
@@ -957,6 +1696,12 @@
         wakeLock = null;
       }
     }
+
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible' && state.running) {
+        requestWakeLock();
+      }
+    });
 
     // --- PRESETS ---
     function applyPreset(totalMin, minS, maxS, count, brkInt, brkDur, btn) {
@@ -991,7 +1736,16 @@
       breakTimeLeft: 0,
       breakPending: false,
       soundChallenge: 'bell',
-      soundBreak: 'gong'
+      soundBreak: 'gong',
+      metroOnMain: false,
+      metroOnChallenge: false,
+      metroBpmMain: 80,
+      metroBpmChallenge: 100,
+      metroBeats: 4,
+      metroSub: 1,
+      metroAccent: true,
+      metroSound: 'wood',
+      metroVol: 0.7
     };
 
     function formatTime(sec) {
@@ -1022,6 +1776,12 @@
       const brkInt = parseInt(document.getElementById('breakInterval').value, 10) || 0;
       const brkDur = parseInt(document.getElementById('breakDuration').value, 10) || 0;
 
+      const metroBpmMain = clampNumber(parseInt(document.getElementById('metroBpmMain').value, 10), 20, 300, 80);
+      const metroBpmChallenge = clampNumber(parseInt(document.getElementById('metroBpmChallenge').value, 10), 20, 300, 100);
+      const metroBeats = clampNumber(parseInt(document.getElementById('metroBeats').value, 10), 1, 12, 4);
+      const metroSub = clampNumber(parseInt(document.getElementById('metroSub').value, 10), 1, 4, 1);
+      const metroVol = clampNumber(parseFloat(document.getElementById('metroVol').value), 0.1, 1.0, 0.7);
+
       state = {
         running: true,
         paused: false,
@@ -1040,16 +1800,28 @@
         breakTimeLeft: 0,
         breakPending: false,
         soundChallenge: document.getElementById('soundChallenge').value,
-        soundBreak: document.getElementById('soundBreak').value
+        soundBreak: document.getElementById('soundBreak').value,
+        metroOnMain: document.getElementById('metroOnMain').checked,
+        metroOnChallenge: document.getElementById('metroOnChallenge').checked,
+        metroBpmMain,
+        metroBpmChallenge,
+        metroBeats,
+        metroSub,
+        metroAccent: document.getElementById('metroAccent').checked,
+        metroSound: document.getElementById('metroSound').value,
+        metroVol
       };
 
       scheduleNextChallenge();
+      buildBeatDots();
 
       document.getElementById('setupView').classList.add('hidden');
       document.getElementById('sessionView').classList.remove('hidden');
       document.getElementById('pauseBtn').textContent = t('btnPause');
 
       renderUI();
+      syncMetronome(false);
+
       clearInterval(timerInterval);
       timerInterval = setInterval(tick, 1000);
     }
@@ -1070,6 +1842,7 @@
           playSound(state.soundBreak);
           state.mode = 'main';
           state.secUntilBreak = state.breakIntervalSec;
+          syncMetronome(true);
         }
       } else {
         if (state.breakIntervalSec > 0 && state.breakDurationSec > 0) {
@@ -1097,6 +1870,7 @@
     function triggerChallenge() {
       state.mode = 'challenge';
       state.challengesDone++;
+      syncMetronome(true);
       playSound(state.soundChallenge);
       renderUI();
     }
@@ -1110,6 +1884,7 @@
         startBreak();
       } else {
         state.mode = 'main';
+        syncMetronome(true);
       }
       renderUI();
     }
@@ -1117,6 +1892,7 @@
     function startBreak() {
       state.mode = 'break';
       state.breakTimeLeft = state.breakDurationSec;
+      syncMetronome(true);
       playSound(state.soundBreak);
       renderUI();
     }
@@ -1126,6 +1902,7 @@
       state.running = false;
       state.mode = 'finished';
       state.totalSecLeft = 0;
+      stopMetronome();
       playSound(state.soundBreak);
       releaseWakeLock();
       renderUI();
@@ -1135,6 +1912,7 @@
       if (!state.running) return;
       state.paused = !state.paused;
       document.getElementById('pauseBtn').textContent = state.paused ? t('btnResume') : t('btnPause');
+      syncMetronome(false);
       renderUI();
     }
 
@@ -1142,6 +1920,7 @@
       clearInterval(timerInterval);
       state.running = false;
       state.mode = 'main';
+      stopMetronome();
       releaseWakeLock();
       document.getElementById('sessionView').classList.add('hidden');
       document.getElementById('setupView').classList.remove('hidden');
@@ -1192,6 +1971,8 @@
       } else {
         document.getElementById('nextBreakStat').textContent = t('statusDisabled');
       }
+
+      renderMetroPanel();
     }
 
     // Inicializa com o idioma salvo
