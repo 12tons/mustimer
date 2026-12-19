@@ -51,6 +51,7 @@
       display: flex;
       flex-direction: column;
       gap: 14px;
+      padding-bottom: 24px;
     }
 
     /* Barra de Idiomas */
@@ -87,7 +88,7 @@
 
     header {
       text-align: center;
-      padding: 4px 0 8px;
+      padding: 2px 0 4px;
     }
 
     header h1 {
@@ -100,6 +101,35 @@
       font-size: 0.85rem;
       color: var(--muted);
       margin-top: 4px;
+    }
+
+    /* Navegação por Abas */
+    .nav-tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      background: var(--card);
+      padding: 5px;
+      border-radius: 12px;
+      border: 1px solid var(--card-light);
+    }
+
+    .nav-tab {
+      background: transparent;
+      color: var(--muted);
+      border: none;
+      border-radius: 9px;
+      padding: 9px 8px;
+      font-size: 0.86rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .nav-tab.active {
+      background: var(--primary);
+      color: #fff;
+      box-shadow: 0 2px 8px rgba(59, 130, 246, 0.35);
     }
 
     .card {
@@ -192,8 +222,10 @@
       gap: 8px;
     }
 
-    .sound-row select {
+    .sound-row select,
+    .sound-row input {
       flex: 1;
+      min-width: 0;
     }
 
     .btn-test {
@@ -206,6 +238,35 @@
       font-weight: 600;
       cursor: pointer;
       white-space: nowrap;
+    }
+
+    .btn-add-inline {
+      background: rgba(59, 130, 246, 0.22);
+      color: #93c5fd;
+      border: 1px solid rgba(59, 130, 246, 0.55);
+      border-radius: 10px;
+      min-width: 42px;
+      padding: 0 12px;
+      font-size: 1.15rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .quick-add-box {
+      margin-top: 8px;
+      padding: 10px;
+      border-radius: 10px;
+      background: rgba(15, 23, 42, 0.65);
+      border: 1px solid var(--card-light);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .quick-add-actions {
+      display: flex;
+      gap: 8px;
+      justify-content: flex-end;
     }
 
     /* Cards independentes de BPM por assunto */
@@ -304,11 +365,11 @@
       background: var(--primary-hover);
     }
 
-    /* Active Session View */
     .hidden {
       display: none !important;
     }
 
+    /* Active Session View */
     .status-badge {
       display: inline-block;
       padding: 6px 14px;
@@ -351,10 +412,11 @@
     }
 
     .current-topic {
-      font-size: 1.5rem;
+      font-size: 1.45rem;
       font-weight: 700;
       margin-bottom: 8px;
-      line-height: 1.2;
+      line-height: 1.25;
+      word-break: break-word;
     }
 
     .big-clock {
@@ -366,9 +428,21 @@
     }
 
     .sub-clock {
-      font-size: 1.05rem;
+      font-size: 1.02rem;
       color: var(--muted);
-      margin-bottom: 16px;
+      margin-bottom: 14px;
+    }
+
+    .saved-chip {
+      display: inline-block;
+      background: rgba(16, 185, 129, 0.18);
+      border: 1px solid rgba(16, 185, 129, 0.45);
+      color: #6ee7b7;
+      font-size: 0.76rem;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      margin-bottom: 6px;
     }
 
     .stats-bar {
@@ -407,6 +481,7 @@
       justify-content: space-between;
       align-items: center;
       margin-bottom: 10px;
+      gap: 8px;
     }
 
     .metro-box-title {
@@ -516,7 +591,7 @@
       margin-top: 8px;
     }
 
-    /* Contador de Repetições na Sessão */
+    /* Contador de Repetições */
     .rep-box {
       background: rgba(15, 23, 42, 0.65);
       border: 1px solid var(--card-light);
@@ -529,74 +604,546 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
+      gap: 8px;
       margin-bottom: 10px;
     }
 
-    .rep-reset-btn {
+    .rep-actions {
+      display: flex;
+      gap: 6px;
+    }
+
+    .rep-mini-btn {
       background: var(--card-light);
-      color: var(--muted);
+      color: var(--text);
       border: none;
       border-radius: 8px;
-      padding: 5px 10px;
-      font-size: 0.78rem;
+      padding: 6px 10px;
+      font-size: 0.76rem;
       font-weight: 600;
       cursor: pointer;
       touch-action: manipulation;
+      white-space: nowrap;
     }
 
-    .rep-reset-btn:hover {
-      color: var(--text);
+    .rep-mini-btn:disabled {
+      opacity: 0.4;
+      cursor: default;
     }
 
-    .rep-reset-btn:active {
+    .rep-mini-btn:active:not(:disabled) {
       transform: scale(0.95);
     }
 
-    .rep-inc-btn {
-      position: relative;
-      width: 100%;
-      background: rgba(59, 130, 246, 0.14);
-      color: var(--text);
-      border: 1px solid rgba(59, 130, 246, 0.45);
-      border-radius: 10px;
-      padding: 12px 16px;
+    .rep-mini-btn-primary {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    .rep-mini-btn-danger {
+      background: rgba(239, 68, 68, 0.22);
+      color: #fca5a5;
+      border: 1px solid rgba(239, 68, 68, 0.4);
+    }
+
+    .rep-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .rep-btn {
+      border-radius: 11px;
+      padding: 10px 6px;
       display: flex;
+      flex-direction: column;
       align-items: center;
       justify-content: center;
+      gap: 4px;
       cursor: pointer;
       user-select: none;
       touch-action: manipulation;
       -webkit-tap-highlight-color: transparent;
-      transition: transform 0.08s ease, background-color 0.12s ease;
+      transition: transform 0.08s ease, filter 0.12s ease;
     }
 
-    .rep-inc-btn:active {
-      transform: scale(0.97);
-      background: rgba(59, 130, 246, 0.28);
+    .rep-btn:active {
+      transform: scale(0.95);
+      filter: brightness(1.15);
     }
 
-    .mode-challenge .rep-inc-btn {
-      background: rgba(245, 158, 11, 0.14);
-      border-color: rgba(245, 158, 11, 0.45);
+    .rep-btn-hard {
+      background: rgba(239, 68, 68, 0.18);
+      border: 1.5px solid rgba(239, 68, 68, 0.65);
+      color: #fecaca;
     }
 
-    .mode-challenge .rep-inc-btn:active {
-      background: rgba(245, 158, 11, 0.28);
+    .rep-btn-medium {
+      background: rgba(245, 158, 11, 0.18);
+      border: 1.5px solid rgba(245, 158, 11, 0.65);
+      color: #fde68a;
     }
 
-    .rep-count {
-      font-size: 2rem;
+    .rep-btn-easy {
+      background: rgba(16, 185, 129, 0.18);
+      border: 1.5px solid rgba(16, 185, 129, 0.65);
+      color: #a7f3d0;
+    }
+
+    .rep-btn-label {
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.01em;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .rep-btn-count {
+      font-size: 1.55rem;
       font-weight: 800;
+      color: var(--text);
       font-variant-numeric: tabular-nums;
-      line-height: 1;
+      line-height: 1.1;
     }
 
-    .rep-plus {
-      position: absolute;
-      right: 16px;
-      font-size: 0.95rem;
+    .rep-meta-line {
+      margin-top: 9px;
+      font-size: 0.76rem;
+      color: var(--muted);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    /* Resumo & Estatísticas */
+    .summary-box {
+      background: rgba(15, 23, 42, 0.72);
+      border: 1px solid var(--card-light);
+      border-radius: 12px;
+      padding: 14px;
+      margin: 14px 0;
+      text-align: left;
+    }
+
+    .summary-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+      gap: 8px;
+    }
+
+    .summary-block {
+      background: rgba(30, 41, 59, 0.75);
+      border: 1px solid rgba(148, 163, 184, 0.18);
+      border-radius: 10px;
+      padding: 11px;
+      margin-bottom: 10px;
+    }
+
+    .summary-block:last-child {
+      margin-bottom: 0;
+    }
+
+    .summary-block-title {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      font-size: 0.88rem;
+      font-weight: 700;
+      margin-bottom: 8px;
+      gap: 8px;
+    }
+
+    .summary-block-title span {
+      font-size: 0.76rem;
+      color: var(--muted);
+      font-weight: 600;
+      flex-shrink: 0;
+    }
+
+    .dist-bar {
+      display: flex;
+      height: 10px;
+      border-radius: 999px;
+      overflow: hidden;
+      background: var(--bg);
+      margin-bottom: 8px;
+    }
+
+    .dist-bar.slim {
+      height: 7px;
+      margin-bottom: 6px;
+    }
+
+    .dist-seg-hard { background: #ef4444; }
+    .dist-seg-medium { background: #f59e0b; }
+    .dist-seg-easy { background: #10b981; }
+
+    .summary-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      font-size: 0.75rem;
+      font-weight: 700;
+    }
+
+    .pill {
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .pill-hard {
+      background: rgba(239, 68, 68, 0.2);
+      color: #fca5a5;
+    }
+
+    .pill-medium {
+      background: rgba(245, 158, 11, 0.2);
+      color: #fcd34d;
+    }
+
+    .pill-easy {
+      background: rgba(16, 185, 129, 0.2);
+      color: #6ee7b7;
+    }
+
+    .role-tag {
+      display: inline-block;
+      font-size: 0.68rem;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 999px;
+    }
+
+    .role-tag-main {
+      background: rgba(59, 130, 246, 0.22);
+      color: #93c5fd;
+    }
+
+    .role-tag-chal {
+      background: rgba(245, 158, 11, 0.22);
+      color: #fcd34d;
+    }
+
+    .tempo-breakdown {
+      margin-top: 10px;
+      padding-top: 8px;
+      border-top: 1px solid rgba(148, 163, 184, 0.16);
+    }
+
+    .tempo-breakdown-label {
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+
+    .tempo-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.78rem;
+      padding: 4px 0;
+      flex-wrap: wrap;
+    }
+
+    .tempo-bpm-tag {
+      font-weight: 700;
+      color: var(--text);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .tempo-counts {
+      display: flex;
+      gap: 8px;
+      font-variant-numeric: tabular-nums;
+      font-weight: 700;
+    }
+
+    .c-hard { color: #fca5a5; }
+    .c-medium { color: #fcd34d; }
+    .c-easy { color: #6ee7b7; }
+
+    .log-details {
+      margin-top: 10px;
+      background: rgba(15, 23, 42, 0.55);
+      border-radius: 8px;
+      padding: 8px 10px;
+    }
+
+    .log-details summary {
+      cursor: pointer;
+      font-size: 0.8rem;
       font-weight: 700;
       color: var(--muted);
+      user-select: none;
+    }
+
+    .log-list {
+      margin-top: 8px;
+      max-height: 190px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .log-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.75rem;
+      padding: 4px 6px;
+      border-radius: 6px;
+      background: rgba(30, 41, 59, 0.7);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .log-item-left {
+      color: var(--muted);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .log-item-right {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+      font-weight: 700;
+    }
+
+    .summary-empty {
+      font-size: 0.85rem;
+      color: var(--muted);
+      text-align: center;
+      padding: 12px 6px;
+      line-height: 1.45;
+    }
+
+    /* Aba Evolução */
+    .period-pills {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .period-btn {
+      background: var(--bg);
+      color: var(--muted);
+      border: 1px solid var(--card-light);
+      border-radius: 9px;
+      padding: 8px 6px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .period-btn.active {
+      background: rgba(59, 130, 246, 0.22);
+      border-color: var(--primary);
+      color: #93c5fd;
+    }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .kpi-card {
+      background: rgba(15, 23, 42, 0.65);
+      border: 1px solid var(--card-light);
+      border-radius: 11px;
+      padding: 10px 8px;
+      text-align: center;
+    }
+
+    .kpi-card span {
+      display: block;
+      font-size: 0.72rem;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    .kpi-card strong {
+      font-size: 1.15rem;
+      color: var(--text);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .item-overview-card {
+      width: 100%;
+      text-align: left;
+      background: rgba(15, 23, 42, 0.65);
+      border: 1px solid var(--card-light);
+      border-radius: 11px;
+      padding: 11px;
+      margin-bottom: 8px;
+      color: var(--text);
+      cursor: pointer;
+      transition: border-color 0.15s;
+    }
+
+    .item-overview-card:hover {
+      border-color: var(--primary);
+    }
+
+    .item-overview-card:last-child {
+      margin-bottom: 0;
+    }
+
+    .item-overview-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 8px;
+      margin-bottom: 5px;
+    }
+
+    .item-overview-name {
+      font-size: 0.92rem;
+      font-weight: 700;
+      word-break: break-word;
+    }
+
+    .item-overview-meta {
+      font-size: 0.74rem;
+      color: var(--muted);
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 6px;
+    }
+
+    .timeline-row {
+      background: rgba(15, 23, 42, 0.65);
+      border: 1px solid rgba(148, 163, 184, 0.18);
+      border-radius: 10px;
+      padding: 10px;
+      margin-bottom: 8px;
+    }
+
+    .timeline-row:last-child {
+      margin-bottom: 0;
+    }
+
+    .timeline-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 6px;
+      flex-wrap: wrap;
+    }
+
+    .timeline-date {
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .timeline-sub {
+      font-size: 0.74rem;
+      color: var(--muted);
+      margin-bottom: 6px;
+      line-height: 1.35;
+    }
+
+    .session-hist-card {
+      background: rgba(15, 23, 42, 0.65);
+      border: 1px solid rgba(148, 163, 184, 0.18);
+      border-radius: 10px;
+      padding: 10px;
+      margin-bottom: 8px;
+    }
+
+    .session-hist-card:last-child {
+      margin-bottom: 0;
+    }
+
+    .session-hist-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+
+    /* Aba Biblioteca */
+    .lib-item-row {
+      background: rgba(15, 23, 42, 0.65);
+      border: 1px solid var(--card-light);
+      border-radius: 11px;
+      padding: 11px;
+      margin-bottom: 8px;
+    }
+
+    .lib-item-row:last-child {
+      margin-bottom: 0;
+    }
+
+    .lib-item-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .lib-item-name {
+      font-size: 0.94rem;
+      font-weight: 700;
+      word-break: break-word;
+    }
+
+    .lib-item-stats {
+      font-size: 0.75rem;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+
+    .lib-edit-row {
+      display: flex;
+      gap: 6px;
+      margin-top: 8px;
+    }
+
+    .lib-edit-row input {
+      flex: 1;
+      padding: 7px 10px;
+      font-size: 0.88rem;
+    }
+
+    .backup-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .status-feedback {
+      font-size: 0.8rem;
+      color: #6ee7b7;
+      text-align: center;
+      margin-top: 8px;
+      min-height: 18px;
+    }
+
+    .status-feedback.is-error {
+      color: #fca5a5;
     }
 
     .btn-done {
@@ -647,6 +1194,7 @@
       color: var(--muted);
       text-align: center;
       margin-top: 6px;
+      line-height: 1.4;
     }
   </style>
 </head>
@@ -667,7 +1215,14 @@
       <p data-i18n="appSubtitle">Sessão fixa com sorteios aleatórios e pausas</p>
     </header>
 
-    <!-- TELA DE CONFIGURAÇÃO -->
+    <!-- NAVEGAÇÃO PRINCIPAL -->
+    <nav id="mainNav" class="nav-tabs" aria-label="Main navigation">
+      <button type="button" class="nav-tab active" data-tab="timer" data-i18n="tabTimer" onclick="switchTab('timer')">Timer</button>
+      <button type="button" class="nav-tab" data-tab="history" data-i18n="tabHistory" onclick="switchTab('history')">Evolução</button>
+      <button type="button" class="nav-tab" data-tab="library" data-i18n="tabLibrary" onclick="switchTab('library')">Itens</button>
+    </nav>
+
+    <!-- ABA 1: CONFIGURAÇÃO DO TIMER -->
     <div id="setupView">
       <div class="card" style="margin-bottom: 14px;">
         <div class="section-title" data-i18n="presetsTitle">Presets Rápidos</div>
@@ -681,8 +1236,18 @@
       <div class="card" style="margin-bottom: 14px;">
         <div class="section-title" data-i18n="mainSection">Assunto 1 (Foco Principal)</div>
         <div class="form-group">
-          <label for="mainTopic" data-i18n="topicNameLabel">Nome do assunto</label>
-          <input type="text" id="mainTopic" value="Estudo Principal" />
+          <label for="mainItemSelect" data-i18n="selectItemLabel">Item de estudo</label>
+          <div class="sound-row">
+            <select id="mainItemSelect" onchange="saveLastSelectedItems()"></select>
+            <button type="button" class="btn-add-inline" onclick="toggleQuickAdd('main')" aria-label="Add study item">+</button>
+          </div>
+          <div id="quickAddMain" class="quick-add-box hidden">
+            <input type="text" id="quickAddMainInput" onkeydown="if(event.key==='Enter') confirmQuickAdd('main')" />
+            <div class="quick-add-actions">
+              <button type="button" class="rep-mini-btn" data-i18n="btnCancel" onclick="toggleQuickAdd('main', false)">Cancelar</button>
+              <button type="button" class="rep-mini-btn rep-mini-btn-primary" data-i18n="btnAdd" onclick="confirmQuickAdd('main')">Adicionar</button>
+            </div>
+          </div>
         </div>
         <div class="form-group">
           <label for="totalMinutes" data-i18n="totalMinLabel">Duração total da sessão (minutos)</label>
@@ -693,8 +1258,18 @@
       <div class="card" style="margin-bottom: 14px;">
         <div class="section-title" data-i18n="challengeSection">Assunto 2 (Desafio Aleatório)</div>
         <div class="form-group">
-          <label for="challengeTopic" data-i18n="challengeNameLabel">Nome do desafio</label>
-          <input type="text" id="challengeTopic" value="Tocar a peça inteira" />
+          <label for="challengeItemSelect" data-i18n="selectChallengeLabel">Item do desafio</label>
+          <div class="sound-row">
+            <select id="challengeItemSelect" onchange="saveLastSelectedItems()"></select>
+            <button type="button" class="btn-add-inline" onclick="toggleQuickAdd('challenge')" aria-label="Add challenge item">+</button>
+          </div>
+          <div id="quickAddChallenge" class="quick-add-box hidden">
+            <input type="text" id="quickAddChallengeInput" onkeydown="if(event.key==='Enter') confirmQuickAdd('challenge')" />
+            <div class="quick-add-actions">
+              <button type="button" class="rep-mini-btn" data-i18n="btnCancel" onclick="toggleQuickAdd('challenge', false)">Cancelar</button>
+              <button type="button" class="rep-mini-btn rep-mini-btn-primary" data-i18n="btnAdd" onclick="confirmQuickAdd('challenge')">Adicionar</button>
+            </div>
+          </div>
         </div>
         <div class="row form-group">
           <div>
@@ -739,7 +1314,7 @@
                 <span data-i18n="metroUseMain">Assunto 1</span>
               </label>
               <div class="bpm-inline-wrap">
-                <label for="metroBpmMain" data-i18n="metroBpmShort">BPM</label>
+                <label for="metroBpmMain" data-i18n="metroBpmShort">Andamento (BPM)</label>
                 <input type="number" id="metroBpmMain" value="80" min="20" max="300" />
               </div>
             </div>
@@ -750,7 +1325,7 @@
                 <span data-i18n="metroUseChallenge">Assunto 2</span>
               </label>
               <div class="bpm-inline-wrap">
-                <label for="metroBpmChallenge" data-i18n="metroBpmShort">BPM</label>
+                <label for="metroBpmChallenge" data-i18n="metroBpmShort">Andamento (BPM)</label>
                 <input type="number" id="metroBpmChallenge" value="100" min="20" max="300" />
               </div>
             </div>
@@ -847,6 +1422,61 @@
       <button class="btn-primary" data-i18n="btnStart" onclick="startSession()">Iniciar Sessão</button>
     </div>
 
+    <!-- ABA 2: EVOLUÇÃO E HISTÓRICO -->
+    <div id="historyView" class="hidden">
+      <div class="card" style="margin-bottom: 14px;">
+        <div class="summary-header" style="margin-bottom: 10px;">
+          <span class="section-title" style="margin-bottom: 0;" data-i18n="evoTitle">Evolução no Tempo</span>
+          <button id="copyPeriodReportBtn" type="button" class="rep-mini-btn rep-mini-btn-primary" data-i18n="btnSharePeriod" onclick="copyPeriodReport()">Copiar relatório</button>
+        </div>
+
+        <div class="period-pills">
+          <button type="button" class="period-btn" data-period="7" data-i18n="period7" onclick="setHistoryPeriod('7')">7 dias</button>
+          <button type="button" class="period-btn active" data-period="30" data-i18n="period30" onclick="setHistoryPeriod('30')">30 dias</button>
+          <button type="button" class="period-btn" data-period="all" data-i18n="periodAll" onclick="setHistoryPeriod('all')">Tudo</button>
+        </div>
+
+        <div class="form-group">
+          <label for="historyItemFilter" data-i18n="filterByItemLabel">Filtrar por item de estudo</label>
+          <select id="historyItemFilter" onchange="setHistoryItemFilter(this.value)"></select>
+        </div>
+
+        <div id="historyKpis" class="kpi-grid"></div>
+        <div id="historyOverallDist"></div>
+      </div>
+
+      <div id="historyDynamicCards"></div>
+    </div>
+
+    <!-- ABA 3: BIBLIOTECA DE ITENS E BACKUP -->
+    <div id="libraryView" class="hidden">
+      <div class="card" style="margin-bottom: 14px;">
+        <div class="section-title" data-i18n="libTitle">Meus Itens de Estudo</div>
+        <div class="form-group">
+          <label for="newLibraryItemInput" data-i18n="libAddLabel">Novo item (peça, trecho, técnica, leitura...)</label>
+          <div class="sound-row">
+            <input type="text" id="newLibraryItemInput" onkeydown="if(event.key==='Enter') addLibraryItemFromTab()" />
+            <button type="button" class="btn-test" style="background: var(--primary); color: #fff;" data-i18n="btnAdd" onclick="addLibraryItemFromTab()">Adicionar</button>
+          </div>
+        </div>
+        <div id="libraryList"></div>
+      </div>
+
+      <div class="card">
+        <div class="section-title" data-i18n="backupTitle">Dados e Backup Local</div>
+        <p class="hint" style="margin-top: 0; margin-bottom: 12px; text-align: left;" data-i18n="backupDesc">
+          Todo o histórico fica salvo neste aparelho. Exporte um backup antes de trocar de celular ou limpar o navegador.
+        </p>
+        <div class="backup-actions">
+          <button type="button" class="btn-secondary" data-i18n="btnExportBackup" onclick="exportBackup()">Exportar Backup</button>
+          <button type="button" class="btn-secondary" data-i18n="btnImportBackup" onclick="triggerImportBackup()">Importar Backup</button>
+        </div>
+        <input type="file" id="backupFileInput" accept="application/json,.json" class="hidden" onchange="handleImportBackup(event)" />
+        <button id="clearHistoryBtn" type="button" class="btn-danger" style="width: 100%;" data-i18n="btnClearHistory" onclick="handleClearHistoryClick()">Limpar histórico de sessões</button>
+        <div id="backupStatus" class="status-feedback"></div>
+      </div>
+    </div>
+
     <!-- TELA DA SESSÃO ATIVA -->
     <div id="sessionView" class="hidden">
       <div id="sessionCard" class="card mode-main">
@@ -855,6 +1485,7 @@
           <div id="currentTopicDisplay" class="current-topic">Estudo Principal</div>
           <div id="mainClock" class="big-clock">50:00</div>
           <div id="subClock" class="sub-clock">Tempo restante da sessão</div>
+          <div id="sessionSavedChip" class="saved-chip hidden" data-i18n="sessionSavedBadge">Salvo no histórico</div>
 
           <button id="doneBtn" class="btn-done hidden" data-i18n="btnDone" onclick="finishChallenge()">
             Terminei
@@ -888,16 +1519,44 @@
           </div>
         </div>
 
-        <!-- CONTADOR DE REPETIÇÕES -->
+        <!-- CONTADOR DE REPETIÇÕES (DIFÍCIL / MÉDIO / FÁCIL) -->
         <div id="sessionRepBox" class="rep-box">
           <div class="rep-box-header">
-            <span class="metro-box-title" data-i18n="repTitle">Repetições</span>
-            <button id="repResetBtn" class="rep-reset-btn" type="button" data-i18n="repReset" onclick="resetRep()">Zerar</button>
+            <span id="repBoxTitle" class="metro-box-title">Repetições • Assunto 1</span>
+            <div class="rep-actions">
+              <button id="repUndoBtn" class="rep-mini-btn" type="button" data-i18n="repUndo" onclick="undoRep()">Desfazer</button>
+              <button id="repResetBtn" class="rep-mini-btn" type="button" data-i18n="repReset" onclick="resetReps()">Zerar</button>
+            </div>
           </div>
-          <button id="repIncBtn" class="rep-inc-btn" type="button" onclick="incrementRep()">
-            <span id="repCountDisplay" class="rep-count">0</span>
-            <span class="rep-plus">+1</span>
-          </button>
+
+          <div class="rep-grid">
+            <button type="button" class="rep-btn rep-btn-hard" onclick="logRep('hard')">
+              <span class="rep-btn-label"><span aria-hidden="true">▲</span> <span data-i18n="repHard">Difícil</span></span>
+              <span id="repHardCount" class="rep-btn-count">0</span>
+            </button>
+            <button type="button" class="rep-btn rep-btn-medium" onclick="logRep('medium')">
+              <span class="rep-btn-label"><span aria-hidden="true">●</span> <span data-i18n="repMedium">Médio</span></span>
+              <span id="repMediumCount" class="rep-btn-count">0</span>
+            </button>
+            <button type="button" class="rep-btn rep-btn-easy" onclick="logRep('easy')">
+              <span class="rep-btn-label"><span aria-hidden="true">✓</span> <span data-i18n="repEasy">Fácil</span></span>
+              <span id="repEasyCount" class="rep-btn-count">0</span>
+            </button>
+          </div>
+
+          <div class="rep-meta-line">
+            <span id="repLastFeedback"></span>
+            <span id="repSessionTotal"></span>
+          </div>
+        </div>
+
+        <!-- RESUMO FINAL DA SESSÃO -->
+        <div id="sessionSummaryBox" class="summary-box hidden">
+          <div class="summary-header">
+            <span class="metro-box-title" data-i18n="repSummaryTitle">Resumo de Repetições</span>
+            <button id="copyLogBtn" class="rep-mini-btn" type="button" data-i18n="btnCopyLog" onclick="copySummaryLog()">Copiar resumo</button>
+          </div>
+          <div id="summaryContent"></div>
         </div>
 
         <div class="stats-bar">
@@ -911,9 +1570,14 @@
           </div>
         </div>
 
-        <div class="controls-row">
+        <div id="sessionControlsRow" class="controls-row">
           <button id="pauseBtn" class="btn-secondary" onclick="togglePause()">Pausar</button>
           <button class="btn-danger" data-i18n="btnStop" onclick="stopSession()">Encerrar</button>
+        </div>
+
+        <div id="finishedActionsRow" class="controls-row hidden">
+          <button type="button" class="btn-secondary" data-i18n="btnViewEvolution" onclick="goToEvolutionFromSession()">Ver Evolução</button>
+          <button type="button" class="btn-primary" style="padding: 12px; font-size: 0.95rem;" data-i18n="btnNewSession" onclick="returnToSetup()">Nova Sessão</button>
         </div>
       </div>
       <p id="wakeLockStatus" class="hint"></p>
@@ -926,17 +1590,20 @@
       pt: {
         appTitle: 'Timer de Estudo',
         appSubtitle: 'Sessão fixa com sorteios aleatórios e pausas',
+        tabTimer: 'Timer',
+        tabHistory: 'Evolução',
+        tabLibrary: 'Itens',
         presetsTitle: 'Presets Rápidos',
         presetShort: 'Curta 20m',
         presetStd: 'Padrão 30m',
         presetLong: 'Bloco 50m',
         mainSection: 'Assunto 1 (Foco Principal)',
-        topicNameLabel: 'Nome do assunto',
+        selectItemLabel: 'Item de estudo',
         defaultMainTopic: 'Estudo Principal',
-        mainPlaceholder: 'Ex: Leitura / Técnica',
+        mainPlaceholder: 'Ex: Bach Prelúdio / Técnica',
         totalMinLabel: 'Duração total da sessão (minutos)',
         challengeSection: 'Assunto 2 (Desafio Aleatório)',
-        challengeNameLabel: 'Nome do desafio',
+        selectChallengeLabel: 'Item do desafio',
         defaultChallengeTopic: 'Tocar a peça inteira',
         challengePlaceholder: 'Ex: Peça inteira / Escala',
         minSecLabel: 'Mínimo (segundos)',
@@ -967,7 +1634,30 @@
         metroLabelShort: 'Metrônomo',
         metroBreakNote: 'Metrônomo pausado durante o descanso',
         repTitle: 'Repetições',
+        repHard: 'Difícil',
+        repMedium: 'Médio',
+        repEasy: 'Fácil',
+        repUndo: 'Desfazer',
         repReset: 'Zerar',
+        repLastPrefix: 'Última:',
+        repReadyPrefix: 'Andamento:',
+        repTotalLabel: 'Total',
+        repNoMetro: 'Sem metrônomo',
+        repSummaryTitle: 'Resumo de Repetições',
+        repSummaryOverall: 'Geral da sessão',
+        repByTempo: 'Por andamento',
+        repHistory: 'Histórico completo',
+        repNone: 'Nenhuma repetição registrada nesta sessão.',
+        btnCopyLog: 'Copiar resumo',
+        btnCopied: 'Copiado!',
+        btnNewSession: 'Nova Sessão',
+        btnViewEvolution: 'Ver Evolução',
+        btnAdd: 'Adicionar',
+        btnCancel: 'Cancelar',
+        btnSave: 'Salvar',
+        btnRename: 'Renomear',
+        btnDelete: 'Remover',
+        btnConfirmDelete: 'Confirmar?',
         stateOn: 'ON',
         stateOff: 'OFF',
         soundsSection: 'Sons dos Alarmes',
@@ -991,32 +1681,77 @@
         badgeChallenge: 'Assunto 2 • Sorteado!',
         badgeBreak: 'Pausa',
         badgeFinished: 'Concluído',
+        badgeStopped: 'Encerrado',
         subMain: 'Tempo restante da sessão',
         subChallenge: 'Clique abaixo quando terminar de executar',
         subChallengeBreakPending: 'Pausa programada aguardando você terminar',
         topicBreak: 'Hora de descansar',
         subBreakPrefix: 'Sessão total restante:',
         topicFinished: 'Sessão finalizada!',
+        topicStoppedEarly: 'Sessão encerrada',
         subFinished: 'Bom trabalho no estudo.',
+        sessionSavedBadge: 'Salvo no histórico',
         statusInBreak: 'Em pausa',
         statusDisabled: 'Desativada',
         wakeActive: 'Tela mantida acesa durante a sessão.',
-        wakeFallback: 'Dica: mantenha a tela acesa para o alarme não pausar.'
+        wakeFallback: 'Dica: mantenha a tela acesa para o alarme não pausar.',
+        evoTitle: 'Evolução no Tempo',
+        btnSharePeriod: 'Copiar relatório',
+        period7: '7 dias',
+        period30: '30 dias',
+        periodAll: 'Tudo',
+        filterByItemLabel: 'Filtrar por item de estudo',
+        allItemsOption: 'Todos os itens',
+        kpiTime: 'Tempo',
+        kpiSessions: 'Sessões',
+        kpiReps: 'Repetições',
+        evoEmpty: 'Nenhuma sessão registrada neste período. Conclua uma sessão no Timer para começar a acompanhar sua evolução.',
+        evoByItemTitle: 'Resumo por Item (toque para detalhar)',
+        evoByTempoTitle: 'Desempenho por Andamento (BPM)',
+        evoTimelineTitle: 'Linha do Tempo das Sessões',
+        evoRecentSessions: 'Sessões Registradas',
+        noRepsInFilter: 'Sem repetições registradas neste recorte.',
+        roleMainShort: 'Foco 1',
+        roleChalShort: 'Desafio 2',
+        lastPracticedToday: 'Hoje',
+        lastPracticedYesterday: 'Ontem',
+        lastPracticedDays: 'há {n} dias',
+        neverPracticed: 'Ainda não estudado',
+        sessionsCountShort: '{n} sessões',
+        sessionCountOne: '1 sessão',
+        repsCountShort: '{n} reps',
+        libTitle: 'Meus Itens de Estudo',
+        libAddLabel: 'Novo item (peça, trecho, técnica, leitura...)',
+        libAddPlaceholder: 'Ex: Estudo op. 10 nº 1',
+        libEmpty: 'Adicione os itens que você estuda para acompanhar a evolução de cada um ao longo das semanas.',
+        backupTitle: 'Dados e Backup Local',
+        backupDesc: 'Todo o histórico fica salvo neste aparelho. Exporte um backup antes de trocar de celular ou limpar o navegador.',
+        btnExportBackup: 'Exportar Backup',
+        btnImportBackup: 'Importar Backup',
+        btnClearHistory: 'Limpar histórico de sessões',
+        btnClearHistoryConfirm: 'Toque de novo para apagar tudo',
+        backupExported: 'Backup exportado com sucesso.',
+        backupImported: 'Backup importado ({s} sessões, {i} itens).',
+        backupInvalid: 'Arquivo de backup inválido.',
+        historyCleared: 'Histórico de sessões apagado.'
       },
       en: {
         appTitle: 'Practice Timer',
         appSubtitle: 'Fixed session with random prompts & breaks',
+        tabTimer: 'Timer',
+        tabHistory: 'Progress',
+        tabLibrary: 'Items',
         presetsTitle: 'Quick Presets',
         presetShort: 'Short 20m',
         presetStd: 'Standard 30m',
         presetLong: 'Block 50m',
         mainSection: 'Topic 1 (Main Focus)',
-        topicNameLabel: 'Topic name',
+        selectItemLabel: 'Study item',
         defaultMainTopic: 'Main Practice',
-        mainPlaceholder: 'e.g. Sight-reading / Technique',
+        mainPlaceholder: 'e.g. Bach Prelude / Technique',
         totalMinLabel: 'Total session duration (minutes)',
         challengeSection: 'Topic 2 (Random Challenge)',
-        challengeNameLabel: 'Challenge name',
+        selectChallengeLabel: 'Challenge item',
         defaultChallengeTopic: 'Play the whole piece',
         challengePlaceholder: 'e.g. Whole piece / Scale',
         minSecLabel: 'Minimum (seconds)',
@@ -1047,7 +1782,30 @@
         metroLabelShort: 'Metronome',
         metroBreakNote: 'Metronome paused during break',
         repTitle: 'Repetitions',
+        repHard: 'Hard',
+        repMedium: 'Medium',
+        repEasy: 'Easy',
+        repUndo: 'Undo',
         repReset: 'Reset',
+        repLastPrefix: 'Last:',
+        repReadyPrefix: 'Tempo:',
+        repTotalLabel: 'Total',
+        repNoMetro: 'No metronome',
+        repSummaryTitle: 'Repetition Summary',
+        repSummaryOverall: 'Session overall',
+        repByTempo: 'By tempo',
+        repHistory: 'Full repetition log',
+        repNone: 'No repetitions logged in this session.',
+        btnCopyLog: 'Copy summary',
+        btnCopied: 'Copied!',
+        btnNewSession: 'New Session',
+        btnViewEvolution: 'View Progress',
+        btnAdd: 'Add',
+        btnCancel: 'Cancel',
+        btnSave: 'Save',
+        btnRename: 'Rename',
+        btnDelete: 'Remove',
+        btnConfirmDelete: 'Confirm?',
         stateOn: 'ON',
         stateOff: 'OFF',
         soundsSection: 'Alarm Sounds',
@@ -1071,32 +1829,77 @@
         badgeChallenge: 'Topic 2 • Triggered!',
         badgeBreak: 'Break',
         badgeFinished: 'Completed',
+        badgeStopped: 'Stopped',
         subMain: 'Remaining session time',
         subChallenge: 'Click below when you finish playing',
         subChallengeBreakPending: 'Scheduled break waiting for you to finish',
         topicBreak: 'Time to rest',
         subBreakPrefix: 'Total session remaining:',
         topicFinished: 'Session finished!',
+        topicStoppedEarly: 'Session ended',
         subFinished: 'Great practice session.',
+        sessionSavedBadge: 'Saved to history',
         statusInBreak: 'On break',
         statusDisabled: 'Off',
         wakeActive: 'Screen kept awake during session.',
-        wakeFallback: 'Tip: keep your screen awake so the alarm does not pause.'
+        wakeFallback: 'Tip: keep your screen awake so the alarm does not pause.',
+        evoTitle: 'Progress Over Time',
+        btnSharePeriod: 'Copy report',
+        period7: '7 days',
+        period30: '30 days',
+        periodAll: 'All time',
+        filterByItemLabel: 'Filter by study item',
+        allItemsOption: 'All items',
+        kpiTime: 'Time',
+        kpiSessions: 'Sessions',
+        kpiReps: 'Reps',
+        evoEmpty: 'No sessions logged in this period. Complete a session in the Timer to start tracking your progress.',
+        evoByItemTitle: 'By Study Item (tap to filter)',
+        evoByTempoTitle: 'Performance by Tempo (BPM)',
+        evoTimelineTitle: 'Session Timeline',
+        evoRecentSessions: 'Logged Sessions',
+        noRepsInFilter: 'No repetitions logged in this view.',
+        roleMainShort: 'Focus 1',
+        roleChalShort: 'Challenge 2',
+        lastPracticedToday: 'Today',
+        lastPracticedYesterday: 'Yesterday',
+        lastPracticedDays: '{n}d ago',
+        neverPracticed: 'Not practiced yet',
+        sessionsCountShort: '{n} sessions',
+        sessionCountOne: '1 session',
+        repsCountShort: '{n} reps',
+        libTitle: 'My Study Items',
+        libAddLabel: 'New item (piece, passage, technique, sight-reading...)',
+        libAddPlaceholder: 'e.g. Chopin Etude Op. 10 No. 1',
+        libEmpty: 'Add the pieces and topics you practice to track each one over weeks.',
+        backupTitle: 'Local Data & Backup',
+        backupDesc: 'All history stays on this device. Export a backup before changing phones or clearing browser data.',
+        btnExportBackup: 'Export Backup',
+        btnImportBackup: 'Import Backup',
+        btnClearHistory: 'Clear session history',
+        btnClearHistoryConfirm: 'Tap again to erase all',
+        backupExported: 'Backup exported successfully.',
+        backupImported: 'Backup imported ({s} sessions, {i} items).',
+        backupInvalid: 'Invalid backup file.',
+        historyCleared: 'Session history cleared.'
       },
       es: {
         appTitle: 'Temporizador de Estudio',
         appSubtitle: 'Sesión fija con sorteos aleatorios y pausas',
+        tabTimer: 'Timer',
+        tabHistory: 'Evolución',
+        tabLibrary: 'Temas',
         presetsTitle: 'Ajustes Rápidos',
         presetShort: 'Corta 20m',
         presetStd: 'Estándar 30m',
         presetLong: 'Bloque 50m',
         mainSection: 'Tema 1 (Enfoque Principal)',
-        topicNameLabel: 'Nombre del tema',
+        selectItemLabel: 'Elemento de estudio',
         defaultMainTopic: 'Estudio Principal',
-        mainPlaceholder: 'Ej: Lectura / Técnica',
+        mainPlaceholder: 'Ej: Preludio de Bach / Técnica',
         totalMinLabel: 'Duración total de la sesión (minutos)',
         challengeSection: 'Tema 2 (Desafío Aleatorio)',
-        challengeNameLabel: 'Nombre del desafío',
+        selectChallengeLabel: 'Elemento del desafío',
         defaultChallengeTopic: 'Tocar la pieza completa',
         challengePlaceholder: 'Ej: Pieza completa / Escala',
         minSecLabel: 'Mínimo (segundos)',
@@ -1127,7 +1930,30 @@
         metroLabelShort: 'Metrónomo',
         metroBreakNote: 'Metrónomo en pausa durante el descanso',
         repTitle: 'Repeticiones',
+        repHard: 'Difícil',
+        repMedium: 'Medio',
+        repEasy: 'Fácil',
+        repUndo: 'Deshacer',
         repReset: 'Reiniciar',
+        repLastPrefix: 'Última:',
+        repReadyPrefix: 'Tempo:',
+        repTotalLabel: 'Total',
+        repNoMetro: 'Sin metrónomo',
+        repSummaryTitle: 'Resumen de Repeticiones',
+        repSummaryOverall: 'General de la sesión',
+        repByTempo: 'Por tempo',
+        repHistory: 'Historial completo',
+        repNone: 'No se registraron repeticiones en esta sesión.',
+        btnCopyLog: 'Copiar resumen',
+        btnCopied: '¡Copiado!',
+        btnNewSession: 'Nueva Sesión',
+        btnViewEvolution: 'Ver Evolución',
+        btnAdd: 'Añadir',
+        btnCancel: 'Cancelar',
+        btnSave: 'Guardar',
+        btnRename: 'Renombrar',
+        btnDelete: 'Quitar',
+        btnConfirmDelete: '¿Confirmar?',
         stateOn: 'ON',
         stateOff: 'OFF',
         soundsSection: 'Sonidos de Alarma',
@@ -1151,32 +1977,77 @@
         badgeChallenge: 'Tema 2 • ¡Sorteado!',
         badgeBreak: 'Pausa',
         badgeFinished: 'Completado',
+        badgeStopped: 'Finalizado',
         subMain: 'Tiempo restante de la sesión',
         subChallenge: 'Haz clic abajo cuando termines de tocar',
         subChallengeBreakPending: 'Pausa programada esperando a que termines',
         topicBreak: 'Hora de descansar',
         subBreakPrefix: 'Sesión total restante:',
         topicFinished: '¡Sesión finalizada!',
+        topicStoppedEarly: 'Sesión finalizada',
         subFinished: 'Buen trabajo de estudio.',
+        sessionSavedBadge: 'Guardado en el historial',
         statusInBreak: 'En pausa',
         statusDisabled: 'Desactivada',
         wakeActive: 'Pantalla activa durante la sesión.',
-        wakeFallback: 'Consejo: mantén la pantalla encendida para no pausar la alarma.'
+        wakeFallback: 'Consejo: mantén la pantalla encendida para no pausar la alarma.',
+        evoTitle: 'Evolución en el Tiempo',
+        btnSharePeriod: 'Copiar informe',
+        period7: '7 días',
+        period30: '30 días',
+        periodAll: 'Todo',
+        filterByItemLabel: 'Filtrar por tema de estudio',
+        allItemsOption: 'Todos los temas',
+        kpiTime: 'Tiempo',
+        kpiSessions: 'Sesiones',
+        kpiReps: 'Repeticiones',
+        evoEmpty: 'No hay sesiones registradas en este período. Completa una sesión para ver tu evolución.',
+        evoByItemTitle: 'Por Tema (toca para detallar)',
+        evoByTempoTitle: 'Rendimiento por Tempo (BPM)',
+        evoTimelineTitle: 'Línea de Tiempo',
+        evoRecentSessions: 'Sesiones Registradas',
+        noRepsInFilter: 'Sin repeticiones en este filtro.',
+        roleMainShort: 'Foco 1',
+        roleChalShort: 'Desafío 2',
+        lastPracticedToday: 'Hoy',
+        lastPracticedYesterday: 'Ayer',
+        lastPracticedDays: 'hace {n} días',
+        neverPracticed: 'Aún sin estudiar',
+        sessionsCountShort: '{n} sesiones',
+        sessionCountOne: '1 sesión',
+        repsCountShort: '{n} reps',
+        libTitle: 'Mis Temas de Estudio',
+        libAddLabel: 'Nuevo tema (pieza, pasaje, técnica, lectura...)',
+        libAddPlaceholder: 'Ej: Estudio op. 10 n.º 1',
+        libEmpty: 'Añade las piezas y temas que estudias para seguir su progreso a lo largo de las semanas.',
+        backupTitle: 'Datos y Copia de Seguridad',
+        backupDesc: 'Todo el historial se guarda en este dispositivo. Exporta una copia antes de cambiar de móvil.',
+        btnExportBackup: 'Exportar Copia',
+        btnImportBackup: 'Importar Copia',
+        btnClearHistory: 'Borrar historial de sesiones',
+        btnClearHistoryConfirm: 'Toca otra vez para borrar todo',
+        backupExported: 'Copia exportada correctamente.',
+        backupImported: 'Copia importada ({s} sesiones, {i} temas).',
+        backupInvalid: 'Archivo de copia inválido.',
+        historyCleared: 'Historial de sesiones borrado.'
       },
       de: {
         appTitle: 'Übe-Timer',
         appSubtitle: 'Feste Sitzung mit Zufallsimpulsen & Pausen',
+        tabTimer: 'Timer',
+        tabHistory: 'Verlauf',
+        tabLibrary: 'Themen',
         presetsTitle: 'Schnellwahl',
         presetShort: 'Kurz 20m',
         presetStd: 'Standard 30m',
         presetLong: 'Block 50m',
         mainSection: 'Thema 1 (Hauptfokus)',
-        topicNameLabel: 'Name des Themas',
+        selectItemLabel: 'Übe-Eintrag',
         defaultMainTopic: 'Hauptübung',
-        mainPlaceholder: 'z. B. Vom-Blatt-Spiel / Technik',
+        mainPlaceholder: 'z. B. Bach Präludium / Technik',
         totalMinLabel: 'Gesamtdauer der Sitzung (Minuten)',
         challengeSection: 'Thema 2 (Zufallsaufgabe)',
-        challengeNameLabel: 'Name der Aufgabe',
+        selectChallengeLabel: 'Aufgaben-Eintrag',
         defaultChallengeTopic: 'Ganzes Stück spielen',
         challengePlaceholder: 'z. B. Ganzes Stück / Tonleiter',
         minSecLabel: 'Minimum (Sekunden)',
@@ -1207,7 +2078,30 @@
         metroLabelShort: 'Metronom',
         metroBreakNote: 'Metronom während der Pause gestoppt',
         repTitle: 'Wiederholungen',
+        repHard: 'Schwer',
+        repMedium: 'Mittel',
+        repEasy: 'Leicht',
+        repUndo: 'Rückgängig',
         repReset: 'Zurücksetzen',
+        repLastPrefix: 'Letzte:',
+        repReadyPrefix: 'Tempo:',
+        repTotalLabel: 'Gesamt',
+        repNoMetro: 'Ohne Metronom',
+        repSummaryTitle: 'Wiederholungsübersicht',
+        repSummaryOverall: 'Gesamte Sitzung',
+        repByTempo: 'Nach Tempo',
+        repHistory: 'Vollständiger Verlauf',
+        repNone: 'Keine Wiederholungen in dieser Sitzung erfasst.',
+        btnCopyLog: 'Kopieren',
+        btnCopied: 'Kopiert!',
+        btnNewSession: 'Neue Sitzung',
+        btnViewEvolution: 'Verlauf ansehen',
+        btnAdd: 'Hinzufügen',
+        btnCancel: 'Abbrechen',
+        btnSave: 'Speichern',
+        btnRename: 'Umbenennen',
+        btnDelete: 'Entfernen',
+        btnConfirmDelete: 'Sicher?',
         stateOn: 'AN',
         stateOff: 'AUS',
         soundsSection: 'Alarmtöne',
@@ -1231,32 +2125,77 @@
         badgeChallenge: 'Thema 2 • Jetzt!',
         badgeBreak: 'Pause',
         badgeFinished: 'Beendet',
+        badgeStopped: 'Beendet',
         subMain: 'Verbleibende Sitzungszeit',
         subChallenge: 'Klicke unten, wenn du fertig bist',
         subChallengeBreakPending: 'Geplante Pause wartet auf dein Ende',
         topicBreak: 'Zeit für eine Pause',
         subBreakPrefix: 'Verbleibende Gesamtzeit:',
         topicFinished: 'Sitzung beendet!',
+        topicStoppedEarly: 'Sitzung beendet',
         subFinished: 'Gute Arbeit beim Üben.',
+        sessionSavedBadge: 'Im Verlauf gespeichert',
         statusInBreak: 'In Pause',
         statusDisabled: 'Aus',
         wakeActive: 'Bildschirm bleibt während der Sitzung aktiv.',
-        wakeFallback: 'Tipp: Bildschirm nicht sperren, damit der Alarm läuft.'
+        wakeFallback: 'Tipp: Bildschirm nicht sperren, damit der Alarm läuft.',
+        evoTitle: 'Entwicklung über Zeit',
+        btnSharePeriod: 'Bericht kopieren',
+        period7: '7 Tage',
+        period30: '30 Tage',
+        periodAll: 'Gesamt',
+        filterByItemLabel: 'Nach Übe-Eintrag filtern',
+        allItemsOption: 'Alle Einträge',
+        kpiTime: 'Zeit',
+        kpiSessions: 'Sitzungen',
+        kpiReps: 'Wdh.',
+        evoEmpty: 'Keine Sitzungen in diesem Zeitraum. Schließe eine Sitzung ab, um deinen Fortschritt zu sehen.',
+        evoByItemTitle: 'Nach Eintrag (tippen zum Filtern)',
+        evoByTempoTitle: 'Leistung nach Tempo (BPM)',
+        evoTimelineTitle: 'Zeitverlauf der Sitzungen',
+        evoRecentSessions: 'Gespeicherte Sitzungen',
+        noRepsInFilter: 'Keine Wiederholungen in dieser Auswahl.',
+        roleMainShort: 'Fokus 1',
+        roleChalShort: 'Aufgabe 2',
+        lastPracticedToday: 'Heute',
+        lastPracticedYesterday: 'Gestern',
+        lastPracticedDays: 'vor {n} Tagen',
+        neverPracticed: 'Noch nicht geübt',
+        sessionsCountShort: '{n} Sitzungen',
+        sessionCountOne: '1 Sitzung',
+        repsCountShort: '{n} Wdh.',
+        libTitle: 'Meine Übe-Themen',
+        libAddLabel: 'Neuer Eintrag (Stück, Stelle, Technik, Vom-Blatt...)',
+        libAddPlaceholder: 'z. B. Etüde op. 10 Nr. 1',
+        libEmpty: 'Lege deine Stücke und Übungen an, um sie über Wochen zu verfolgen.',
+        backupTitle: 'Lokale Daten & Backup',
+        backupDesc: 'Alle Daten bleiben auf diesem Gerät. Exportiere ein Backup vor einem Gerätewechsel.',
+        btnExportBackup: 'Backup exportieren',
+        btnImportBackup: 'Backup importieren',
+        btnClearHistory: 'Sitzungsverlauf löschen',
+        btnClearHistoryConfirm: 'Erneut tippen zum Löschen',
+        backupExported: 'Backup erfolgreich exportiert.',
+        backupImported: 'Backup importiert ({s} Sitzungen, {i} Einträge).',
+        backupInvalid: 'Ungültige Backup-Datei.',
+        historyCleared: 'Sitzungsverlauf gelöscht.'
       },
       fr: {
         appTitle: 'Minuteur de Pratique',
         appSubtitle: 'Séance fixe avec tirages aléatoires et pauses',
+        tabTimer: 'Minuteur',
+        tabHistory: 'Évolution',
+        tabLibrary: 'Sujets',
         presetsTitle: 'Préréglages Rapides',
         presetShort: 'Courte 20m',
         presetStd: 'Standard 30m',
         presetLong: 'Bloc 50m',
         mainSection: 'Sujet 1 (Focus Principal)',
-        topicNameLabel: 'Nom du sujet',
+        selectItemLabel: 'Élément étudié',
         defaultMainTopic: 'Pratique Principale',
-        mainPlaceholder: 'Ex : Lecture / Technique',
+        mainPlaceholder: 'Ex : Prélude de Bach / Technique',
         totalMinLabel: 'Durée totale de la séance (minutes)',
         challengeSection: 'Sujet 2 (Défi Aléatoire)',
-        challengeNameLabel: 'Nom du défi',
+        selectChallengeLabel: 'Élément du défi',
         defaultChallengeTopic: 'Jouer le morceau en entier',
         challengePlaceholder: 'Ex : Morceau entier / Gamme',
         minSecLabel: 'Minimum (secondes)',
@@ -1287,7 +2226,30 @@
         metroLabelShort: 'Métronome',
         metroBreakNote: 'Métronome en pause pendant le repos',
         repTitle: 'Répétitions',
+        repHard: 'Difficile',
+        repMedium: 'Moyen',
+        repEasy: 'Facile',
+        repUndo: 'Annuler',
         repReset: 'Réinitialiser',
+        repLastPrefix: 'Dernière :',
+        repReadyPrefix: 'Tempo :',
+        repTotalLabel: 'Total',
+        repNoMetro: 'Sans métronome',
+        repSummaryTitle: 'Résumé des Répétitions',
+        repSummaryOverall: 'Global de la séance',
+        repByTempo: 'Par tempo',
+        repHistory: 'Historique complet',
+        repNone: 'Aucune répétition enregistrée dans cette séance.',
+        btnCopyLog: 'Copier',
+        btnCopied: 'Copié !',
+        btnNewSession: 'Nouvelle Séance',
+        btnViewEvolution: 'Voir Évolution',
+        btnAdd: 'Ajouter',
+        btnCancel: 'Annuler',
+        btnSave: 'Enregistrer',
+        btnRename: 'Renommer',
+        btnDelete: 'Supprimer',
+        btnConfirmDelete: 'Confirmer ?',
         stateOn: 'ON',
         stateOff: 'OFF',
         soundsSection: 'Sons des Alarmes',
@@ -1311,32 +2273,77 @@
         badgeChallenge: 'Sujet 2 • Tiré !',
         badgeBreak: 'Pause',
         badgeFinished: 'Terminé',
+        badgeStopped: 'Arrêté',
         subMain: 'Temps restant de la séance',
         subChallenge: 'Cliquez ci-dessous une fois terminé',
         subChallengeBreakPending: 'Pause programmée en attente',
         topicBreak: 'Temps de repos',
         subBreakPrefix: 'Temps total restant :',
         topicFinished: 'Séance terminée !',
+        topicStoppedEarly: 'Séance arrêtée',
         subFinished: 'Beau travail.',
+        sessionSavedBadge: 'Enregistré dans l’historique',
         statusInBreak: 'En pause',
         statusDisabled: 'Désactivée',
         wakeActive: 'Écran maintenu allumé pendant la séance.',
-        wakeFallback: 'Astuce : gardez l’écran allumé pour ne pas couper l’alarme.'
+        wakeFallback: 'Astuce : gardez l’écran allumé pour ne pas couper l’alarme.',
+        evoTitle: 'Évolution dans le Temps',
+        btnSharePeriod: 'Copier le bilan',
+        period7: '7 jours',
+        period30: '30 jours',
+        periodAll: 'Tout',
+        filterByItemLabel: 'Filtrer par sujet d’étude',
+        allItemsOption: 'Tous les sujets',
+        kpiTime: 'Temps',
+        kpiSessions: 'Séances',
+        kpiReps: 'Répétitions',
+        evoEmpty: 'Aucune séance enregistrée sur cette période. Terminez une séance pour suivre votre progression.',
+        evoByItemTitle: 'Par Sujet (touchez pour filtrer)',
+        evoByTempoTitle: 'Performance par Tempo (BPM)',
+        evoTimelineTitle: 'Chronologie des Séances',
+        evoRecentSessions: 'Séances Enregistrées',
+        noRepsInFilter: 'Aucune répétition dans cette sélection.',
+        roleMainShort: 'Focus 1',
+        roleChalShort: 'Défi 2',
+        lastPracticedToday: 'Aujourd’hui',
+        lastPracticedYesterday: 'Hier',
+        lastPracticedDays: 'il y a {n} j',
+        neverPracticed: 'Pas encore travaillé',
+        sessionsCountShort: '{n} séances',
+        sessionCountOne: '1 séance',
+        repsCountShort: '{n} rép.',
+        libTitle: 'Mes Sujets d’Étude',
+        libAddLabel: 'Nouveau sujet (morceau, passage, technique, lecture...)',
+        libAddPlaceholder: 'Ex : Étude op. 10 n° 1',
+        libEmpty: 'Ajoutez vos morceaux et exercices pour suivre chacun au fil des semaines.',
+        backupTitle: 'Données et Sauvegarde Locale',
+        backupDesc: 'Tout l’historique reste sur cet appareil. Exportez une sauvegarde avant de changer de téléphone.',
+        btnExportBackup: 'Exporter',
+        btnImportBackup: 'Importer',
+        btnClearHistory: 'Effacer l’historique des séances',
+        btnClearHistoryConfirm: 'Appuyez encore pour tout effacer',
+        backupExported: 'Sauvegarde exportée avec succès.',
+        backupImported: 'Sauvegarde importée ({s} séances, {i} sujets).',
+        backupInvalid: 'Fichier de sauvegarde invalide.',
+        historyCleared: 'Historique des séances effacé.'
       },
       it: {
         appTitle: 'Timer di Studio',
         appSubtitle: 'Sessione fissa con sorteggi casuali e pause',
+        tabTimer: 'Timer',
+        tabHistory: 'Evoluzione',
+        tabLibrary: 'Brani',
         presetsTitle: 'Preset Rapidi',
         presetShort: 'Breve 20m',
         presetStd: 'Standard 30m',
         presetLong: 'Blocco 50m',
         mainSection: 'Argomento 1 (Focus Principale)',
-        topicNameLabel: 'Nome dell’argomento',
+        selectItemLabel: 'Elemento di studio',
         defaultMainTopic: 'Studio Principale',
-        mainPlaceholder: 'Es: Lettura / Tecnica',
+        mainPlaceholder: 'Es: Preludio di Bach / Tecnica',
         totalMinLabel: 'Durata totale della sessione (minuti)',
         challengeSection: 'Argomento 2 (Sfida Casuale)',
-        challengeNameLabel: 'Nome della sfida',
+        selectChallengeLabel: 'Elemento della sfida',
         defaultChallengeTopic: 'Suonare il brano intero',
         challengePlaceholder: 'Es: Brano intero / Scala',
         minSecLabel: 'Minimo (secondi)',
@@ -1367,7 +2374,30 @@
         metroLabelShort: 'Metronomo',
         metroBreakNote: 'Metronomo in pausa durante il riposo',
         repTitle: 'Ripetizioni',
+        repHard: 'Difficile',
+        repMedium: 'Medio',
+        repEasy: 'Facile',
+        repUndo: 'Annulla',
         repReset: 'Azzera',
+        repLastPrefix: 'Ultima:',
+        repReadyPrefix: 'Tempo:',
+        repTotalLabel: 'Totale',
+        repNoMetro: 'Senza metronomo',
+        repSummaryTitle: 'Riepilogo Ripetizioni',
+        repSummaryOverall: 'Totale sessione',
+        repByTempo: 'Per tempo',
+        repHistory: 'Cronologia completa',
+        repNone: 'Nessuna ripetizione registrata in questa sessione.',
+        btnCopyLog: 'Copia',
+        btnCopied: 'Copiato!',
+        btnNewSession: 'Nuova Sessione',
+        btnViewEvolution: 'Vedi Evoluzione',
+        btnAdd: 'Aggiungi',
+        btnCancel: 'Annulla',
+        btnSave: 'Salva',
+        btnRename: 'Rinomina',
+        btnDelete: 'Rimuovi',
+        btnConfirmDelete: 'Confermi?',
         stateOn: 'ON',
         stateOff: 'OFF',
         soundsSection: 'Suoni degli Allarmi',
@@ -1391,28 +2421,278 @@
         badgeChallenge: 'Argomento 2 • Sorteggiato!',
         badgeBreak: 'Pausa',
         badgeFinished: 'Completato',
+        badgeStopped: 'Terminato',
         subMain: 'Tempo rimanente della sessione',
         subChallenge: 'Clicca qui sotto quando hai finito',
         subChallengeBreakPending: 'Pausa programmata in attesa',
         topicBreak: 'Ora di riposare',
         subBreakPrefix: 'Sessione totale rimanente:',
         topicFinished: 'Sessione terminata!',
+        topicStoppedEarly: 'Sessione terminata',
         subFinished: 'Ottimo lavoro di studio.',
+        sessionSavedBadge: 'Salvato nella cronologia',
         statusInBreak: 'In pausa',
         statusDisabled: 'Disattivata',
         wakeActive: 'Schermo mantenuto attivo durante la sessione.',
-        wakeFallback: 'Consiglio: tieni lo schermo acceso per non bloccare l’allarme.'
+        wakeFallback: 'Consiglio: tieni lo schermo acceso per non bloccare l’allarme.',
+        evoTitle: 'Evoluzione nel Tempo',
+        btnSharePeriod: 'Copia report',
+        period7: '7 giorni',
+        period30: '30 giorni',
+        periodAll: 'Tutto',
+        filterByItemLabel: 'Filtra per elemento di studio',
+        allItemsOption: 'Tutti gli elementi',
+        kpiTime: 'Tempo',
+        kpiSessions: 'Sessioni',
+        kpiReps: 'Ripetizioni',
+        evoEmpty: 'Nessuna sessione in questo periodo. Completa una sessione nel Timer per iniziare a seguire i progressi.',
+        evoByItemTitle: 'Per Elemento (tocca per filtrare)',
+        evoByTempoTitle: 'Andamento per Tempo (BPM)',
+        evoTimelineTitle: 'Cronologia delle Sessioni',
+        evoRecentSessions: 'Sessioni Registrate',
+        noRepsInFilter: 'Nessuna ripetizione in questa selezione.',
+        roleMainShort: 'Focus 1',
+        roleChalShort: 'Sfida 2',
+        lastPracticedToday: 'Oggi',
+        lastPracticedYesterday: 'Ieri',
+        lastPracticedDays: '{n}g fa',
+        neverPracticed: 'Non ancora studiato',
+        sessionsCountShort: '{n} sessioni',
+        sessionCountOne: '1 sessione',
+        repsCountShort: '{n} rip.',
+        libTitle: 'I Miei Elementi di Studio',
+        libAddLabel: 'Nuovo elemento (brano, passaggio, tecnica, lettura...)',
+        libAddPlaceholder: 'Es: Studio op. 10 n. 1',
+        libEmpty: 'Aggiungi i brani e gli esercizi che studi per monitorare ciascuno nel tempo.',
+        backupTitle: 'Dati e Backup Locale',
+        backupDesc: 'Tutta la cronologia resta su questo dispositivo. Esporta un backup prima di cambiare telefono.',
+        btnExportBackup: 'Esporta Backup',
+        btnImportBackup: 'Importa Backup',
+        btnClearHistory: 'Cancella cronologia sessioni',
+        btnClearHistoryConfirm: 'Tocca ancora per cancellare tutto',
+        backupExported: 'Backup esportato con successo.',
+        backupImported: 'Backup importato ({s} sessioni, {i} elementi).',
+        backupInvalid: 'File di backup non valido.',
+        historyCleared: 'Cronologia sessioni cancellata.'
       }
+    };
+
+    const STORAGE_KEYS = {
+      lang: 'mustimer_lang',
+      items: 'mustimer_items_v1',
+      sessions: 'mustimer_sessions_v1',
+      selected: 'mustimer_selected_v1'
     };
 
     let savedLang = 'pt';
     try {
-      savedLang = localStorage.getItem('mustimer_lang') || 'pt';
+      savedLang = localStorage.getItem(STORAGE_KEYS.lang) || 'pt';
     } catch (e) {}
     let currentLang = translations[savedLang] ? savedLang : 'pt';
+    let currentTab = 'timer';
+    let historyPeriod = '30';
+    let historyItemFilter = 'all';
+    let editingLibraryItemId = null;
+    let confirmClearHistory = false;
+    let confirmClearTimer = null;
 
-    function t(key) {
-      return translations[currentLang][key] || translations.pt[key] || key;
+    function t(key, vars = null) {
+      let str = translations[currentLang][key] || translations.pt[key] || key;
+      if (vars) {
+        for (const [k, v] of Object.entries(vars)) {
+          str = str.replace(`{${k}}`, String(v));
+        }
+      }
+      return str;
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function genId(prefix) {
+      return `${prefix}_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 7)}`;
+    }
+
+    // --- BIBLIOTECA & HISTÓRICO (localStorage) ---
+    let studyItems = [];
+    let sessionHistory = [];
+    let selectedItemIds = { main: null, challenge: null };
+
+    function loadPersistentData() {
+      try {
+        const rawItems = localStorage.getItem(STORAGE_KEYS.items);
+        if (rawItems) {
+          const parsed = JSON.parse(rawItems);
+          if (Array.isArray(parsed)) studyItems = parsed;
+        }
+      } catch (e) {
+        studyItems = [];
+      }
+
+      if (studyItems.length === 0) {
+        studyItems = [
+          { id: 'item_default_main', name: t('defaultMainTopic'), isDefaultMain: true, createdAt: Date.now() },
+          { id: 'item_default_chal', name: t('defaultChallengeTopic'), isDefaultChal: true, createdAt: Date.now() + 1 }
+        ];
+        saveStudyItems();
+      }
+
+      try {
+        const rawSessions = localStorage.getItem(STORAGE_KEYS.sessions);
+        if (rawSessions) {
+          const parsed = JSON.parse(rawSessions);
+          if (Array.isArray(parsed)) sessionHistory = parsed;
+        }
+      } catch (e) {
+        sessionHistory = [];
+      }
+
+      try {
+        const rawSel = localStorage.getItem(STORAGE_KEYS.selected);
+        if (rawSel) {
+          const parsed = JSON.parse(rawSel);
+          if (parsed && typeof parsed === 'object') {
+            selectedItemIds = parsed;
+          }
+        }
+      } catch (e) {}
+
+      ensureValidSelectedItems();
+    }
+
+    function saveStudyItems() {
+      try {
+        localStorage.setItem(STORAGE_KEYS.items, JSON.stringify(studyItems));
+      } catch (e) {}
+    }
+
+    function saveSessionHistory() {
+      try {
+        localStorage.setItem(STORAGE_KEYS.sessions, JSON.stringify(sessionHistory));
+      } catch (e) {}
+    }
+
+    function saveLastSelectedItems() {
+      const mainSel = document.getElementById('mainItemSelect');
+      const chalSel = document.getElementById('challengeItemSelect');
+      if (mainSel && mainSel.value) selectedItemIds.main = mainSel.value;
+      if (chalSel && chalSel.value) selectedItemIds.challenge = chalSel.value;
+      try {
+        localStorage.setItem(STORAGE_KEYS.selected, JSON.stringify(selectedItemIds));
+      } catch (e) {}
+    }
+
+    function ensureValidSelectedItems() {
+      if (studyItems.length === 0) {
+        studyItems.push({ id: genId('item'), name: t('defaultMainTopic'), createdAt: Date.now() });
+        saveStudyItems();
+      }
+      const ids = new Set(studyItems.map(i => i.id));
+      if (!selectedItemIds.main || !ids.has(selectedItemIds.main)) {
+        selectedItemIds.main = studyItems[0].id;
+      }
+      if (!selectedItemIds.challenge || !ids.has(selectedItemIds.challenge)) {
+        selectedItemIds.challenge = (studyItems[1] || studyItems[0]).id;
+      }
+    }
+
+    function getItemById(id) {
+      return studyItems.find(i => i.id === id) || null;
+    }
+
+    function resolveItemName(itemId, fallbackName) {
+      const found = getItemById(itemId);
+      return found ? found.name : (fallbackName || '—');
+    }
+
+    function createStudyItem(rawName) {
+      const clean = String(rawName || '').trim();
+      if (!clean) return null;
+      const existing = studyItems.find(i => i.name.toLowerCase() === clean.toLowerCase());
+      if (existing) return existing;
+
+      const item = {
+        id: genId('item'),
+        name: clean,
+        createdAt: Date.now()
+      };
+      studyItems.push(item);
+      saveStudyItems();
+      return item;
+    }
+
+    function populateSetupItemSelects() {
+      ensureValidSelectedItems();
+      const mainSel = document.getElementById('mainItemSelect');
+      const chalSel = document.getElementById('challengeItemSelect');
+      if (!mainSel || !chalSel) return;
+
+      const optionsHtml = studyItems
+        .map(item => `<option value="${escapeHtml(item.id)}">${escapeHtml(item.name)}</option>`)
+        .join('');
+
+      mainSel.innerHTML = optionsHtml;
+      chalSel.innerHTML = optionsHtml;
+      mainSel.value = selectedItemIds.main;
+      chalSel.value = selectedItemIds.challenge;
+    }
+
+    function toggleQuickAdd(target, forceState = null) {
+      const boxId = target === 'main' ? 'quickAddMain' : 'quickAddChallenge';
+      const inputId = target === 'main' ? 'quickAddMainInput' : 'quickAddChallengeInput';
+      const box = document.getElementById(boxId);
+      const input = document.getElementById(inputId);
+      const willShow = forceState !== null ? forceState : box.classList.contains('hidden');
+
+      box.classList.toggle('hidden', !willShow);
+      if (willShow) {
+        input.value = '';
+        input.placeholder = target === 'main' ? t('mainPlaceholder') : t('challengePlaceholder');
+        input.focus();
+      }
+    }
+
+    function confirmQuickAdd(target) {
+      const inputId = target === 'main' ? 'quickAddMainInput' : 'quickAddChallengeInput';
+      const input = document.getElementById(inputId);
+      const item = createStudyItem(input.value);
+      if (!item) return;
+
+      if (target === 'main') {
+        selectedItemIds.main = item.id;
+      } else {
+        selectedItemIds.challenge = item.id;
+      }
+      populateSetupItemSelects();
+      saveLastSelectedItems();
+      toggleQuickAdd(target, false);
+    }
+
+    function switchTab(tab) {
+      if (state.running || state.mode === 'finished') return;
+      currentTab = tab;
+
+      document.querySelectorAll('.nav-tab').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.tab === tab);
+      });
+
+      document.getElementById('setupView').classList.toggle('hidden', tab !== 'timer');
+      document.getElementById('historyView').classList.toggle('hidden', tab !== 'history');
+      document.getElementById('libraryView').classList.toggle('hidden', tab !== 'library');
+
+      if (tab === 'timer') {
+        populateSetupItemSelects();
+      } else if (tab === 'history') {
+        renderHistoryView();
+      } else if (tab === 'library') {
+        renderLibraryView();
+      }
     }
 
     function setLanguage(lang) {
@@ -1422,7 +2702,7 @@
 
       currentLang = lang;
       try {
-        localStorage.setItem('mustimer_lang', lang);
+        localStorage.setItem(STORAGE_KEYS.lang, lang);
       } catch (e) {}
       document.documentElement.lang = lang;
       document.title = t('appTitle');
@@ -1435,17 +2715,30 @@
         el.textContent = t(el.dataset.i18n);
       });
 
-      const mainInput = document.getElementById('mainTopic');
-      const chalInput = document.getElementById('challengeTopic');
-      mainInput.placeholder = t('mainPlaceholder');
-      chalInput.placeholder = t('challengePlaceholder');
+      // Atualiza nomes dos itens padrão se o usuário não os renomeou
+      let changedDefaults = false;
+      for (const item of studyItems) {
+        if (item.isDefaultMain && oldDefaultsMain.includes(item.name)) {
+          item.name = t('defaultMainTopic');
+          changedDefaults = true;
+        }
+        if (item.isDefaultChal && oldDefaultsChal.includes(item.name)) {
+          item.name = t('defaultChallengeTopic');
+          changedDefaults = true;
+        }
+      }
+      if (changedDefaults) saveStudyItems();
 
-      if (oldDefaultsMain.includes(mainInput.value.trim()) || mainInput.value.trim() === '') {
-        mainInput.value = t('defaultMainTopic');
-      }
-      if (oldDefaultsChal.includes(chalInput.value.trim()) || chalInput.value.trim() === '') {
-        chalInput.value = t('defaultChallengeTopic');
-      }
+      const libInput = document.getElementById('newLibraryItemInput');
+      if (libInput) libInput.placeholder = t('libAddPlaceholder');
+      const qaMain = document.getElementById('quickAddMainInput');
+      if (qaMain) qaMain.placeholder = t('mainPlaceholder');
+      const qaChal = document.getElementById('quickAddChallengeInput');
+      if (qaChal) qaChal.placeholder = t('challengePlaceholder');
+
+      populateSetupItemSelects();
+      if (currentTab === 'history') renderHistoryView();
+      if (currentTab === 'library') renderLibraryView();
 
       if (state.running || state.mode === 'finished') {
         document.getElementById('pauseBtn').textContent = state.paused ? t('btnResume') : t('btnPause');
@@ -1518,7 +2811,7 @@
       }
     }
 
-    // --- METRONOME ENGINE (Web Audio lookahead scheduler) ---
+    // --- METRONOME ENGINE ---
     let metroRunning = false;
     let metroTimerId = null;
     let metroNextNoteTime = 0;
@@ -1534,12 +2827,18 @@
       return Math.min(max, Math.max(min, n));
     }
 
-    function getActiveBpmTarget() {
-      return state.mode === 'challenge' ? 'challenge' : 'main';
+    function getActiveStudyTopic() {
+      if (state.mode === 'challenge') return 'challenge';
+      if (state.mode === 'break') return state.lastStudyMode === 'challenge' ? 'challenge' : 'main';
+      return 'main';
     }
 
     function getActiveBpm() {
-      return getActiveBpmTarget() === 'challenge' ? state.metroBpmChallenge : state.metroBpmMain;
+      return getActiveStudyTopic() === 'challenge' ? state.metroBpmChallenge : state.metroBpmMain;
+    }
+
+    function isMetroEnabledForTopic(topic) {
+      return topic === 'challenge' ? state.metroOnChallenge : state.metroOnMain;
     }
 
     function updateVolDisplay() {
@@ -1696,7 +2995,6 @@
       }
 
       const targetBpm = getActiveBpm();
-
       if (metroRunning && isTopicTransition && metroLastRunningBpm !== null && metroLastRunningBpm !== targetBpm) {
         stopMetronome();
         startMetronome(0.18);
@@ -1733,10 +3031,11 @@
       }
       syncMetronome(false);
       renderMetroPanel();
+      renderRepPanel();
     }
 
     function adjustBpm(delta) {
-      if (getActiveBpmTarget() === 'challenge') {
+      if (getActiveStudyTopic() === 'challenge') {
         state.metroBpmChallenge = clampNumber(state.metroBpmChallenge + delta, 20, 300, 100);
         document.getElementById('metroBpmChallenge').value = state.metroBpmChallenge;
       } else {
@@ -1744,6 +3043,7 @@
         document.getElementById('metroBpmMain').value = state.metroBpmMain;
       }
       renderMetroPanel();
+      renderRepPanel();
     }
 
     function buildBeatDots() {
@@ -1772,7 +3072,7 @@
       }
       box.classList.remove('hidden');
 
-      const activeTarget = getActiveBpmTarget();
+      const activeTarget = getActiveStudyTopic();
       const activeTopicLabel = activeTarget === 'challenge' ? t('metroUseChallenge') : t('metroUseMain');
       titleEl.textContent = `${t('metroLabelShort')} • ${activeTopicLabel}`;
       bpmEl.textContent = `${getActiveBpm()} BPM`;
@@ -1787,20 +3087,975 @@
       breakNote.classList.toggle('hidden', state.mode !== 'break');
     }
 
-    // --- CONTADOR DE REPETIÇÕES ---
-    function incrementRep() {
-      state.repCount = (state.repCount || 0) + 1;
-      renderRepCount();
+    // --- UTILITÁRIOS DE REPETIÇÃO, TEMPO E DATA ---
+    function getQualityLabel(q) {
+      if (q === 'hard') return t('repHard');
+      if (q === 'medium') return t('repMedium');
+      return t('repEasy');
     }
 
-    function resetRep() {
-      state.repCount = 0;
-      renderRepCount();
+    function getQualitySymbol(q) {
+      if (q === 'hard') return '▲';
+      if (q === 'medium') return '●';
+      return '✓';
     }
 
-    function renderRepCount() {
-      const el = document.getElementById('repCountDisplay');
-      if (el) el.textContent = String(state.repCount || 0);
+    function formatBpmLabel(bpm) {
+      return bpm === null || bpm === undefined ? t('repNoMetro') : `${bpm} BPM`;
+    }
+
+    function formatTime(sec) {
+      const s = Math.max(0, Math.floor(sec));
+      const m = Math.floor(s / 60);
+      const r = s % 60;
+      return `${String(m).padStart(2, '0')}:${String(r).padStart(2, '0')}`;
+    }
+
+    function formatDurationShort(sec) {
+      const s = Math.max(0, Math.round(sec || 0));
+      if (s < 60) return `${s}s`;
+      const mins = Math.round(s / 60);
+      if (mins < 60) return `${mins}m`;
+      const h = Math.floor(mins / 60);
+      const rem = mins % 60;
+      return rem > 0 ? `${h}h ${rem}m` : `${h}h`;
+    }
+
+    function formatDateShort(isoStr) {
+      const d = new Date(isoStr);
+      if (Number.isNaN(d.getTime())) return '—';
+      try {
+        return d.toLocaleDateString(currentLang === 'pt' ? 'pt-BR' : currentLang, {
+          day: '2-digit',
+          month: 'short',
+          hour: '2-digit',
+          minute: '2-digit'
+        });
+      } catch (e) {
+        return d.toISOString().slice(0, 16).replace('T', ' ');
+      }
+    }
+
+    function formatRelativeDay(timestampMs) {
+      if (!timestampMs) return t('neverPracticed');
+      const now = new Date();
+      const target = new Date(timestampMs);
+      const startNow = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
+      const startTarget = new Date(target.getFullYear(), target.getMonth(), target.getDate()).getTime();
+      const diffDays = Math.round((startNow - startTarget) / 86400000);
+
+      if (diffDays <= 0) return t('lastPracticedToday');
+      if (diffDays === 1) return t('lastPracticedYesterday');
+      return t('lastPracticedDays', { n: diffDays });
+    }
+
+    function tallyReps(entries) {
+      let hard = 0;
+      let medium = 0;
+      let easy = 0;
+      for (const item of entries) {
+        if (item.quality === 'hard') hard++;
+        else if (item.quality === 'medium') medium++;
+        else if (item.quality === 'easy') easy++;
+      }
+      const total = hard + medium + easy;
+      return {
+        hard,
+        medium,
+        easy,
+        total,
+        hardPct: total ? Math.round((hard / total) * 100) : 0,
+        mediumPct: total ? Math.round((medium / total) * 100) : 0,
+        easyPct: total ? Math.round((easy / total) * 100) : 0
+      };
+    }
+
+    function groupByBpm(entries) {
+      const map = new Map();
+      for (const item of entries) {
+        const bpmVal = item.bpm === undefined ? null : item.bpm;
+        const key = bpmVal === null ? 'none' : String(bpmVal);
+        if (!map.has(key)) {
+          map.set(key, { bpm: bpmVal, items: [] });
+        }
+        map.get(key).items.push(item);
+      }
+      const groups = Array.from(map.values());
+      groups.sort((a, b) => {
+        if (a.bpm === null) return 1;
+        if (b.bpm === null) return -1;
+        return a.bpm - b.bpm;
+      });
+      return groups.map(g => ({
+        bpm: g.bpm,
+        stats: tallyReps(g.items)
+      }));
+    }
+
+    function buildDistBarHtml(stats, slim = false) {
+      if (!stats || stats.total === 0) return '';
+      return `
+        <div class="dist-bar ${slim ? 'slim' : ''}">
+          <div class="dist-seg-hard" style="width: ${stats.hardPct}%;"></div>
+          <div class="dist-seg-medium" style="width: ${stats.mediumPct}%;"></div>
+          <div class="dist-seg-easy" style="width: ${stats.easyPct}%;"></div>
+        </div>
+      `;
+    }
+
+    function buildPillsHtml(stats) {
+      return `
+        <div class="summary-pills">
+          <span class="pill pill-hard">▲ ${escapeHtml(t('repHard'))}: ${stats.hard} (${stats.hardPct}%)</span>
+          <span class="pill pill-medium">● ${escapeHtml(t('repMedium'))}: ${stats.medium} (${stats.mediumPct}%)</span>
+          <span class="pill pill-easy">✓ ${escapeHtml(t('repEasy'))}: ${stats.easy} (${stats.easyPct}%)</span>
+        </div>
+      `;
+    }
+
+    function buildTempoRowsHtml(entries) {
+      const groups = groupByBpm(entries);
+      return groups.map(g => `
+        <div class="tempo-row">
+          <span class="tempo-bpm-tag">${escapeHtml(formatBpmLabel(g.bpm))} (${g.stats.total})</span>
+          <span class="tempo-counts">
+            <span class="c-hard">▲ ${g.stats.hard}</span>
+            <span class="c-medium">● ${g.stats.medium}</span>
+            <span class="c-easy">✓ ${g.stats.easy}</span>
+          </span>
+        </div>
+      `).join('');
+    }
+
+    // --- CONTADOR DE REPETIÇÕES NA SESSÃO ---
+    function logRep(quality) {
+      if (state.mode === 'finished') return;
+      const role = getActiveStudyTopic();
+      const itemId = role === 'challenge' ? state.challengeItemId : state.mainItemId;
+      const itemName = role === 'challenge' ? state.challengeTopic : state.mainTopic;
+      const bpm = isMetroEnabledForTopic(role)
+        ? (role === 'challenge' ? state.metroBpmChallenge : state.metroBpmMain)
+        : null;
+
+      state.repLog.push({
+        role,
+        itemId,
+        itemName,
+        quality,
+        bpm,
+        elapsedSec: state.elapsedSec
+      });
+      renderRepPanel();
+    }
+
+    function undoRep() {
+      if (state.repLog.length === 0) return;
+      state.repLog.pop();
+      renderRepPanel();
+    }
+
+    function resetReps() {
+      if (state.repLog.length === 0) return;
+      state.repLog = [];
+      renderRepPanel();
+    }
+
+    function renderRepPanel() {
+      const box = document.getElementById('sessionRepBox');
+      if (state.mode === 'finished') {
+        box.classList.add('hidden');
+        return;
+      }
+      box.classList.remove('hidden');
+
+      const activeRole = getActiveStudyTopic();
+      const roleLabel = activeRole === 'challenge' ? t('metroUseChallenge') : t('metroUseMain');
+      document.getElementById('repBoxTitle').textContent = `${t('repTitle')} • ${roleLabel}`;
+
+      const roleEntries = state.repLog.filter(r => r.role === activeRole);
+      const counts = tallyReps(roleEntries);
+      document.getElementById('repHardCount').textContent = String(counts.hard);
+      document.getElementById('repMediumCount').textContent = String(counts.medium);
+      document.getElementById('repEasyCount').textContent = String(counts.easy);
+
+      const hasAny = state.repLog.length > 0;
+      document.getElementById('repUndoBtn').disabled = !hasAny;
+      document.getElementById('repResetBtn').disabled = !hasAny;
+
+      const lastEl = document.getElementById('repLastFeedback');
+      const totalEl = document.getElementById('repSessionTotal');
+
+      if (hasAny) {
+        const last = state.repLog[state.repLog.length - 1];
+        lastEl.textContent = `${t('repLastPrefix')} ${getQualitySymbol(last.quality)} ${getQualityLabel(last.quality)} • ${formatBpmLabel(last.bpm)}`;
+      } else {
+        const readyBpm = isMetroEnabledForTopic(activeRole) ? getActiveBpm() : null;
+        lastEl.textContent = `${t('repReadyPrefix')} ${formatBpmLabel(readyBpm)}`;
+      }
+      totalEl.textContent = `${t('repTotalLabel')}: ${state.repLog.length}`;
+    }
+
+    function buildSummaryBlockHtml(title, entries, showTempoBreakdown) {
+      const stats = tallyReps(entries);
+      let tempoHtml = '';
+      if (showTempoBreakdown) {
+        tempoHtml = `
+          <div class="tempo-breakdown">
+            <div class="tempo-breakdown-label">${escapeHtml(t('repByTempo'))}</div>
+            ${buildTempoRowsHtml(entries)}
+          </div>
+        `;
+      }
+
+      return `
+        <div class="summary-block">
+          <div class="summary-block-title">
+            <strong>${escapeHtml(title)}</strong>
+            <span>${escapeHtml(t('repTotalLabel'))}: ${stats.total}</span>
+          </div>
+          ${buildDistBarHtml(stats)}
+          ${buildPillsHtml(stats)}
+          ${tempoHtml}
+        </div>
+      `;
+    }
+
+    function renderSummary() {
+      const box = document.getElementById('sessionSummaryBox');
+      const content = document.getElementById('summaryContent');
+      const copyBtn = document.getElementById('copyLogBtn');
+
+      if (state.mode !== 'finished') {
+        box.classList.add('hidden');
+        return;
+      }
+      box.classList.remove('hidden');
+
+      if (state.repLog.length === 0) {
+        copyBtn.classList.add('hidden');
+        content.innerHTML = `<p class="summary-empty">${escapeHtml(t('repNone'))}</p>`;
+        return;
+      }
+
+      copyBtn.classList.remove('hidden');
+      copyBtn.textContent = t('btnCopyLog');
+
+      const mainEntries = state.repLog.filter(r => r.role === 'main');
+      const chalEntries = state.repLog.filter(r => r.role === 'challenge');
+      const parts = [];
+
+      if (mainEntries.length > 0 && chalEntries.length > 0) {
+        parts.push(buildSummaryBlockHtml(t('repSummaryOverall'), state.repLog, false));
+      }
+      if (mainEntries.length > 0) {
+        parts.push(buildSummaryBlockHtml(`${t('metroUseMain')} — ${state.mainTopic}`, mainEntries, true));
+      }
+      if (chalEntries.length > 0) {
+        parts.push(buildSummaryBlockHtml(`${t('metroUseChallenge')} — ${state.challengeTopic}`, chalEntries, true));
+      }
+
+      const logItemsHtml = state.repLog.map((item, idx) => {
+        const roleShort = item.role === 'challenge' ? t('metroUseChallenge') : t('metroUseMain');
+        const colorClass = item.quality === 'hard' ? 'c-hard' : item.quality === 'medium' ? 'c-medium' : 'c-easy';
+        return `
+          <div class="log-item">
+            <span class="log-item-left">#${idx + 1} • ${formatTime(item.elapsedSec)} • ${escapeHtml(roleShort)}</span>
+            <span class="log-item-right">
+              <span>${escapeHtml(formatBpmLabel(item.bpm))}</span>
+              <span class="${colorClass}">${getQualitySymbol(item.quality)} ${escapeHtml(getQualityLabel(item.quality))}</span>
+            </span>
+          </div>
+        `;
+      }).join('');
+
+      parts.push(`
+        <details class="log-details">
+          <summary>${escapeHtml(t('repHistory'))} (${state.repLog.length})</summary>
+          <div class="log-list">${logItemsHtml}</div>
+        </details>
+      `);
+
+      content.innerHTML = parts.join('');
+    }
+
+    function copyTextWithFeedback(text, btn, defaultLabelKey) {
+      const markCopied = () => {
+        btn.textContent = t('btnCopied');
+        setTimeout(() => {
+          btn.textContent = t(defaultLabelKey);
+        }, 1800);
+      };
+
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(markCopied).catch(() => fallbackCopy(text, markCopied));
+      } else {
+        fallbackCopy(text, markCopied);
+      }
+    }
+
+    function fallbackCopy(text, onDone) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        onDone();
+      } catch (e) {}
+      document.body.removeChild(ta);
+    }
+
+    function copySummaryLog() {
+      const lines = [];
+      lines.push(`Mustimer — ${t('repSummaryTitle')} (${formatDurationShort(state.elapsedSec)})`);
+      const overall = tallyReps(state.repLog);
+      lines.push(`${t('repTotalLabel')}: ${overall.total} | ${t('repHard')}: ${overall.hard} (${overall.hardPct}%) | ${t('repMedium')}: ${overall.medium} (${overall.mediumPct}%) | ${t('repEasy')}: ${overall.easy} (${overall.easyPct}%)`);
+
+      const sections = [
+        { label: `${t('metroUseMain')} (${state.mainTopic})`, entries: state.repLog.filter(r => r.role === 'main') },
+        { label: `${t('metroUseChallenge')} (${state.challengeTopic})`, entries: state.repLog.filter(r => r.role === 'challenge') }
+      ];
+
+      for (const sec of sections) {
+        if (sec.entries.length === 0) continue;
+        const s = tallyReps(sec.entries);
+        lines.push('');
+        lines.push(`${sec.label} — ${t('repTotalLabel')}: ${s.total}`);
+        lines.push(`  ${t('repHard')}: ${s.hard} (${s.hardPct}%) | ${t('repMedium')}: ${s.medium} (${s.mediumPct}%) | ${t('repEasy')}: ${s.easy} (${s.easyPct}%)`);
+        for (const g of groupByBpm(sec.entries)) {
+          lines.push(`  • ${formatBpmLabel(g.bpm)} (${g.stats.total}): ${t('repHard')} ${g.stats.hard}, ${t('repMedium')} ${g.stats.medium}, ${t('repEasy')} ${g.stats.easy}`);
+        }
+      }
+
+      copyTextWithFeedback(lines.join('\n'), document.getElementById('copyLogBtn'), 'btnCopyLog');
+    }
+
+    // --- SALVAR SESSÃO NO HISTÓRICO ---
+    function persistFinishedSession() {
+      if (state.sessionSaved) return false;
+      if (state.elapsedSec < 10 && state.repLog.length === 0) return false;
+
+      const record = {
+        id: genId('sess'),
+        dateISO: new Date().toISOString(),
+        durationSec: state.elapsedSec,
+        mainSec: state.mainElapsedSec,
+        challengeSec: state.challengeElapsedSec,
+        mainItemId: state.mainItemId,
+        mainItemName: state.mainTopic,
+        challengeItemId: state.challengeItemId,
+        challengeItemName: state.challengeTopic,
+        challengesDone: state.challengesDone,
+        totalChallenges: state.totalChallenges,
+        repLog: state.repLog.map(r => ({
+          role: r.role,
+          itemId: r.itemId,
+          itemName: r.itemName,
+          quality: r.quality,
+          bpm: r.bpm,
+          elapsedSec: r.elapsedSec
+        }))
+      };
+
+      sessionHistory.unshift(record);
+      saveSessionHistory();
+      state.sessionSaved = true;
+      return true;
+    }
+
+    // --- ABA EVOLUÇÃO ---
+    function setHistoryPeriod(period) {
+      historyPeriod = period;
+      document.querySelectorAll('.period-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.period === period);
+      });
+      renderHistoryView();
+    }
+
+    function setHistoryItemFilter(val) {
+      historyItemFilter = val || 'all';
+      renderHistoryView();
+    }
+
+    function getFilteredSessions() {
+      const nowMs = Date.now();
+      const cutoffMs = historyPeriod === '7'
+        ? nowMs - 7 * 86400000
+        : historyPeriod === '30'
+          ? nowMs - 30 * 86400000
+          : 0;
+
+      return sessionHistory.filter(s => {
+        const ts = new Date(s.dateISO).getTime();
+        if (cutoffMs && ts < cutoffMs) return false;
+        if (historyItemFilter === 'all') return true;
+        const inMain = s.mainItemId === historyItemFilter;
+        const inChal = s.challengeItemId === historyItemFilter && (s.challengeSec > 0 || s.challengesDone > 0 || (s.repLog || []).some(r => r.itemId === historyItemFilter));
+        const inReps = (s.repLog || []).some(r => r.itemId === historyItemFilter);
+        return inMain || inChal || inReps;
+      });
+    }
+
+    function getSessionTimeForFilter(session, itemId) {
+      if (itemId === 'all') return session.durationSec || 0;
+      let sec = 0;
+      if (session.mainItemId === itemId) sec += (session.mainSec || 0);
+      if (session.challengeItemId === itemId && session.challengeItemId !== session.mainItemId) {
+        sec += (session.challengeSec || 0);
+      } else if (session.challengeItemId === itemId && session.challengeItemId === session.mainItemId) {
+        sec += (session.challengeSec || 0);
+      }
+      return sec;
+    }
+
+    function getSessionRepsForFilter(session, itemId) {
+      const reps = Array.isArray(session.repLog) ? session.repLog : [];
+      if (itemId === 'all') return reps;
+      return reps.filter(r => r.itemId === itemId);
+    }
+
+    function populateHistoryFilterSelect() {
+      const sel = document.getElementById('historyItemFilter');
+      if (!sel) return;
+
+      const knownMap = new Map();
+      for (const item of studyItems) {
+        knownMap.set(item.id, item.name);
+      }
+      for (const s of sessionHistory) {
+        if (s.mainItemId && !knownMap.has(s.mainItemId)) {
+          knownMap.set(s.mainItemId, s.mainItemName || '—');
+        }
+        if (s.challengeItemId && !knownMap.has(s.challengeItemId)) {
+          knownMap.set(s.challengeItemId, s.challengeItemName || '—');
+        }
+        for (const r of (s.repLog || [])) {
+          if (r.itemId && !knownMap.has(r.itemId)) {
+            knownMap.set(r.itemId, r.itemName || '—');
+          }
+        }
+      }
+
+      if (historyItemFilter !== 'all' && !knownMap.has(historyItemFilter)) {
+        historyItemFilter = 'all';
+      }
+
+      let html = `<option value="all">${escapeHtml(t('allItemsOption'))}</option>`;
+      for (const [id, name] of knownMap.entries()) {
+        html += `<option value="${escapeHtml(id)}">${escapeHtml(name)}</option>`;
+      }
+      sel.innerHTML = html;
+      sel.value = historyItemFilter;
+    }
+
+    function renderHistoryView() {
+      populateHistoryFilterSelect();
+
+      const sessions = getFilteredSessions();
+      const kpisEl = document.getElementById('historyKpis');
+      const overallEl = document.getElementById('historyOverallDist');
+      const dynamicEl = document.getElementById('historyDynamicCards');
+      const shareBtn = document.getElementById('copyPeriodReportBtn');
+
+      let totalSec = 0;
+      let allReps = [];
+      for (const s of sessions) {
+        totalSec += getSessionTimeForFilter(s, historyItemFilter);
+        allReps = allReps.concat(getSessionRepsForFilter(s, historyItemFilter));
+      }
+
+      kpisEl.innerHTML = `
+        <div class="kpi-card">
+          <span>${escapeHtml(t('kpiTime'))}</span>
+          <strong>${escapeHtml(formatDurationShort(totalSec))}</strong>
+        </div>
+        <div class="kpi-card">
+          <span>${escapeHtml(t('kpiSessions'))}</span>
+          <strong>${sessions.length}</strong>
+        </div>
+        <div class="kpi-card">
+          <span>${escapeHtml(t('kpiReps'))}</span>
+          <strong>${allReps.length}</strong>
+        </div>
+      `;
+
+      if (sessions.length === 0) {
+        shareBtn.classList.add('hidden');
+        overallEl.innerHTML = '';
+        dynamicEl.innerHTML = `
+          <div class="card">
+            <p class="summary-empty">${escapeHtml(t('evoEmpty'))}</p>
+          </div>
+        `;
+        return;
+      }
+
+      shareBtn.classList.remove('hidden');
+      shareBtn.textContent = t('btnSharePeriod');
+
+      if (allReps.length > 0) {
+        const stats = tallyReps(allReps);
+        overallEl.innerHTML = `
+          ${buildDistBarHtml(stats)}
+          ${buildPillsHtml(stats)}
+        `;
+      } else {
+        overallEl.innerHTML = `<p class="hint" style="margin-top: 4px;">${escapeHtml(t('noRepsInFilter'))}</p>`;
+      }
+
+      const cardsHtml = [];
+
+      // 1. Se "Todos os itens", mostrar resumo clicável por item
+      if (historyItemFilter === 'all') {
+        const itemStatsMap = new Map();
+        const ensureEntry = (id, fallbackName) => {
+          if (!id) return null;
+          if (!itemStatsMap.has(id)) {
+            itemStatsMap.set(id, {
+              id,
+              name: resolveItemName(id, fallbackName),
+              sessionIds: new Set(),
+              sec: 0,
+              reps: [],
+              lastTs: 0
+            });
+          }
+          return itemStatsMap.get(id);
+        };
+
+        for (const s of sessions) {
+          const ts = new Date(s.dateISO).getTime();
+          const mainEntry = ensureEntry(s.mainItemId, s.mainItemName);
+          if (mainEntry) {
+            mainEntry.sessionIds.add(s.id);
+            mainEntry.sec += (s.mainSec || 0);
+            if (ts > mainEntry.lastTs) mainEntry.lastTs = ts;
+          }
+          const chalUsed = (s.challengeSec || 0) > 0 || (s.challengesDone || 0) > 0 || (s.repLog || []).some(r => r.role === 'challenge');
+          if (chalUsed && s.challengeItemId) {
+            const chalEntry = ensureEntry(s.challengeItemId, s.challengeItemName);
+            if (chalEntry) {
+              chalEntry.sessionIds.add(s.id);
+              chalEntry.sec += (s.challengeSec || 0);
+              if (ts > chalEntry.lastTs) chalEntry.lastTs = ts;
+            }
+          }
+          for (const r of (s.repLog || [])) {
+            const e = ensureEntry(r.itemId, r.itemName);
+            if (e) {
+              e.sessionIds.add(s.id);
+              e.reps.push(r);
+              if (ts > e.lastTs) e.lastTs = ts;
+            }
+          }
+        }
+
+        const itemList = Array.from(itemStatsMap.values()).sort((a, b) => b.lastTs - a.lastTs);
+        const overviewRows = itemList.map(it => {
+          const st = tallyReps(it.reps);
+          const sessLabel = it.sessionIds.size === 1
+            ? t('sessionCountOne')
+            : t('sessionsCountShort', { n: it.sessionIds.size });
+          const bpms = Array.from(new Set(it.reps.filter(r => r.bpm !== null && r.bpm !== undefined).map(r => r.bpm))).sort((a, b) => a - b);
+          const bpmText = bpms.length === 0 ? '' : bpms.length === 1 ? ` • ${bpms[0]} BPM` : ` • ${bpms[0]}–${bpms[bpms.length - 1]} BPM`;
+
+          return `
+            <button type="button" class="item-overview-card" onclick="selectItemFilterFromCard('${escapeHtml(it.id)}')">
+              <div class="item-overview-top">
+                <span class="item-overview-name">${escapeHtml(it.name)}</span>
+                <span style="font-size: 0.74rem; color: var(--muted); flex-shrink: 0;">${escapeHtml(formatRelativeDay(it.lastTs))}</span>
+              </div>
+              <div class="item-overview-meta">
+                <span>${escapeHtml(formatDurationShort(it.sec))} • ${escapeHtml(sessLabel)}${escapeHtml(bpmText)}</span>
+                <span>${escapeHtml(t('repsCountShort', { n: st.total }))}</span>
+              </div>
+              ${st.total > 0 ? buildDistBarHtml(st, true) : ''}
+            </button>
+          `;
+        }).join('');
+
+        cardsHtml.push(`
+          <div class="card" style="margin-bottom: 14px;">
+            <div class="section-title">${escapeHtml(t('evoByItemTitle'))}</div>
+            ${overviewRows}
+          </div>
+        `);
+      }
+
+      // 2. Desempenho por Andamento (BPM) no período
+      if (allReps.length > 0) {
+        cardsHtml.push(`
+          <div class="card" style="margin-bottom: 14px;">
+            <div class="section-title">${escapeHtml(t('evoByTempoTitle'))}</div>
+            ${buildTempoRowsHtml(allReps)}
+          </div>
+        `);
+      }
+
+      // 3. Linha do tempo (quando filtrado por item) ou Sessões Registradas (com botão excluir)
+      const timelineRowsHtml = sessions.map(s => {
+        const reps = getSessionRepsForFilter(s, historyItemFilter);
+        const st = tallyReps(reps);
+        const dur = getSessionTimeForFilter(s, historyItemFilter);
+        const mainName = resolveItemName(s.mainItemId, s.mainItemName);
+        const chalName = resolveItemName(s.challengeItemId, s.challengeItemName);
+
+        const roleTags = [];
+        if (historyItemFilter !== 'all') {
+          if (s.mainItemId === historyItemFilter) {
+            roleTags.push(`<span class="role-tag role-tag-main">${escapeHtml(t('roleMainShort'))}</span>`);
+          }
+          if (s.challengeItemId === historyItemFilter && ((s.challengeSec || 0) > 0 || (s.challengesDone || 0) > 0 || reps.some(r => r.role === 'challenge'))) {
+            roleTags.push(`<span class="role-tag role-tag-chal">${escapeHtml(t('roleChalShort'))}</span>`);
+          }
+        }
+
+        const bpms = Array.from(new Set(reps.filter(r => r.bpm !== null && r.bpm !== undefined).map(r => r.bpm))).sort((a, b) => a - b);
+        const bpmSummary = bpms.length > 0 ? bpms.map(b => `${b} BPM`).join(', ') : (reps.length > 0 ? t('repNoMetro') : '');
+
+        const subtitle = historyItemFilter === 'all'
+          ? `${t('roleMainShort')}: ${mainName}${(s.challengesDone > 0 || (s.challengeSec || 0) > 0) ? ` • ${t('roleChalShort')}: ${chalName}` : ''}`
+          : bpmSummary;
+
+        return `
+          <div class="session-hist-card">
+            <div class="session-hist-top">
+              <div>
+                <span class="timeline-date">${escapeHtml(formatDateShort(s.dateISO))}</span>
+                <span style="font-size: 0.75rem; color: var(--muted); margin-left: 6px;">${escapeHtml(formatDurationShort(dur))}</span>
+              </div>
+              <div style="display: flex; align-items: center; gap: 6px;">
+                ${roleTags.join('')}
+                <button type="button" class="rep-mini-btn" onclick="deleteSessionRecord('${escapeHtml(s.id)}', this)">✕</button>
+              </div>
+            </div>
+            ${subtitle ? `<div class="timeline-sub">${escapeHtml(subtitle)}</div>` : ''}
+            ${historyItemFilter === 'all' && bpmSummary ? `<div class="timeline-sub" style="margin-top: -2px;">${escapeHtml(bpmSummary)}</div>` : ''}
+            ${st.total > 0 ? `
+              ${buildDistBarHtml(st, true)}
+              <div class="tempo-counts" style="font-size: 0.76rem;">
+                <span class="c-hard">▲ ${st.hard}</span>
+                <span class="c-medium">● ${st.medium}</span>
+                <span class="c-easy">✓ ${st.easy}</span>
+                <span style="color: var(--muted); font-weight: 600; margin-left: auto;">${escapeHtml(t('repTotalLabel'))}: ${st.total}</span>
+              </div>
+            ` : ''}
+          </div>
+        `;
+      }).join('');
+
+      cardsHtml.push(`
+        <div class="card">
+          <div class="section-title">${escapeHtml(historyItemFilter === 'all' ? t('evoRecentSessions') : t('evoTimelineTitle'))}</div>
+          ${timelineRowsHtml}
+        </div>
+      `);
+
+      dynamicEl.innerHTML = cardsHtml.join('');
+    }
+
+    function selectItemFilterFromCard(itemId) {
+      historyItemFilter = itemId;
+      renderHistoryView();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function deleteSessionRecord(sessionId, btn) {
+      if (btn.dataset.confirm !== '1') {
+        btn.dataset.confirm = '1';
+        btn.textContent = t('btnConfirmDelete');
+        btn.classList.add('rep-mini-btn-danger');
+        setTimeout(() => {
+          if (btn && btn.dataset.confirm === '1') {
+            btn.dataset.confirm = '';
+            btn.textContent = '✕';
+            btn.classList.remove('rep-mini-btn-danger');
+          }
+        }, 3000);
+        return;
+      }
+      sessionHistory = sessionHistory.filter(s => s.id !== sessionId);
+      saveSessionHistory();
+      renderHistoryView();
+    }
+
+    function copyPeriodReport() {
+      const sessions = getFilteredSessions();
+      if (sessions.length === 0) return;
+
+      const periodLabel = historyPeriod === '7' ? t('period7') : historyPeriod === '30' ? t('period30') : t('periodAll');
+      const filterLabel = historyItemFilter === 'all'
+        ? t('allItemsOption')
+        : resolveItemName(historyItemFilter, '');
+
+      let totalSec = 0;
+      let allReps = [];
+      for (const s of sessions) {
+        totalSec += getSessionTimeForFilter(s, historyItemFilter);
+        allReps = allReps.concat(getSessionRepsForFilter(s, historyItemFilter));
+      }
+
+      const lines = [];
+      lines.push(`Mustimer — ${t('evoTitle')} (${periodLabel})`);
+      lines.push(`${t('filterByItemLabel')}: ${filterLabel}`);
+      lines.push(`${t('kpiTime')}: ${formatDurationShort(totalSec)} | ${t('kpiSessions')}: ${sessions.length} | ${t('kpiReps')}: ${allReps.length}`);
+
+      if (allReps.length > 0) {
+        const overall = tallyReps(allReps);
+        lines.push(`${t('repHard')}: ${overall.hard} (${overall.hardPct}%) | ${t('repMedium')}: ${overall.medium} (${overall.mediumPct}%) | ${t('repEasy')}: ${overall.easy} (${overall.easyPct}%)`);
+        lines.push('');
+        lines.push(`${t('evoByTempoTitle')}:`);
+        for (const g of groupByBpm(allReps)) {
+          lines.push(`• ${formatBpmLabel(g.bpm)} (${g.stats.total}): ${t('repHard')} ${g.stats.hard}, ${t('repMedium')} ${g.stats.medium}, ${t('repEasy')} ${g.stats.easy}`);
+        }
+      }
+
+      lines.push('');
+      lines.push(`${t('evoRecentSessions')}:`);
+      for (const s of sessions.slice(0, 15)) {
+        const reps = getSessionRepsForFilter(s, historyItemFilter);
+        const st = tallyReps(reps);
+        const dur = formatDurationShort(getSessionTimeForFilter(s, historyItemFilter));
+        const bpms = Array.from(new Set(reps.filter(r => r.bpm !== null && r.bpm !== undefined).map(r => r.bpm))).sort((a, b) => a - b);
+        const bpmStr = bpms.length ? ` [${bpms.join('/')} BPM]` : '';
+        const repStr = st.total ? ` — ▲${st.hard} ●${st.medium} ✓${st.easy}` : '';
+        const itemNames = historyItemFilter === 'all'
+          ? ` (${resolveItemName(s.mainItemId, s.mainItemName)})`
+          : '';
+        lines.push(`• ${formatDateShort(s.dateISO)} • ${dur}${itemNames}${bpmStr}${repStr}`);
+      }
+
+      copyTextWithFeedback(lines.join('\n'), document.getElementById('copyPeriodReportBtn'), 'btnSharePeriod');
+    }
+
+    // --- ABA BIBLIOTECA & BACKUP ---
+    function addLibraryItemFromTab() {
+      const input = document.getElementById('newLibraryItemInput');
+      const created = createStudyItem(input.value);
+      if (!created) return;
+      input.value = '';
+      populateSetupItemSelects();
+      renderLibraryView();
+    }
+
+    function startRenameLibraryItem(itemId) {
+      editingLibraryItemId = itemId;
+      renderLibraryView();
+      const input = document.getElementById(`renameInput_${itemId}`);
+      if (input) {
+        input.focus();
+        input.select();
+      }
+    }
+
+    function saveRenameLibraryItem(itemId) {
+      const input = document.getElementById(`renameInput_${itemId}`);
+      if (!input) return;
+      const newName = input.value.trim();
+      if (!newName) return;
+
+      const item = getItemById(itemId);
+      if (item) {
+        item.name = newName;
+        delete item.isDefaultMain;
+        delete item.isDefaultChal;
+        saveStudyItems();
+      }
+      editingLibraryItemId = null;
+      populateSetupItemSelects();
+      renderLibraryView();
+    }
+
+    function cancelRenameLibraryItem() {
+      editingLibraryItemId = null;
+      renderLibraryView();
+    }
+
+    function deleteLibraryItem(itemId, btn) {
+      if (studyItems.length <= 1) return;
+      if (btn.dataset.confirm !== '1') {
+        btn.dataset.confirm = '1';
+        btn.textContent = t('btnConfirmDelete');
+        btn.classList.add('rep-mini-btn-danger');
+        setTimeout(() => {
+          if (btn && btn.dataset.confirm === '1') {
+            btn.dataset.confirm = '';
+            btn.textContent = t('btnDelete');
+            btn.classList.remove('rep-mini-btn-danger');
+          }
+        }, 3000);
+        return;
+      }
+
+      studyItems = studyItems.filter(i => i.id !== itemId);
+      saveStudyItems();
+      ensureValidSelectedItems();
+      populateSetupItemSelects();
+      renderLibraryView();
+    }
+
+    function renderLibraryView() {
+      const listEl = document.getElementById('libraryList');
+      if (!listEl) return;
+
+      if (studyItems.length === 0) {
+        listEl.innerHTML = `<p class="summary-empty">${escapeHtml(t('libEmpty'))}</p>`;
+        return;
+      }
+
+      const rowsHtml = studyItems.map(item => {
+        let sessCount = 0;
+        let repCount = 0;
+        let lastTs = 0;
+
+        for (const s of sessionHistory) {
+          const reps = (s.repLog || []).filter(r => r.itemId === item.id);
+          const involved = s.mainItemId === item.id ||
+            (s.challengeItemId === item.id && ((s.challengeSec || 0) > 0 || (s.challengesDone || 0) > 0)) ||
+            reps.length > 0;
+          if (involved) {
+            sessCount++;
+            repCount += reps.length;
+            const ts = new Date(s.dateISO).getTime();
+            if (ts > lastTs) lastTs = ts;
+          }
+        }
+
+        const sessStr = sessCount === 1 ? t('sessionCountOne') : t('sessionsCountShort', { n: sessCount });
+        const statsLine = `${sessStr} • ${t('repsCountShort', { n: repCount })} • ${formatRelativeDay(lastTs)}`;
+        const isEditing = editingLibraryItemId === item.id;
+
+        return `
+          <div class="lib-item-row">
+            <div class="lib-item-header">
+              <div class="lib-item-name">${escapeHtml(item.name)}</div>
+              <div class="rep-actions">
+                <button type="button" class="rep-mini-btn" onclick="startRenameLibraryItem('${escapeHtml(item.id)}')">${escapeHtml(t('btnRename'))}</button>
+                ${studyItems.length > 1 ? `<button type="button" class="rep-mini-btn" onclick="deleteLibraryItem('${escapeHtml(item.id)}', this)">${escapeHtml(t('btnDelete'))}</button>` : ''}
+              </div>
+            </div>
+            <div class="lib-item-stats">${escapeHtml(statsLine)}</div>
+            ${isEditing ? `
+              <div class="lib-edit-row">
+                <input type="text" id="renameInput_${escapeHtml(item.id)}" value="${escapeHtml(item.name)}" onkeydown="if(event.key==='Enter') saveRenameLibraryItem('${escapeHtml(item.id)}')" />
+                <button type="button" class="rep-mini-btn rep-mini-btn-primary" onclick="saveRenameLibraryItem('${escapeHtml(item.id)}')">${escapeHtml(t('btnSave'))}</button>
+                <button type="button" class="rep-mini-btn" onclick="cancelRenameLibraryItem()">${escapeHtml(t('btnCancel'))}</button>
+              </div>
+            ` : ''}
+          </div>
+        `;
+      }).join('');
+
+      listEl.innerHTML = rowsHtml;
+    }
+
+    function setBackupStatus(msg, isError = false) {
+      const el = document.getElementById('backupStatus');
+      if (!el) return;
+      el.textContent = msg;
+      el.classList.toggle('is-error', isError);
+    }
+
+    function exportBackup() {
+      const payload = {
+        app: 'Mustimer',
+        version: 1,
+        exportedAt: new Date().toISOString(),
+        items: studyItems,
+        sessions: sessionHistory
+      };
+
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      const datePart = new Date().toISOString().slice(0, 10);
+      a.href = url;
+      a.download = `mustimer-backup-${datePart}.json`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      setBackupStatus(t('backupExported'));
+    }
+
+    function triggerImportBackup() {
+      const input = document.getElementById('backupFileInput');
+      if (!input) return;
+      input.value = '';
+      input.click();
+    }
+
+    function handleImportBackup(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const data = JSON.parse(String(reader.result || ''));
+          if (!data || !Array.isArray(data.items) || !Array.isArray(data.sessions)) {
+            setBackupStatus(t('backupInvalid'), true);
+            return;
+          }
+
+          // Mescla itens sem duplicar IDs
+          const itemMap = new Map(studyItems.map(i => [i.id, i]));
+          for (const it of data.items) {
+            if (it && it.id && it.name) {
+              itemMap.set(it.id, {
+                id: String(it.id),
+                name: String(it.name),
+                createdAt: it.createdAt || Date.now()
+              });
+            }
+          }
+          studyItems = Array.from(itemMap.values());
+
+          // Mescla sessões sem duplicar IDs e ordena da mais recente para a mais antiga
+          const sessMap = new Map(sessionHistory.map(s => [s.id, s]));
+          for (const s of data.sessions) {
+            if (s && s.id && s.dateISO) {
+              sessMap.set(s.id, s);
+            }
+          }
+          sessionHistory = Array.from(sessMap.values()).sort(
+            (a, b) => new Date(b.dateISO).getTime() - new Date(a.dateISO).getTime()
+          );
+
+          saveStudyItems();
+          saveSessionHistory();
+          populateSetupItemSelects();
+          renderLibraryView();
+          setBackupStatus(t('backupImported', { s: data.sessions.length, i: data.items.length }));
+        } catch (e) {
+          setBackupStatus(t('backupInvalid'), true);
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    function handleClearHistoryClick() {
+      const btn = document.getElementById('clearHistoryBtn');
+      if (!confirmClearHistory) {
+        confirmClearHistory = true;
+        btn.textContent = t('btnClearHistoryConfirm');
+        clearTimeout(confirmClearTimer);
+        confirmClearTimer = setTimeout(() => {
+          confirmClearHistory = false;
+          btn.textContent = t('btnClearHistory');
+        }, 3500);
+        return;
+      }
+
+      clearTimeout(confirmClearTimer);
+      confirmClearHistory = false;
+      btn.textContent = t('btnClearHistory');
+      sessionHistory = [];
+      saveSessionHistory();
+      renderLibraryView();
+      setBackupStatus(t('historyCleared'));
     }
 
     // --- WAKE LOCK ---
@@ -1851,6 +4106,14 @@
       running: false,
       paused: false,
       mode: 'main',
+      lastStudyMode: 'main',
+      endedEarly: false,
+      sessionSaved: false,
+      elapsedSec: 0,
+      mainElapsedSec: 0,
+      challengeElapsedSec: 0,
+      mainItemId: null,
+      challengeItemId: null,
       mainTopic: '',
       challengeTopic: '',
       totalSecLeft: 0,
@@ -1875,15 +4138,8 @@
       metroAccent: true,
       metroSound: 'wood',
       metroVol: 0.7,
-      repCount: 0
+      repLog: []
     };
-
-    function formatTime(sec) {
-      const s = Math.max(0, Math.floor(sec));
-      const m = Math.floor(s / 60);
-      const r = s % 60;
-      return `${String(m).padStart(2, '0')}:${String(r).padStart(2, '0')}`;
-    }
 
     function scheduleNextChallenge() {
       if (state.challengesDone >= state.totalChallenges) {
@@ -1898,6 +4154,12 @@
     function startSession() {
       initAudio();
       requestWakeLock();
+      saveLastSelectedItems();
+
+      const mainItemId = document.getElementById('mainItemSelect').value;
+      const challengeItemId = document.getElementById('challengeItemSelect').value;
+      const mainItem = getItemById(mainItemId);
+      const challengeItem = getItemById(challengeItemId);
 
       const totalMin = parseInt(document.getElementById('totalMinutes').value, 10) || 30;
       const minS = parseInt(document.getElementById('minSec').value, 10) || 30;
@@ -1916,8 +4178,16 @@
         running: true,
         paused: false,
         mode: 'main',
-        mainTopic: document.getElementById('mainTopic').value.trim() || t('badgeMain'),
-        challengeTopic: document.getElementById('challengeTopic').value.trim() || t('defaultChallengeTopic'),
+        lastStudyMode: 'main',
+        endedEarly: false,
+        sessionSaved: false,
+        elapsedSec: 0,
+        mainElapsedSec: 0,
+        challengeElapsedSec: 0,
+        mainItemId: mainItem ? mainItem.id : genId('item'),
+        challengeItemId: challengeItem ? challengeItem.id : genId('item'),
+        mainTopic: mainItem ? mainItem.name : t('badgeMain'),
+        challengeTopic: challengeItem ? challengeItem.name : t('defaultChallengeTopic'),
         totalSecLeft: totalMin * 60,
         minChallengeSec: minS,
         maxChallengeSec: maxS,
@@ -1940,13 +4210,16 @@
         metroAccent: document.getElementById('metroAccent').checked,
         metroSound: document.getElementById('metroSound').value,
         metroVol,
-        repCount: 0
+        repLog: []
       };
 
       scheduleNextChallenge();
       buildBeatDots();
 
+      document.getElementById('mainNav').classList.add('hidden');
       document.getElementById('setupView').classList.add('hidden');
+      document.getElementById('historyView').classList.add('hidden');
+      document.getElementById('libraryView').classList.add('hidden');
       document.getElementById('sessionView').classList.remove('hidden');
       document.getElementById('pauseBtn').textContent = t('btnPause');
 
@@ -1960,10 +4233,17 @@
     function tick() {
       if (!state.running || state.paused) return;
 
+      state.elapsedSec++;
+      if (state.mode === 'main') {
+        state.mainElapsedSec++;
+      } else if (state.mode === 'challenge') {
+        state.challengeElapsedSec++;
+      }
+
       state.totalSecLeft--;
 
       if (state.totalSecLeft <= 0) {
-        finishSession();
+        finishSession(false);
         return;
       }
 
@@ -1972,6 +4252,7 @@
         if (state.breakTimeLeft <= 0) {
           playSound(state.soundBreak);
           state.mode = 'main';
+          state.lastStudyMode = 'main';
           state.secUntilBreak = state.breakIntervalSec;
           syncMetronome(true);
         }
@@ -2000,6 +4281,7 @@
 
     function triggerChallenge() {
       state.mode = 'challenge';
+      state.lastStudyMode = 'challenge';
       state.challengesDone++;
       syncMetronome(true);
       playSound(state.soundChallenge);
@@ -2015,6 +4297,7 @@
         startBreak();
       } else {
         state.mode = 'main';
+        state.lastStudyMode = 'main';
         syncMetronome(true);
       }
       renderUI();
@@ -2028,14 +4311,19 @@
       renderUI();
     }
 
-    function finishSession() {
+    function finishSession(early = false) {
       clearInterval(timerInterval);
       state.running = false;
+      state.paused = false;
       state.mode = 'finished';
-      state.totalSecLeft = 0;
+      state.endedEarly = early;
+      if (!early) {
+        state.totalSecLeft = 0;
+        playSound(state.soundBreak);
+      }
       stopMetronome();
-      playSound(state.soundBreak);
       releaseWakeLock();
+      persistFinishedSession();
       renderUI();
     }
 
@@ -2048,13 +4336,35 @@
     }
 
     function stopSession() {
+      if (state.repLog.length > 0 || state.elapsedSec >= 10) {
+        finishSession(true);
+        return;
+      }
+      returnToSetup();
+    }
+
+    function returnToSetup() {
       clearInterval(timerInterval);
       state.running = false;
+      state.paused = false;
       state.mode = 'main';
       stopMetronome();
       releaseWakeLock();
       document.getElementById('sessionView').classList.add('hidden');
-      document.getElementById('setupView').classList.remove('hidden');
+      document.getElementById('mainNav').classList.remove('hidden');
+      switchTab('timer');
+    }
+
+    function goToEvolutionFromSession() {
+      clearInterval(timerInterval);
+      state.running = false;
+      state.paused = false;
+      state.mode = 'main';
+      stopMetronome();
+      releaseWakeLock();
+      document.getElementById('sessionView').classList.add('hidden');
+      document.getElementById('mainNav').classList.remove('hidden');
+      switchTab('history');
     }
 
     function renderUI() {
@@ -2063,10 +4373,14 @@
       const topicEl = document.getElementById('currentTopicDisplay');
       const clockEl = document.getElementById('mainClock');
       const subClockEl = document.getElementById('subClock');
+      const savedChip = document.getElementById('sessionSavedChip');
       const doneBtn = document.getElementById('doneBtn');
+      const controlsRow = document.getElementById('sessionControlsRow');
+      const finishedRow = document.getElementById('finishedActionsRow');
 
       card.classList.remove('mode-main', 'mode-challenge', 'mode-break');
       doneBtn.classList.add('hidden');
+      savedChip.classList.add('hidden');
 
       if (state.mode === 'main') {
         card.classList.add('mode-main');
@@ -2074,6 +4388,8 @@
         topicEl.textContent = state.mainTopic;
         clockEl.textContent = formatTime(state.totalSecLeft);
         subClockEl.textContent = t('subMain');
+        controlsRow.classList.remove('hidden');
+        finishedRow.classList.add('hidden');
       } else if (state.mode === 'challenge') {
         card.classList.add('mode-challenge');
         badge.textContent = t('badgeChallenge');
@@ -2081,18 +4397,25 @@
         clockEl.textContent = formatTime(state.totalSecLeft);
         subClockEl.textContent = state.breakPending ? t('subChallengeBreakPending') : t('subChallenge');
         doneBtn.classList.remove('hidden');
+        controlsRow.classList.remove('hidden');
+        finishedRow.classList.add('hidden');
       } else if (state.mode === 'break') {
         card.classList.add('mode-break');
         badge.textContent = t('badgeBreak');
         topicEl.textContent = t('topicBreak');
         clockEl.textContent = formatTime(state.breakTimeLeft);
         subClockEl.textContent = `${t('subBreakPrefix')} ${formatTime(state.totalSecLeft)}`;
+        controlsRow.classList.remove('hidden');
+        finishedRow.classList.add('hidden');
       } else if (state.mode === 'finished') {
         card.classList.add('mode-break');
-        badge.textContent = t('badgeFinished');
-        topicEl.textContent = t('topicFinished');
-        clockEl.textContent = '00:00';
+        badge.textContent = state.endedEarly ? t('badgeStopped') : t('badgeFinished');
+        topicEl.textContent = state.endedEarly ? t('topicStoppedEarly') : t('topicFinished');
+        clockEl.textContent = formatTime(state.elapsedSec);
         subClockEl.textContent = t('subFinished');
+        if (state.sessionSaved) savedChip.classList.remove('hidden');
+        controlsRow.classList.add('hidden');
+        finishedRow.classList.remove('hidden');
       }
 
       document.getElementById('drawsStat').textContent = `${state.challengesDone} / ${state.totalChallenges}`;
@@ -2104,11 +4427,14 @@
       }
 
       renderMetroPanel();
-      renderRepCount();
+      renderRepPanel();
+      renderSummary();
     }
 
-    // Inicializa com o idioma salvo
+    // Inicialização
+    loadPersistentData();
     setLanguage(currentLang);
+    switchTab('timer');
 
     // Registra o Service Worker (PWA / modo offline)
     if ('serviceWorker' in navigator) {
