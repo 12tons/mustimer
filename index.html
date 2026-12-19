@@ -1,1 +1,775 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>Timer de Estudo Aleatório</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --card-light: #334155;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --primary: #3b82f6;
+      --primary-hover: #2563eb;
+      --alert: #f59e0b;
+      --alert-bg: #451a03;
+      --break: #10b981;
+      --break-bg: #064e3b;
+      --danger: #ef4444;
+      --radius: 14px;
+    }
 
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    body {
+      background-color: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 480px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    header {
+      text-align: center;
+      padding: 8px 0;
+    }
+
+    header h1 {
+      font-size: 1.4rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    header p {
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+
+    .card {
+      background: var(--card);
+      border-radius: var(--radius);
+      padding: 18px;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.25);
+    }
+
+    .section-title {
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+      margin-bottom: 12px;
+      font-weight: 700;
+    }
+
+    /* Presets */
+    .presets {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .preset-btn {
+      background: var(--card-light);
+      color: var(--text);
+      border: 1px solid transparent;
+      border-radius: 10px;
+      padding: 10px 6px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .preset-btn:hover, .preset-btn.active {
+      border-color: var(--primary);
+      background: rgba(59, 130, 246, 0.2);
+    }
+
+    /* Form */
+    .form-group {
+      margin-bottom: 12px;
+    }
+
+    .form-group:last-child {
+      margin-bottom: 0;
+    }
+
+    label {
+      display: block;
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin-bottom: 5px;
+    }
+
+    input[type="text"],
+    input[type="number"],
+    select {
+      width: 100%;
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--card-light);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 0.95rem;
+      outline: none;
+    }
+
+    input:focus, select:focus {
+      border-color: var(--primary);
+    }
+
+    .row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .sound-row {
+      display: flex;
+      gap: 8px;
+    }
+
+    .sound-row select {
+      flex: 1;
+    }
+
+    .btn-test {
+      background: var(--card-light);
+      color: var(--text);
+      border: none;
+      border-radius: 10px;
+      padding: 0 14px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-primary {
+      width: 100%;
+      background: var(--primary);
+      color: white;
+      border: none;
+      border-radius: var(--radius);
+      padding: 16px;
+      font-size: 1.05rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-hover);
+    }
+
+    /* Active Session View */
+    .hidden {
+      display: none !important;
+    }
+
+    .status-badge {
+      display: inline-block;
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      margin-bottom: 12px;
+    }
+
+    .mode-main .status-badge {
+      background: rgba(59, 130, 246, 0.2);
+      color: #60a5fa;
+    }
+
+    .mode-challenge {
+      border: 2px solid var(--alert);
+      background: linear-gradient(180deg, var(--alert-bg) 0%, var(--card) 100%);
+    }
+
+    .mode-challenge .status-badge {
+      background: var(--alert);
+      color: #000;
+    }
+
+    .mode-break {
+      border: 2px solid var(--break);
+      background: linear-gradient(180deg, var(--break-bg) 0%, var(--card) 100%);
+    }
+
+    .mode-break .status-badge {
+      background: var(--break);
+      color: #000;
+    }
+
+    .timer-display {
+      text-align: center;
+      padding: 12px 0;
+    }
+
+    .current-topic {
+      font-size: 1.5rem;
+      font-weight: 700;
+      margin-bottom: 8px;
+      line-height: 1.2;
+    }
+
+    .big-clock {
+      font-size: 4rem;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: -0.03em;
+      margin: 10px 0;
+    }
+
+    .sub-clock {
+      font-size: 1.1rem;
+      color: var(--muted);
+      margin-bottom: 16px;
+    }
+
+    .stats-bar {
+      display: flex;
+      justify-content: space-around;
+      background: rgba(15, 23, 42, 0.6);
+      border-radius: 10px;
+      padding: 12px;
+      margin: 16px 0;
+      font-size: 0.85rem;
+    }
+
+    .stat-item span {
+      display: block;
+      color: var(--muted);
+      font-size: 0.75rem;
+    }
+
+    .stat-item strong {
+      font-size: 1rem;
+      color: var(--text);
+    }
+
+    .btn-done {
+      width: 100%;
+      background: var(--alert);
+      color: #000;
+      border: none;
+      border-radius: var(--radius);
+      padding: 20px;
+      font-size: 1.25rem;
+      font-weight: 800;
+      cursor: pointer;
+      margin-top: 8px;
+      box-shadow: 0 4px 15px rgba(245, 158, 11, 0.35);
+    }
+
+    .controls-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    .btn-secondary {
+      background: var(--card-light);
+      color: var(--text);
+      border: none;
+      border-radius: 10px;
+      padding: 12px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-danger {
+      background: rgba(239, 68, 68, 0.2);
+      color: #fca5a5;
+      border: 1px solid rgba(239, 68, 68, 0.4);
+      border-radius: 10px;
+      padding: 12px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .hint {
+      font-size: 0.78rem;
+      color: var(--muted);
+      text-align: center;
+      margin-top: 6px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>Timer de Estudo</h1>
+      <p>Sessão fixa com sorteios aleatórios e pausas</p>
+    </header>
+
+    <!-- TELA DE CONFIGURAÇÃO -->
+    <div id="setupView">
+      <div class="card" style="margin-bottom: 14px;">
+        <div class="section-title">Presets Rápidos</div>
+        <div class="presets">
+          <button class="preset-btn" onclick="applyPreset(20, 30, 180, 2, 10, 1, this)">Curta 20m</button>
+          <button class="preset-btn" onclick="applyPreset(30, 30, 300, 3, 15, 2, this)">Padrão 30m</button>
+          <button class="preset-btn active" onclick="applyPreset(50, 60, 360, 4, 15, 2, this)">Bloco 50m</button>
+        </div>
+      </div>
+
+      <div class="card" style="margin-bottom: 14px;">
+        <div class="section-title">Assunto 1 (Foco Principal)</div>
+        <div class="form-group">
+          <label for="mainTopic">Nome do assunto</label>
+          <input type="text" id="mainTopic" value="Estudo Principal" placeholder="Ex: Leitura / Técnica" />
+        </div>
+        <div class="form-group">
+          <label for="totalMinutes">Duração total da sessão (minutos)</label>
+          <input type="number" id="totalMinutes" value="50" min="1" max="240" />
+        </div>
+      </div>
+
+      <div class="card" style="margin-bottom: 14px;">
+        <div class="section-title">Assunto 2 (Desafio Aleatório)</div>
+        <div class="form-group">
+          <label for="challengeTopic">Nome do desafio</label>
+          <input type="text" id="challengeTopic" value="Tocar a peça inteira" placeholder="Ex: Peça inteira / Escala" />
+        </div>
+        <div class="row form-group">
+          <div>
+            <label for="minSec">Mínimo (segundos)</label>
+            <input type="number" id="minSec" value="60" min="5" max="3600" />
+          </div>
+          <div>
+            <label for="maxSec">Máximo (segundos)</label>
+            <input type="number" id="maxSec" value="360" min="10" max="3600" />
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="challengeCount">Quantidade de sorteios na sessão</label>
+          <input type="number" id="challengeCount" value="4" min="0" max="50" />
+        </div>
+      </div>
+
+      <div class="card" style="margin-bottom: 14px;">
+        <div class="section-title">Pausas Programadas (dentro do tempo total)</div>
+        <div class="row">
+          <div>
+            <label for="breakInterval">A cada (minutos)</label>
+            <input type="number" id="breakInterval" value="15" min="0" max="120" />
+          </div>
+          <div>
+            <label for="breakDuration">Duração (minutos)</label>
+            <input type="number" id="breakDuration" value="2" min="0" max="30" />
+          </div>
+        </div>
+        <p class="hint">Coloque 0 em "A cada" se não quiser pausas automáticas.</p>
+      </div>
+
+      <div class="card" style="margin-bottom: 16px;">
+        <div class="section-title">Sons dos Alarmes</div>
+        <div class="form-group">
+          <label for="soundChallenge">Alerta do Assunto 2</label>
+          <div class="sound-row">
+            <select id="soundChallenge">
+              <option value="bell">Sino Claro</option>
+              <option value="doubleBeep">Duplo Bipe</option>
+              <option value="chord">Acorde Maior</option>
+              <option value="pulse">Pulso Digital</option>
+            </select>
+            <button class="btn-test" onclick="playSound(document.getElementById('soundChallenge').value)">Testar</button>
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="soundBreak">Pausa e Fim da Sessão</label>
+          <div class="sound-row">
+            <select id="soundBreak">
+              <option value="gong">Gong Suave</option>
+              <option value="chord">Acorde Maior</option>
+              <option value="bell">Sino Claro</option>
+              <option value="doubleBeep">Duplo Bipe</option>
+            </select>
+            <button class="btn-test" onclick="playSound(document.getElementById('soundBreak').value)">Testar</button>
+          </div>
+        </div>
+      </div>
+
+      <button class="btn-primary" onclick="startSession()">Iniciar Sessão</button>
+    </div>
+
+    <!-- TELA DA SESSÃO ATIVA -->
+    <div id="sessionView" class="hidden">
+      <div id="sessionCard" class="card mode-main">
+        <div class="timer-display">
+          <div id="statusBadge" class="status-badge">Assunto 1</div>
+          <div id="currentTopicDisplay" class="current-topic">Estudo Principal</div>
+          <div id="mainClock" class="big-clock">50:00</div>
+          <div id="subClock" class="sub-clock">Tempo restante da sessão</div>
+
+          <button id="doneBtn" class="btn-done hidden" onclick="finishChallenge()">
+            Terminei
+          </button>
+        </div>
+
+        <div class="stats-bar">
+          <div class="stat-item">
+            <span>Sorteios feitos</span>
+            <strong id="drawsStat">0 / 4</strong>
+          </div>
+          <div class="stat-item">
+            <span>Próxima pausa</span>
+            <strong id="nextBreakStat">15:00</strong>
+          </div>
+        </div>
+
+        <div class="controls-row">
+          <button id="pauseBtn" class="btn-secondary" onclick="togglePause()">Pausar</button>
+          <button class="btn-danger" onclick="stopSession()">Encerrar</button>
+        </div>
+      </div>
+      <p id="wakeLockStatus" class="hint"></p>
+    </div>
+  </div>
+
+  <script>
+    // --- AUDIO ENGINE (Web Audio API) ---
+    let audioCtx = null;
+
+    function initAudio() {
+      if (!audioCtx) {
+        const AudioContext = window.AudioContext || window.webkitAudioContext;
+        audioCtx = new AudioContext();
+      }
+      if (audioCtx.state === 'suspended') {
+        audioCtx.resume();
+      }
+    }
+
+    function playTone(freq, startTime, duration, type = 'sine', volume = 0.3) {
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, startTime);
+
+      gain.gain.setValueAtTime(0.001, startTime);
+      gain.gain.exponentialRampToValueAtTime(volume, startTime + 0.02);
+      gain.gain.exponentialRampToValueAtTime(0.001, startTime + duration);
+
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start(startTime);
+      osc.stop(startTime + duration + 0.05);
+    }
+
+    function playSound(soundType) {
+      initAudio();
+      const now = audioCtx.currentTime;
+
+      if (soundType === 'bell') {
+        playTone(880, now, 1.2, 'sine', 0.35);
+        playTone(1760, now, 0.8, 'sine', 0.15);
+      } else if (soundType === 'doubleBeep') {
+        playTone(740, now, 0.18, 'triangle', 0.35);
+        playTone(987, now + 0.22, 0.25, 'triangle', 0.35);
+      } else if (soundType === 'chord') {
+        playTone(523.25, now, 1.2, 'sine', 0.22); // C5
+        playTone(659.25, now + 0.08, 1.2, 'sine', 0.22); // E5
+        playTone(783.99, now + 0.16, 1.4, 'sine', 0.22); // G5
+      } else if (soundType === 'pulse') {
+        playTone(600, now, 0.12, 'square', 0.15);
+        playTone(600, now + 0.18, 0.12, 'square', 0.15);
+        playTone(900, now + 0.36, 0.25, 'square', 0.18);
+      } else if (soundType === 'gong') {
+        playTone(220, now, 2.2, 'sine', 0.35);
+        playTone(330, now, 1.8, 'sine', 0.18);
+        playTone(440, now, 1.4, 'sine', 0.1);
+      }
+    }
+
+    // --- WAKE LOCK ---
+    let wakeLock = null;
+    async function requestWakeLock() {
+      const statusEl = document.getElementById('wakeLockStatus');
+      if ('wakeLock' in navigator) {
+        try {
+          wakeLock = await navigator.wakeLock.request('screen');
+          statusEl.textContent = 'Tela mantida acesa durante a sessão.';
+        } catch (err) {
+          statusEl.textContent = 'Dica: evite bloquear a tela do celular para o alarme não pausar.';
+        }
+      } else {
+        statusEl.textContent = 'Dica: mantenha a tela acesa durante o estudo.';
+      }
+    }
+
+    function releaseWakeLock() {
+      if (wakeLock) {
+        wakeLock.release().catch(() => {});
+        wakeLock = null;
+      }
+    }
+
+    // --- PRESETS ---
+    function applyPreset(totalMin, minS, maxS, count, brkInt, brkDur, btn) {
+      document.getElementById('totalMinutes').value = totalMin;
+      document.getElementById('minSec').value = minS;
+      document.getElementById('maxSec').value = maxS;
+      document.getElementById('challengeCount').value = count;
+      document.getElementById('breakInterval').value = brkInt;
+      document.getElementById('breakDuration').value = brkDur;
+
+      document.querySelectorAll('.preset-btn').forEach(b => b.classList.remove('active'));
+      if (btn) btn.classList.add('active');
+    }
+
+    // --- STATE ---
+    let timerInterval = null;
+    let state = {
+      running: false,
+      paused: false,
+      mode: 'main', // 'main' | 'challenge' | 'break' | 'finished'
+      mainTopic: '',
+      challengeTopic: '',
+      totalSecLeft: 0,
+      minChallengeSec: 60,
+      maxChallengeSec: 300,
+      totalChallenges: 4,
+      challengesDone: 0,
+      nextChallengeInSec: null,
+      breakIntervalSec: 0,
+      breakDurationSec: 0,
+      secUntilBreak: 0,
+      breakTimeLeft: 0,
+      breakPending: false,
+      soundChallenge: 'bell',
+      soundBreak: 'gong'
+    };
+
+    function formatTime(sec) {
+      const s = Math.max(0, Math.floor(sec));
+      const m = Math.floor(s / 60);
+      const r = s % 60;
+      return `${String(m).padStart(2, '0')}:${String(r).padStart(2, '0')}`;
+    }
+
+    function scheduleNextChallenge() {
+      if (state.challengesDone >= state.totalChallenges) {
+        state.nextChallengeInSec = null;
+        return;
+      }
+      const min = Math.min(state.minChallengeSec, state.maxChallengeSec);
+      const max = Math.max(state.minChallengeSec, state.maxChallengeSec);
+      state.nextChallengeInSec = Math.floor(Math.random() * (max - min + 1)) + min;
+    }
+
+    function startSession() {
+      initAudio();
+      requestWakeLock();
+
+      const totalMin = parseInt(document.getElementById('totalMinutes').value, 10) || 30;
+      const minS = parseInt(document.getElementById('minSec').value, 10) || 30;
+      const maxS = parseInt(document.getElementById('maxSec').value, 10) || 180;
+      const count = parseInt(document.getElementById('challengeCount').value, 10) || 0;
+      const brkInt = parseInt(document.getElementById('breakInterval').value, 10) || 0;
+      const brkDur = parseInt(document.getElementById('breakDuration').value, 10) || 0;
+
+      state = {
+        running: true,
+        paused: false,
+        mode: 'main',
+        mainTopic: document.getElementById('mainTopic').value.trim() || 'Assunto 1',
+        challengeTopic: document.getElementById('challengeTopic').value.trim() || 'Assunto 2',
+        totalSecLeft: totalMin * 60,
+        minChallengeSec: minS,
+        maxChallengeSec: maxS,
+        totalChallenges: count,
+        challengesDone: 0,
+        nextChallengeInSec: null,
+        breakIntervalSec: brkInt * 60,
+        breakDurationSec: brkDur * 60,
+        secUntilBreak: brkInt * 60,
+        breakTimeLeft: 0,
+        breakPending: false,
+        soundChallenge: document.getElementById('soundChallenge').value,
+        soundBreak: document.getElementById('soundBreak').value
+      };
+
+      scheduleNextChallenge();
+
+      document.getElementById('setupView').classList.add('hidden');
+      document.getElementById('sessionView').classList.remove('hidden');
+      document.getElementById('pauseBtn').textContent = 'Pausar';
+
+      renderUI();
+      clearInterval(timerInterval);
+      timerInterval = setInterval(tick, 1000);
+    }
+
+    function tick() {
+      if (!state.running || state.paused) return;
+
+      // Relógio principal (Modelo A: tempo total fixo)
+      state.totalSecLeft--;
+
+      if (state.totalSecLeft <= 0) {
+        finishSession();
+        return;
+      }
+
+      // Controle de Pausa
+      if (state.mode === 'break') {
+        state.breakTimeLeft--;
+        if (state.breakTimeLeft <= 0) {
+          playSound(state.soundBreak);
+          state.mode = 'main';
+          state.secUntilBreak = state.breakIntervalSec;
+        }
+      } else {
+        // Contagem para próxima pausa (tempo real tocando)
+        if (state.breakIntervalSec > 0 && state.breakDurationSec > 0) {
+          state.secUntilBreak--;
+          if (state.secUntilBreak <= 0) {
+            if (state.mode === 'challenge') {
+              // Não interrompe o Assunto 2; agenda para assim que clicar "Terminei"
+              state.breakPending = true;
+            } else {
+              startBreak();
+            }
+          }
+        }
+
+        // Contagem do sorteio aleatório (só roda durante o Assunto 1)
+        if (state.mode === 'main' && state.nextChallengeInSec !== null) {
+          state.nextChallengeInSec--;
+          if (state.nextChallengeInSec <= 0) {
+            triggerChallenge();
+          }
+        }
+      }
+
+      renderUI();
+    }
+
+    function triggerChallenge() {
+      state.mode = 'challenge';
+      state.challengesDone++;
+      playSound(state.soundChallenge);
+      renderUI();
+    }
+
+    function finishChallenge() {
+      if (state.mode !== 'challenge') return;
+      scheduleNextChallenge();
+
+      if (state.breakPending) {
+        state.breakPending = false;
+        startBreak();
+      } else {
+        state.mode = 'main';
+      }
+      renderUI();
+    }
+
+    function startBreak() {
+      state.mode = 'break';
+      state.breakTimeLeft = state.breakDurationSec;
+      playSound(state.soundBreak);
+      renderUI();
+    }
+
+    function finishSession() {
+      clearInterval(timerInterval);
+      state.running = false;
+      state.mode = 'finished';
+      state.totalSecLeft = 0;
+      playSound(state.soundBreak);
+      releaseWakeLock();
+      renderUI();
+    }
+
+    function togglePause() {
+      if (!state.running) return;
+      state.paused = !state.paused;
+      document.getElementById('pauseBtn').textContent = state.paused ? 'Retomar' : 'Pausar';
+      renderUI();
+    }
+
+    function stopSession() {
+      clearInterval(timerInterval);
+      state.running = false;
+      releaseWakeLock();
+      document.getElementById('sessionView').classList.add('hidden');
+      document.getElementById('setupView').classList.remove('hidden');
+    }
+
+    function renderUI() {
+      const card = document.getElementById('sessionCard');
+      const badge = document.getElementById('statusBadge');
+      const topicEl = document.getElementById('currentTopicDisplay');
+      const clockEl = document.getElementById('mainClock');
+      const subClockEl = document.getElementById('subClock');
+      const doneBtn = document.getElementById('doneBtn');
+
+      card.classList.remove('mode-main', 'mode-challenge', 'mode-break');
+      doneBtn.classList.add('hidden');
+
+      if (state.mode === 'main') {
+        card.classList.add('mode-main');
+        badge.textContent = state.paused ? 'Pausado' : 'Assunto 1';
+        topicEl.textContent = state.mainTopic;
+        clockEl.textContent = formatTime(state.totalSecLeft);
+        subClockEl.textContent = 'Tempo restante da sessão';
+      } else if (state.mode === 'challenge') {
+        card.classList.add('mode-challenge');
+        badge.textContent = 'Assunto 2 • Sorteado!';
+        topicEl.textContent = state.challengeTopic;
+        clockEl.textContent = formatTime(state.totalSecLeft);
+        subClockEl.textContent = state.breakPending
+          ? 'Pausa programada aguardando você terminar'
+          : 'Clique abaixo quando terminar de executar';
+        doneBtn.classList.remove('hidden');
+      } else if (state.mode === 'break') {
+        card.classList.add('mode-break');
+        badge.textContent = 'Pausa';
+        topicEl.textContent = 'Hora de descansar';
+        clockEl.textContent = formatTime(state.breakTimeLeft);
+        subClockEl.textContent = `Sessão total restante: ${formatTime(state.totalSecLeft)}`;
+      } else if (state.mode === 'finished') {
+        card.classList.add('mode-break');
+        badge.textContent = 'Concluído';
+        topicEl.textContent = 'Sessão finalizada!';
+        clockEl.textContent = '00:00';
+        subClockEl.textContent = 'Bom trabalho no estudo.';
+      }
+
+      document.getElementById('drawsStat').textContent = `${state.challengesDone} / ${state.totalChallenges}`;
+      if (state.breakIntervalSec > 0 && state.breakDurationSec > 0) {
+        document.getElementById('nextBreakStat').textContent =
+          state.mode === 'break' ? 'Em pausa' : formatTime(state.secUntilBreak);
+      } else {
+        document.getElementById('nextBreakStat').textContent = 'Desativada';
+      }
+    }
+  </script>
+</body>
+</html>
