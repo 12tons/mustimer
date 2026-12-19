@@ -6,6 +6,12 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <title>Timer de Estudo</title>
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="Mustimer" />
+  <meta name="theme-color" content="#0f172a" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
+  <link rel="apple-touch-icon" href="./icon-512.png" />
   <style>
     :root {
       --bg: #0f172a;
@@ -456,6 +462,7 @@
       font-size: 0.9rem;
       font-weight: 700;
       cursor: pointer;
+      touch-action: manipulation;
     }
 
     .bpm-step-btn:active {
@@ -507,6 +514,89 @@
       color: var(--muted);
       text-align: center;
       margin-top: 8px;
+    }
+
+    /* Contador de Repetições na Sessão */
+    .rep-box {
+      background: rgba(15, 23, 42, 0.65);
+      border: 1px solid var(--card-light);
+      border-radius: 12px;
+      padding: 12px 14px;
+      margin: 14px 0;
+    }
+
+    .rep-box-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+
+    .rep-reset-btn {
+      background: var(--card-light);
+      color: var(--muted);
+      border: none;
+      border-radius: 8px;
+      padding: 5px 10px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+
+    .rep-reset-btn:hover {
+      color: var(--text);
+    }
+
+    .rep-reset-btn:active {
+      transform: scale(0.95);
+    }
+
+    .rep-inc-btn {
+      position: relative;
+      width: 100%;
+      background: rgba(59, 130, 246, 0.14);
+      color: var(--text);
+      border: 1px solid rgba(59, 130, 246, 0.45);
+      border-radius: 10px;
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      user-select: none;
+      touch-action: manipulation;
+      -webkit-tap-highlight-color: transparent;
+      transition: transform 0.08s ease, background-color 0.12s ease;
+    }
+
+    .rep-inc-btn:active {
+      transform: scale(0.97);
+      background: rgba(59, 130, 246, 0.28);
+    }
+
+    .mode-challenge .rep-inc-btn {
+      background: rgba(245, 158, 11, 0.14);
+      border-color: rgba(245, 158, 11, 0.45);
+    }
+
+    .mode-challenge .rep-inc-btn:active {
+      background: rgba(245, 158, 11, 0.28);
+    }
+
+    .rep-count {
+      font-size: 2rem;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      line-height: 1;
+    }
+
+    .rep-plus {
+      position: absolute;
+      right: 16px;
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: var(--muted);
     }
 
     .btn-done {
@@ -798,6 +888,18 @@
           </div>
         </div>
 
+        <!-- CONTADOR DE REPETIÇÕES -->
+        <div id="sessionRepBox" class="rep-box">
+          <div class="rep-box-header">
+            <span class="metro-box-title" data-i18n="repTitle">Repetições</span>
+            <button id="repResetBtn" class="rep-reset-btn" type="button" data-i18n="repReset" onclick="resetRep()">Zerar</button>
+          </div>
+          <button id="repIncBtn" class="rep-inc-btn" type="button" onclick="incrementRep()">
+            <span id="repCountDisplay" class="rep-count">0</span>
+            <span class="rep-plus">+1</span>
+          </button>
+        </div>
+
         <div class="stats-bar">
           <div class="stat-item">
             <span data-i18n="statDraws">Sorteios feitos</span>
@@ -864,6 +966,8 @@
         metroBpmHint: 'Você também pode ligar/desligar e ajustar o BPM de cada assunto durante a sessão.',
         metroLabelShort: 'Metrônomo',
         metroBreakNote: 'Metrônomo pausado durante o descanso',
+        repTitle: 'Repetições',
+        repReset: 'Zerar',
         stateOn: 'ON',
         stateOff: 'OFF',
         soundsSection: 'Sons dos Alarmes',
@@ -942,6 +1046,8 @@
         metroBpmHint: 'You can also toggle it and adjust each topic’s BPM during the session.',
         metroLabelShort: 'Metronome',
         metroBreakNote: 'Metronome paused during break',
+        repTitle: 'Repetitions',
+        repReset: 'Reset',
         stateOn: 'ON',
         stateOff: 'OFF',
         soundsSection: 'Alarm Sounds',
@@ -1020,6 +1126,8 @@
         metroBpmHint: 'También puedes activarlo/desactivarlo y ajustar el BPM de cada tema en la sesión.',
         metroLabelShort: 'Metrónomo',
         metroBreakNote: 'Metrónomo en pausa durante el descanso',
+        repTitle: 'Repeticiones',
+        repReset: 'Reiniciar',
         stateOn: 'ON',
         stateOff: 'OFF',
         soundsSection: 'Sonidos de Alarma',
@@ -1098,6 +1206,8 @@
         metroBpmHint: 'Ein-/Ausschalten und BPM pro Thema sind auch während der Sitzung anpassbar.',
         metroLabelShort: 'Metronom',
         metroBreakNote: 'Metronom während der Pause gestoppt',
+        repTitle: 'Wiederholungen',
+        repReset: 'Zurücksetzen',
         stateOn: 'AN',
         stateOff: 'AUS',
         soundsSection: 'Alarmtöne',
@@ -1176,6 +1286,8 @@
         metroBpmHint: 'Vous pouvez aussi activer/couper et régler le BPM de chaque sujet en séance.',
         metroLabelShort: 'Métronome',
         metroBreakNote: 'Métronome en pause pendant le repos',
+        repTitle: 'Répétitions',
+        repReset: 'Réinitialiser',
         stateOn: 'ON',
         stateOff: 'OFF',
         soundsSection: 'Sons des Alarmes',
@@ -1254,6 +1366,8 @@
         metroBpmHint: 'Puoi anche attivarlo/disattivarlo e regolare i BPM di ogni argomento in sessione.',
         metroLabelShort: 'Metronomo',
         metroBreakNote: 'Metronomo in pausa durante il riposo',
+        repTitle: 'Ripetizioni',
+        repReset: 'Azzera',
         stateOn: 'ON',
         stateOff: 'OFF',
         soundsSection: 'Suoni degli Allarmi',
@@ -1583,7 +1697,6 @@
 
       const targetBpm = getActiveBpm();
 
-      // Se trocou de assunto e o andamento é diferente, reinicia limpo no tempo 1
       if (metroRunning && isTopicTransition && metroLastRunningBpm !== null && metroLastRunningBpm !== targetBpm) {
         stopMetronome();
         startMetronome(0.18);
@@ -1674,6 +1787,22 @@
       breakNote.classList.toggle('hidden', state.mode !== 'break');
     }
 
+    // --- CONTADOR DE REPETIÇÕES ---
+    function incrementRep() {
+      state.repCount = (state.repCount || 0) + 1;
+      renderRepCount();
+    }
+
+    function resetRep() {
+      state.repCount = 0;
+      renderRepCount();
+    }
+
+    function renderRepCount() {
+      const el = document.getElementById('repCountDisplay');
+      if (el) el.textContent = String(state.repCount || 0);
+    }
+
     // --- WAKE LOCK ---
     let wakeLock = null;
     async function requestWakeLock() {
@@ -1745,7 +1874,8 @@
       metroSub: 1,
       metroAccent: true,
       metroSound: 'wood',
-      metroVol: 0.7
+      metroVol: 0.7,
+      repCount: 0
     };
 
     function formatTime(sec) {
@@ -1809,7 +1939,8 @@
         metroSub,
         metroAccent: document.getElementById('metroAccent').checked,
         metroSound: document.getElementById('metroSound').value,
-        metroVol
+        metroVol,
+        repCount: 0
       };
 
       scheduleNextChallenge();
@@ -1973,10 +2104,18 @@
       }
 
       renderMetroPanel();
+      renderRepCount();
     }
 
     // Inicializa com o idioma salvo
     setLanguage(currentLang);
+
+    // Registra o Service Worker (PWA / modo offline)
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      });
+    }
   </script>
 </body>
 </html>
