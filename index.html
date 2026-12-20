@@ -4443,5 +4443,307 @@
       });
     }
   </script>
+<!-- === INÍCIO DO QUICK START GUIDE (MUSTIMER) === -->
+<style>
+  #mtq-help-btn {
+    position: fixed;
+    top: 12px;
+    right: 12px;
+    z-index: 9998;
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    border: 1px solid rgba(148, 163, 184, 0.45);
+    background: rgba(255, 255, 255, 0.92);
+    color: #0f172a;
+    font-family: system-ui, -apple-system, sans-serif;
+    font-size: 16px;
+    font-weight: 700;
+    cursor: pointer;
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.18);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    line-height: 1;
+    transition: transform 0.15s ease, background 0.15s ease;
+  }
+  #mtq-help-btn:hover {
+    transform: scale(1.06);
+    background: #ffffff;
+  }
+  #mtq-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    background: rgba(15, 23, 42, 0.72);
+    backdrop-filter: blur(4px);
+    -webkit-backdrop-filter: blur(4px);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    box-sizing: border-box;
+    font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  }
+  #mtq-overlay.mtq-open {
+    display: flex;
+  }
+  #mtq-card {
+    background: #ffffff;
+    color: #1e293b;
+    width: 100%;
+    max-width: 390px;
+    border-radius: 18px;
+    padding: 22px 22px 18px;
+    box-sizing: border-box;
+    box-shadow: 0 20px 45px rgba(15, 23, 42, 0.35);
+    position: relative;
+    text-align: left;
+  }
+  #mtq-close {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    width: 30px;
+    height: 30px;
+    border: none;
+    background: #f1f5f9;
+    color: #475569;
+    border-radius: 50%;
+    font-size: 18px;
+    line-height: 1;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  #mtq-step-badge {
+    font-size: 12px;
+    font-weight: 600;
+    color: #2563eb;
+    letter-spacing: 0.03em;
+    text-transform: uppercase;
+    margin-bottom: 6px;
+  }
+  #mtq-title {
+    margin: 0 28px 12px 0;
+    font-size: 21px;
+    font-weight: 700;
+    color: #0f172a;
+    line-height: 1.25;
+  }
+  #mtq-body {
+    font-size: 15px;
+    line-height: 1.55;
+    color: #334155;
+    min-height: 128px;
+  }
+  #mtq-body p {
+    margin: 0 0 10px;
+  }
+  #mtq-body p:last-child {
+    margin-bottom: 0;
+  }
+  #mtq-body ul {
+    margin: 8px 0 0;
+    padding-left: 18px;
+  }
+  #mtq-body li {
+    margin-bottom: 8px;
+  }
+  #mtq-dots {
+    display: flex;
+    justify-content: center;
+    gap: 7px;
+    margin: 18px 0 16px;
+  }
+  .mtq-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 999px;
+    background: #cbd5e1;
+    border: none;
+    padding: 0;
+    cursor: pointer;
+    transition: width 0.2s ease, background 0.2s ease;
+  }
+  .mtq-dot.mtq-active {
+    width: 22px;
+    background: #2563eb;
+  }
+  #mtq-actions {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .mtq-btn {
+    border: none;
+    border-radius: 10px;
+    padding: 10px 14px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    font-family: inherit;
+  }
+  #mtq-skip {
+    background: transparent;
+    color: #64748b;
+    padding-left: 4px;
+  }
+  .mtq-nav-right {
+    display: flex;
+    gap: 8px;
+  }
+  #mtq-prev {
+    background: #f1f5f9;
+    color: #334155;
+  }
+  #mtq-next {
+    background: #2563eb;
+    color: #ffffff;
+  }
+</style>
+
+<button id="mtq-help-btn" type="button" aria-label="Abrir guia rápido" title="Como usar o Mustimer">?</button>
+
+<div id="mtq-overlay" role="dialog" aria-modal="true" aria-labelledby="mtq-title">
+  <div id="mtq-card">
+    <button id="mtq-close" type="button" aria-label="Fechar guia">&times;</button>
+    <div id="mtq-step-badge"></div>
+    <h2 id="mtq-title"></h2>
+    <div id="mtq-body"></div>
+    <div id="mtq-dots"></div>
+    <div id="mtq-actions">
+      <button id="mtq-skip" class="mtq-btn" type="button">Pular</button>
+      <div class="mtq-nav-right">
+        <button id="mtq-prev" class="mtq-btn" type="button">Anterior</button>
+        <button id="mtq-next" class="mtq-btn" type="button">Próximo</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  var STORAGE_KEY = 'mustimer_quickstart_seen_v1';
+  var slides = [
+    {
+      title: 'Mustimer',
+      html: '<p>Organize sua sessão intercalando dois assuntos na mesma prática:</p>' +
+            '<ul>' +
+            '<li><strong>Assunto 1:</strong> o que você ainda está aprendendo (ex.: um trecho difícil de uma música).</li>' +
+            '<li><strong>Assunto 2:</strong> o que você já conhece melhor (ex.: a música inteira em um andamento confortável).</li>' +
+            '</ul>'
+    },
+    {
+      title: 'Itens',
+      html: '<p>Nessa aba fica a lista de assuntos que você quer estudar.</p>' +
+            '<p>Cadastre as peças, trechos ou técnicas que está aprendendo e acompanhe seu progresso. Também dá para criar na hora pelo botão <strong>+</strong> na tela inicial.</p>'
+    },
+    {
+      title: 'Timer e Metrônomo',
+      html: '<p>Escolha o <strong>Assunto 1</strong> (foco principal) e o <strong>Assunto 2</strong> (desafio que entra de surpresa). Ajuste tempo, sorteios e pausas — ou use os presets prontos de <strong>20, 30 e 50 min</strong>.</p>' +
+            '<p>O <strong>Metrônomo</strong> é opcional e guarda um BPM independente para cada assunto.</p>'
+    },
+    {
+      title: 'Repetições',
+      html: '<p>Durante o estudo, toque em <strong>Difícil (▲)</strong>, <strong>Médio (●)</strong> ou <strong>Fácil (✓)</strong> a cada tentativa.</p>' +
+            '<p>O aplicativo guarda automaticamente o número de repetições, o nível e o BPM de cada uma.</p>'
+    },
+    {
+      title: 'Evolução e Backup',
+      html: '<p>Filtre por período (<strong>7 dias</strong>, <strong>30 dias</strong> ou <strong>Tudo</strong>) e por item para ver seu progresso.</p>' +
+            '<p>Seus dados ficam salvos só no seu aparelho — use <strong>Exportar Backup</strong> na aba <em>Itens</em> de vez em quando para não perder o histórico.</p>'
+    }
+  ];
+
+  var index = 0;
+  var overlay = document.getElementById('mtq-overlay');
+  var helpBtn = document.getElementById('mtq-help-btn');
+  var closeBtn = document.getElementById('mtq-close');
+  var badgeEl = document.getElementById('mtq-step-badge');
+  var titleEl = document.getElementById('mtq-title');
+  var bodyEl = document.getElementById('mtq-body');
+  var dotsEl = document.getElementById('mtq-dots');
+  var skipBtn = document.getElementById('mtq-skip');
+  var prevBtn = document.getElementById('mtq-prev');
+  var nextBtn = document.getElementById('mtq-next');
+
+  function markSeen() {
+    try { localStorage.setItem(STORAGE_KEY, '1'); } catch (e) {}
+  }
+
+  function hasSeen() {
+    try { return localStorage.getItem(STORAGE_KEY) === '1'; } catch (e) { return false; }
+  }
+
+  function render() {
+    var slide = slides[index];
+    badgeEl.textContent = 'Guia rápido • ' + (index + 1) + ' de ' + slides.length;
+    titleEl.textContent = slide.title;
+    bodyEl.innerHTML = slide.html;
+
+    prevBtn.style.display = index === 0 ? 'none' : 'inline-block';
+    skipBtn.style.visibility = index === slides.length - 1 ? 'hidden' : 'visible';
+    nextBtn.textContent = index === slides.length - 1 ? 'Começar' : 'Próximo';
+
+    dotsEl.innerHTML = '';
+    slides.forEach(function (_, i) {
+      var dot = document.createElement('button');
+      dot.type = 'button';
+      dot.className = 'mtq-dot' + (i === index ? ' mtq-active' : '');
+      dot.setAttribute('aria-label', 'Ir para passo ' + (i + 1));
+      dot.addEventListener('click', function () {
+        index = i;
+        render();
+      });
+      dotsEl.appendChild(dot);
+    });
+  }
+
+  function openGuide(startAt) {
+    index = typeof startAt === 'number' ? startAt : 0;
+    render();
+    overlay.classList.add('mtq-open');
+  }
+
+  function closeGuide() {
+    overlay.classList.remove('mtq-open');
+    markSeen();
+  }
+
+  helpBtn.addEventListener('click', function () { openGuide(0); });
+  closeBtn.addEventListener('click', closeGuide);
+  skipBtn.addEventListener('click', closeGuide);
+  prevBtn.addEventListener('click', function () {
+    if (index > 0) { index--; render(); }
+  });
+  nextBtn.addEventListener('click', function () {
+    if (index < slides.length - 1) {
+      index++;
+      render();
+    } else {
+      closeGuide();
+    }
+  });
+  overlay.addEventListener('click', function (e) {
+    if (e.target === overlay) closeGuide();
+  });
+  document.addEventListener('keydown', function (e) {
+    if (!overlay.classList.contains('mtq-open')) return;
+    if (e.key === 'Escape') closeGuide();
+    if (e.key === 'ArrowRight' && index < slides.length - 1) { index++; render(); }
+    if (e.key === 'ArrowLeft' && index > 0) { index--; render(); }
+  });
+
+  if (!hasSeen()) {
+    openGuide(0);
+  }
+})();
+</script>
+<!-- === FIM DO QUICK START GUIDE (MUSTIMER) === -->
+
 </body>
 </html>
