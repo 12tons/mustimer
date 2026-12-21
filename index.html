@@ -4745,5 +4745,79 @@
 </script>
 <!-- === FIM DO QUICK START GUIDE (MUSTIMER) === -->
 
+<!-- === ÁUDIO NO MODO SILENCIOSO (iOS) === -->
+<script>
+(function () {
+  function enablePlaybackSession() {
+    if ('audioSession' in navigator) {
+      try {
+        navigator.audioSession.type = 'playback';
+        return navigator.audioSession.type === 'playback';
+      } catch (e) {}
+    }
+    return false;
+  }
+
+  var hasNativeSession = enablePlaybackSession();
+  var isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) ||
+    (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  var silentAudio = null;
+
+  function createSilentWavUrl() {
+    var sampleRate = 8000;
+    var numSamples = 800;
+    var dataSize = numSamples * 2;
+    var buffer = new ArrayBuffer(44 + dataSize);
+    var view = new DataView(buffer);
+    function writeStr(offset, str) {
+      for (var i = 0; i < str.length; i++) view.setUint8(offset + i, str.charCodeAt(i));
+    }
+    writeStr(0, 'RIFF');
+    view.setUint32(4, 36 + dataSize, true);
+    writeStr(8, 'WAVE');
+    writeStr(12, 'fmt ');
+    view.setUint32(16, 16, true);
+    view.setUint16(20, 1, true);
+    view.setUint16(22, 1, true);
+    view.setUint32(24, sampleRate, true);
+    view.setUint32(28, sampleRate * 2, true);
+    view.setUint16(32, 2, true);
+    view.setUint16(34, 16, true);
+    writeStr(36, 'data');
+    view.setUint32(40, dataSize, true);
+    return URL.createObjectURL(new Blob([buffer], { type: 'audio/wav' }));
+  }
+
+  function unlockAudio() {
+    if (enablePlaybackSession()) {
+      hasNativeSession = true;
+      return;
+    }
+    if (hasNativeSession || !isIOS) return;
+    if (!silentAudio) {
+      silentAudio = document.createElement('audio');
+      silentAudio.setAttribute('playsinline', '');
+      silentAudio.setAttribute('x-webkit-airplay', 'deny');
+      silentAudio.loop = true;
+      silentAudio.src = createSilentWavUrl();
+    }
+    if (silentAudio.paused) {
+      silentAudio.play().catch(function () {});
+    }
+  }
+
+  ['touchstart', 'pointerdown', 'click'].forEach(function (evt) {
+    window.addEventListener(evt, unlockAudio, { passive: true });
+  });
+
+  document.addEventListener('visibilitychange', function () {
+    if (document.hidden && silentAudio && !silentAudio.paused) {
+      silentAudio.pause();
+    }
+  });
+})();
+</script>
+<!-- === FIM ÁUDIO NO MODO SILENCIOSO (iOS) === -->
+  
 </body>
 </html>
