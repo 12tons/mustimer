@@ -4818,6 +4818,181 @@
 })();
 </script>
 <!-- === FIM ÁUDIO NO MODO SILENCIOSO (iOS) === -->
+
+<!-- === RODAPÉ DE FEEDBACK (PT / EN) === -->
+<script>
+(function () {
+  var FEEDBACK_LINKS = {
+    pt: {
+      url: 'https://forms.gle/scfHwcVuoc2TDSQZ7',
+      label: 'Enviar feedback ou relatar problema'
+    },
+    en: {
+      url: 'https://forms.gle/4rPBSsDF94yjhRoV6',
+      label: 'Send feedback or report a bug'
+    }
+  };
+
+  function isPortuguese() {
+    // 1. Verifica seletor <select> de idioma, se existir
+    var selects = document.querySelectorAll('select');
+    for (var i = 0; i < selects.length; i++) {
+      var sel = selects[i];
+      var meta = ((sel.id || '') + ' ' + (sel.name || '') + ' ' + (sel.className || '') + ' ' + (sel.getAttribute('aria-label') || '')).toLowerCase();
+      var val = (sel.value || '').toLowerCase();
+      var hasLangOpt = Array.prototype.some.call(sel.options || [], function (o) {
+        return /^(pt|en|es|fr|de|it)([-_]|$)/i.test(o.value || '');
+      });
+      if (hasLangOpt || /lang|idioma|locale/.test(meta)) {
+        if (/^pt([-_]|$)/.test(val)) return true;
+        if (/^(en|es|fr|de|it)([-_]|$)/.test(val)) return false;
+      }
+    }
+
+    // 2. Verifica botão de idioma ativo (data-lang / data-locale)
+    var activeBtn = document.querySelector(
+      '[data-lang].active, [data-lang][aria-pressed="true"], [data-lang][aria-current="true"], ' +
+      '[data-locale].active, [data-locale][aria-pressed="true"]'
+    );
+    if (activeBtn) {
+      var btnLang = (activeBtn.getAttribute('data-lang') || activeBtn.getAttribute('data-locale') || '').toLowerCase();
+      if (/^pt/.test(btnLang)) return true;
+      if (btnLang) return false;
+    }
+
+    // 3. Verifica palavras da interface visível (ignorando o próprio rodapé)
+    var footer = document.getElementById('mustimer-feedback-footer');
+    var pageText = (document.body ? document.body.innerText : '').toLowerCase();
+    if (footer && footer.innerText) {
+      pageText = pageText.replace(footer.innerText.toLowerCase(), '');
+    }
+    var ptHits = (pageText.match(/\b(metrônomo|configurações|sessão|prática|estudo|iniciar|pausar|reiniciar|descanso|guia rápido|idioma|ciclos|minutos)\b/g) || []).length;
+    var otherHits = (pageText.match(/\b(metronome|settings|session|practice|start|pause|reset|rest|quick start|language|cycles|minutes|métronome|metrónomo|einstellungen|impostazioni)\b/g) || []).length;
+    if (ptHits !== otherHits) {
+      return ptHits > otherHits;
+    }
+
+    // 4. Verifica idioma salvo no localStorage
+    try {
+      for (var k = 0; k < localStorage.length; k++) {
+        var key = localStorage.key(k);
+        if (/lang|idioma|locale/i.test(key)) {
+          var stored = (localStorage.getItem(key) || '').toLowerCase().replace(/["']/g, '');
+          if (/^pt/.test(stored)) return true;
+          if (/^(en|es|fr|de|it)/.test(stored)) return false;
+        }
+      }
+    } catch (e) {}
+
+    // 5. Fallback: atributo lang da página ou idioma do navegador
+    var fallback = (document.documentElement.lang || navigator.language || '').toLowerCase();
+    return /^pt/.test(fallback);
+  }
+
+  function updateFeedbackLink() {
+    var link = document.getElementById('mustimer-feedback-link');
+    var textSpan = document.getElementById('mustimer-feedback-text');
+    if (!link || !textSpan) return;
+
+    var cfg = isPortuguese() ? FEEDBACK_LINKS.pt : FEEDBACK_LINKS.en;
+    if (link.href !== cfg.url) link.href = cfg.url;
+    if (textSpan.textContent !== cfg.label) textSpan.textContent = cfg.label;
+  }
+
+  function scheduleUpdate() {
+    setTimeout(updateFeedbackLink, 60);
+  }
+
+  function mountFooter() {
+    if (document.getElementById('mustimer-feedback-footer')) {
+      updateFeedbackLink();
+      return;
+    }
+
+    var style = document.createElement('style');
+    style.id = 'mustimer-feedback-style';
+    style.textContent =
+      '#mustimer-feedback-footer {' +
+        'width: 100%;' +
+        'text-align: center;' +
+        'padding: 18px 16px calc(24px + env(safe-area-inset-bottom, 0px));' +
+        'margin-top: 16px;' +
+        'box-sizing: border-box;' +
+        'font-family: inherit;' +
+      '}' +
+      '#mustimer-feedback-link {' +
+        'display: inline-flex;' +
+        'align-items: center;' +
+        'justify-content: center;' +
+        'gap: 6px;' +
+        'font-size: 13px;' +
+        'color: inherit;' +
+        'opacity: 0.68;' +
+        'text-decoration: none;' +
+        'padding: 6px 12px;' +
+        'border-radius: 999px;' +
+        'transition: opacity 0.2s ease;' +
+      '}' +
+      '#mustimer-feedback-link:hover, #mustimer-feedback-link:focus-visible {' +
+        'opacity: 1;' +
+        'text-decoration: underline;' +
+      '}' +
+      '#mustimer-feedback-link svg {' +
+        'flex-shrink: 0;' +
+      '}';
+    document.head.appendChild(style);
+
+    var existingFooter = document.querySelector('footer');
+    var wrapper = document.createElement(existingFooter ? 'div' : 'footer');
+    wrapper.id = 'mustimer-feedback-footer';
+
+    var link = document.createElement('a');
+    link.id = 'mustimer-feedback-link';
+    link.target = '_blank';
+    link.rel = 'noopener noreferrer';
+    link.innerHTML =
+      '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+        '<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>' +
+      '</svg>' +
+      '<span id="mustimer-feedback-text"></span>';
+
+    wrapper.appendChild(link);
+
+    if (existingFooter) {
+      existingFooter.appendChild(wrapper);
+    } else {
+      var bodyStyle = window.getComputedStyle(document.body);
+      var mainContainer = document.querySelector('main, #app, #root, .container');
+      if (bodyStyle.display === 'flex' && bodyStyle.flexDirection === 'row' && mainContainer) {
+        mainContainer.appendChild(wrapper);
+      } else {
+        document.body.appendChild(wrapper);
+      }
+    }
+
+    updateFeedbackLink();
+    setTimeout(updateFeedbackLink, 400);
+
+    document.addEventListener('click', scheduleUpdate, true);
+    document.addEventListener('change', scheduleUpdate, true);
+    window.addEventListener('storage', scheduleUpdate);
+
+    if (typeof MutationObserver !== 'undefined') {
+      new MutationObserver(scheduleUpdate).observe(document.documentElement, {
+        attributes: true,
+        attributeFilter: ['lang']
+      });
+    }
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', mountFooter);
+  } else {
+    mountFooter();
+  }
+})();
+</script>
+<!-- === FIM RODAPÉ DE FEEDBACK (PT / EN) === -->
   
 </body>
 </html>
