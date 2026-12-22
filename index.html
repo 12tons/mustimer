@@ -4495,7 +4495,7 @@
     width: 100%;
     max-width: 390px;
     border-radius: 18px;
-    padding: 22px 22px 18px;
+    padding: 18px 22px 18px;
     box-sizing: border-box;
     box-shadow: 0 20px 45px rgba(15, 23, 42, 0.35);
     position: relative;
@@ -4518,6 +4518,32 @@
     align-items: center;
     justify-content: center;
   }
+  #mtq-lang-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+    margin: 0 36px 12px 0;
+  }
+  .mtq-lang-btn {
+    background: #f8fafc;
+    border: 1.5px solid #e2e8f0;
+    border-radius: 8px;
+    padding: 4px 7px;
+    font-size: 16px;
+    line-height: 1;
+    cursor: pointer;
+    opacity: 0.6;
+    transition: all 0.15s ease;
+  }
+  .mtq-lang-btn:hover {
+    opacity: 0.95;
+  }
+  .mtq-lang-btn.mtq-lang-active {
+    opacity: 1;
+    border-color: #2563eb;
+    background: #eff6ff;
+    box-shadow: 0 0 0 1px #2563eb;
+  }
   #mtq-step-badge {
     font-size: 12px;
     font-weight: 600;
@@ -4527,7 +4553,7 @@
     margin-bottom: 6px;
   }
   #mtq-title {
-    margin: 0 28px 12px 0;
+    margin: 0 0 12px 0;
     font-size: 21px;
     font-weight: 700;
     color: #0f172a;
@@ -4537,7 +4563,7 @@
     font-size: 15px;
     line-height: 1.55;
     color: #334155;
-    min-height: 128px;
+    min-height: 132px;
   }
   #mtq-body p {
     margin: 0 0 10px;
@@ -4611,6 +4637,14 @@
 <div id="mtq-overlay" role="dialog" aria-modal="true" aria-labelledby="mtq-title">
   <div id="mtq-card">
     <button id="mtq-close" type="button" aria-label="Fechar guia">&times;</button>
+    <div id="mtq-lang-bar" role="group" aria-label="Language">
+      <button type="button" class="mtq-lang-btn" data-mtq-lang="pt" title="Português">🇧🇷</button>
+      <button type="button" class="mtq-lang-btn" data-mtq-lang="en" title="English">🇺🇸</button>
+      <button type="button" class="mtq-lang-btn" data-mtq-lang="es" title="Español">🇪🇸</button>
+      <button type="button" class="mtq-lang-btn" data-mtq-lang="de" title="Deutsch">🇩🇪</button>
+      <button type="button" class="mtq-lang-btn" data-mtq-lang="fr" title="Français">🇫🇷</button>
+      <button type="button" class="mtq-lang-btn" data-mtq-lang="it" title="Italiano">🇮🇹</button>
+    </div>
     <div id="mtq-step-badge"></div>
     <h2 id="mtq-title"></h2>
     <div id="mtq-body"></div>
@@ -4628,41 +4662,262 @@
 <script>
 (function () {
   var STORAGE_KEY = 'mustimer_quickstart_seen_v1';
-  var slides = [
-    {
-      title: 'Mustimer',
-      html: '<p>Organize sua sessão intercalando dois assuntos na mesma prática:</p>' +
-            '<ul>' +
-            '<li><strong>Assunto 1:</strong> o que você ainda está aprendendo (ex.: um trecho difícil de uma música).</li>' +
-            '<li><strong>Assunto 2:</strong> o que você já conhece melhor (ex.: a música inteira em um andamento confortável).</li>' +
-            '</ul>'
+  var AUTO_LANG_KEY = 'mustimer_lang_auto_v1';
+
+  var GUIDE_I18N = {
+    pt: {
+      helpAria: 'Abrir guia rápido',
+      helpTitle: 'Como usar o Mustimer',
+      closeAria: 'Fechar guia',
+      badge: 'Guia rápido • {c} de {t}',
+      dotAria: 'Ir para passo {n}',
+      skip: 'Pular',
+      prev: 'Anterior',
+      next: 'Próximo',
+      done: 'Começar',
+      slides: [
+        {
+          title: 'Mustimer',
+          html: '<p>Organize sua sessão intercalando dois assuntos na mesma prática:</p>' +
+                '<ul>' +
+                '<li><strong>Assunto 1:</strong> o que você ainda está aprendendo (ex.: um trecho difícil de uma música).</li>' +
+                '<li><strong>Assunto 2:</strong> o que você já conhece melhor (ex.: a música inteira em um andamento confortável).</li>' +
+                '</ul>'
+        },
+        {
+          title: 'Itens',
+          html: '<p>Nessa aba fica a lista de assuntos que você quer estudar.</p>' +
+                '<p>Cadastre as peças, trechos ou técnicas que está aprendendo e acompanhe seu progresso. Também dá para criar na hora pelo botão <strong>+</strong> na tela inicial.</p>'
+        },
+        {
+          title: 'Timer e Metrônomo',
+          html: '<p>Escolha o <strong>Assunto 1</strong> (foco principal) e o <strong>Assunto 2</strong> (desafio que entra de surpresa). Ajuste tempo, sorteios e pausas — ou use os presets prontos de <strong>20, 30 e 50 min</strong>.</p>' +
+                '<p>O <strong>Metrônomo</strong> é opcional e tem BPM, compasso (até 32 tempos), acentos e presets rítmicos independentes para cada assunto.</p>'
+        },
+        {
+          title: 'Repetições',
+          html: '<p>Durante o estudo, toque em <strong>Difícil (▲)</strong>, <strong>Médio (●)</strong> ou <strong>Fácil (✓)</strong> a cada tentativa.</p>' +
+                '<p>O aplicativo guarda automaticamente o número de repetições, o nível e o BPM de cada uma.</p>'
+        },
+        {
+          title: 'Evolução e Backup',
+          html: '<p>Filtre por período (<strong>7 dias</strong>, <strong>30 dias</strong> ou <strong>Tudo</strong>) e por item para ver seu progresso ou compartilhar um relatório em imagem (PNG).</p>' +
+                '<p>Seus dados ficam salvos só no seu aparelho — use <strong>Exportar Backup</strong> na aba <em>Itens</em> de vez em quando para não perder o histórico.</p>'
+        }
+      ]
     },
-    {
-      title: 'Itens',
-      html: '<p>Nessa aba fica a lista de assuntos que você quer estudar.</p>' +
-            '<p>Cadastre as peças, trechos ou técnicas que está aprendendo e acompanhe seu progresso. Também dá para criar na hora pelo botão <strong>+</strong> na tela inicial.</p>'
+    en: {
+      helpAria: 'Open quick guide',
+      helpTitle: 'How to use Mustimer',
+      closeAria: 'Close guide',
+      badge: 'Quick guide • {c} of {t}',
+      dotAria: 'Go to step {n}',
+      skip: 'Skip',
+      prev: 'Back',
+      next: 'Next',
+      done: 'Get started',
+      slides: [
+        {
+          title: 'Mustimer',
+          html: '<p>Structure your session by interleaving two topics in the same practice block:</p>' +
+                '<ul>' +
+                '<li><strong>Topic 1:</strong> what you are still learning (e.g., a challenging passage).</li>' +
+                '<li><strong>Topic 2:</strong> what you already know better (e.g., playing the whole piece at a comfortable tempo).</li>' +
+                '</ul>'
+        },
+        {
+          title: 'Items',
+          html: '<p>This tab holds the list of items you want to practice.</p>' +
+                '<p>Add pieces, passages, or techniques to track your progress over time. You can also add them on the spot using the <strong>+</strong> button on the main screen.</p>'
+        },
+        {
+          title: 'Timer & Metronome',
+          html: '<p>Select <strong>Topic 1</strong> (main focus) and <strong>Topic 2</strong> (random challenge). Adjust duration, prompts, and breaks — or use the <strong>20, 30, and 50 min</strong> presets.</p>' +
+                '<p>The optional <strong>Metronome</strong> keeps independent BPM, meter (up to 32 beats), custom accents, and rhythm presets for each topic.</p>'
+        },
+        {
+          title: 'Repetitions',
+          html: '<p>While practicing, tap <strong>Hard (▲)</strong>, <strong>Medium (●)</strong>, or <strong>Easy (✓)</strong> after each attempt.</p>' +
+                '<p>The app automatically logs the number of repetitions, difficulty level, and BPM.</p>'
+        },
+        {
+          title: 'Progress & Backup',
+          html: '<p>Filter by period (<strong>7 days</strong>, <strong>30 days</strong>, or <strong>All time</strong>) and by item to review your progress or share a PNG report.</p>' +
+                '<p>Your data is stored locally on this device — use <strong>Export Backup</strong> in the <em>Items</em> tab occasionally to keep it safe.</p>'
+        }
+      ]
     },
-    {
-      title: 'Timer e Metrônomo',
-      html: '<p>Escolha o <strong>Assunto 1</strong> (foco principal) e o <strong>Assunto 2</strong> (desafio que entra de surpresa). Ajuste tempo, sorteios e pausas — ou use os presets prontos de <strong>20, 30 e 50 min</strong>.</p>' +
-            '<p>O <strong>Metrônomo</strong> é opcional e guarda um BPM independente para cada assunto.</p>'
+    es: {
+      helpAria: 'Abrir guía rápida',
+      helpTitle: 'Cómo usar Mustimer',
+      closeAria: 'Cerrar guía',
+      badge: 'Guía rápida • {c} de {t}',
+      dotAria: 'Ir al paso {n}',
+      skip: 'Omitir',
+      prev: 'Anterior',
+      next: 'Siguiente',
+      done: 'Empezar',
+      slides: [
+        {
+          title: 'Mustimer',
+          html: '<p>Organiza tu sesión intercalando dos temas en la misma práctica:</p>' +
+                '<ul>' +
+                '<li><strong>Tema 1:</strong> lo que aún estás aprendiendo (ej.: un pasaje difícil de una obra).</li>' +
+                '<li><strong>Tema 2:</strong> lo que ya dominas mejor (ej.: tocar la pieza completa a un tempo cómodo).</li>' +
+                '</ul>'
+        },
+        {
+          title: 'Temas',
+          html: '<p>En esta pestaña se guarda la lista de elementos que quieres estudiar.</p>' +
+                '<p>Registra piezas, pasajes o técnicas para seguir tu progreso. También puedes crearlos al momento con el botón <strong>+</strong> en la pantalla principal.</p>'
+        },
+        {
+          title: 'Timer y Metrónomo',
+          html: '<p>Elige el <strong>Tema 1</strong> (enfoque principal) y el <strong>Tema 2</strong> (desafío aleatorio). Ajusta duración, sorteos y pausas — o usa los ajustes rápidos de <strong>20, 30 y 50 min</strong>.</p>' +
+                '<p>El <strong>Metrónomo</strong> es opcional y ofrece BPM, compás (hasta 32 tiempos), acentos y presets rítmicos independientes para cada tema.</p>'
+        },
+        {
+          title: 'Repeticiones',
+          html: '<p>Durante el estudio, toca <strong>Difícil (▲)</strong>, <strong>Medio (●)</strong> o <strong>Fácil (✓)</strong> tras cada intento.</p>' +
+                '<p>La app guarda automáticamente la cantidad de repeticiones, el nivel y el BPM de cada una.</p>'
+        },
+        {
+          title: 'Evolución y Copia',
+          html: '<p>Filtra por período (<strong>7 días</strong>, <strong>30 días</strong> o <strong>Todo</strong>) y por tema para ver tu progreso o compartir un informe en imagen (PNG).</p>' +
+                '<p>Tus datos se guardan solo en este dispositivo — usa <strong>Exportar Copia</strong> en la pestaña <em>Temas</em> de vez en cuando.</p>'
+        }
+      ]
     },
-    {
-      title: 'Repetições',
-      html: '<p>Durante o estudo, toque em <strong>Difícil (▲)</strong>, <strong>Médio (●)</strong> ou <strong>Fácil (✓)</strong> a cada tentativa.</p>' +
-            '<p>O aplicativo guarda automaticamente o número de repetições, o nível e o BPM de cada uma.</p>'
+    de: {
+      helpAria: 'Kurzanleitung öffnen',
+      helpTitle: 'So nutzt du Mustimer',
+      closeAria: 'Anleitung schließen',
+      badge: 'Kurzanleitung • {c} von {t}',
+      dotAria: 'Zu Schritt {n}',
+      skip: 'Überspringen',
+      prev: 'Zurück',
+      next: 'Weiter',
+      done: 'Loslegen',
+      slides: [
+        {
+          title: 'Mustimer',
+          html: '<p>Strukturiere deine Übesitzung, indem du zwei Themen miteinander abwechselst:</p>' +
+                '<ul>' +
+                '<li><strong>Thema 1:</strong> woran du gerade arbeitest (z. B. eine schwierige Stelle).</li>' +
+                '<li><strong>Thema 2:</strong> was du schon besser kennst (z. B. das ganze Stück in einem angenehmen Tempo).</li>' +
+                '</ul>'
+        },
+        {
+          title: 'Themen',
+          html: '<p>In diesem Tab verwaltest du deine Übe-Einträge.</p>' +
+                '<p>Lege Stücke, Stellen oder Techniken an, um deinen Fortschritt zu verfolgen. Neue Einträge lassen sich auch direkt über <strong>+</strong> auf der Startseite erstellen.</p>'
+        },
+        {
+          title: 'Timer & Metronom',
+          html: '<p>Wähle <strong>Thema 1</strong> (Hauptfokus) und <strong>Thema 2</strong> (Zufallsaufgabe). Stelle Dauer, Impulse und Pausen ein — oder nutze die Presets für <strong>20, 30 und 50 Min</strong>.</p>' +
+                '<p>Das optionale <strong>Metronom</strong> speichert BPM, Taktart (bis 32 Schläge), Akzente und Rhythmus-Presets unabhängig für jedes Thema.</p>'
+        },
+        {
+          title: 'Wiederholungen',
+          html: '<p>Tippe beim Üben nach jedem Durchgang auf <strong>Schwer (▲)</strong>, <strong>Mittel (●)</strong> oder <strong>Leicht (✓)</strong>.</p>' +
+                '<p>Die App speichert automatisch Anzahl, Bewertung und Tempo (BPM) jeder Wiederholung.</p>'
+        },
+        {
+          title: 'Verlauf & Backup',
+          html: '<p>Filtere nach Zeitraum (<strong>7 Tage</strong>, <strong>30 Tage</strong> oder <strong>Gesamt</strong>) und Eintrag oder teile einen PNG-Bericht.</p>' +
+                '<p>Alle Daten bleiben lokal auf deinem Gerät — nutze gelegentlich <strong>Backup exportieren</strong> im Tab <em>Themen</em>.</p>'
+        }
+      ]
     },
-    {
-      title: 'Evolução e Backup',
-      html: '<p>Filtre por período (<strong>7 dias</strong>, <strong>30 dias</strong> ou <strong>Tudo</strong>) e por item para ver seu progresso.</p>' +
-            '<p>Seus dados ficam salvos só no seu aparelho — use <strong>Exportar Backup</strong> na aba <em>Itens</em> de vez em quando para não perder o histórico.</p>'
+    fr: {
+      helpAria: 'Ouvrir le guide rapide',
+      helpTitle: 'Comment utiliser Mustimer',
+      closeAria: 'Fermer le guide',
+      badge: 'Guide rapide • {c} sur {t}',
+      dotAria: 'Aller à l’étape {n}',
+      skip: 'Passer',
+      prev: 'Précédent',
+      next: 'Suivant',
+      done: 'Commencer',
+      slides: [
+        {
+          title: 'Mustimer',
+          html: '<p>Organisez votre séance en alternant deux sujets dans la même pratique :</p>' +
+                '<ul>' +
+                '<li><strong>Sujet 1 :</strong> ce que vous apprenez encore (ex. : un passage difficile).</li>' +
+                '<li><strong>Sujet 2 :</strong> ce que vous maîtrisez déjà mieux (ex. : le morceau entier à un tempo confortable).</li>' +
+                '</ul>'
+        },
+        {
+          title: 'Sujets',
+          html: '<p>Cet onglet regroupe les éléments que vous souhaitez travailler.</p>' +
+                '<p>Ajoutez vos morceaux, passages ou techniques pour suivre vos progrès. Vous pouvez aussi en créer directement via le bouton <strong>+</strong> sur l’écran principal.</p>'
+        },
+        {
+          title: 'Minuteur et Métronome',
+          html: '<p>Choisissez le <strong>Sujet 1</strong> (focus principal) et le <strong>Sujet 2</strong> (défi aléatoire). Réglez durée, tirages et pauses — ou utilisez les préréglages <strong>20, 30 et 50 min</strong>.</p>' +
+                '<p>Le <strong>Métronome</strong> optionnel offre BPM, mesure (jusqu’à 32 temps), accents et préréglages rythmiques indépendants pour chaque sujet.</p>'
+        },
+        {
+          title: 'Répétitions',
+          html: '<p>Pendant le travail, appuyez sur <strong>Difficile (▲)</strong>, <strong>Moyen (●)</strong> ou <strong>Facile (✓)</strong> après chaque essai.</p>' +
+                '<p>L’application enregistre automatiquement le nombre de répétitions, le niveau et le BPM.</p>'
+        },
+        {
+          title: 'Évolution et Sauvegarde',
+          html: '<p>Filtrez par période (<strong>7 jours</strong>, <strong>30 jours</strong> ou <strong>Tout</strong>) et par sujet pour suivre votre progression ou partager un bilan en image (PNG).</p>' +
+                '<p>Vos données restent sur cet appareil — utilisez <strong>Exporter</strong> dans l’onglet <em>Sujets</em> de temps en temps.</p>'
+        }
+      ]
+    },
+    it: {
+      helpAria: 'Apri guida rapida',
+      helpTitle: 'Come usare Mustimer',
+      closeAria: 'Chiudi guida',
+      badge: 'Guida rapida • {c} di {t}',
+      dotAria: 'Vai al passo {n}',
+      skip: 'Salta',
+      prev: 'Indietro',
+      next: 'Avanti',
+      done: 'Inizia',
+      slides: [
+        {
+          title: 'Mustimer',
+          html: '<p>Organizza la tua sessione alternando due argomenti nella stessa pratica:</p>' +
+                '<ul>' +
+                '<li><strong>Argomento 1:</strong> ciò che stai ancora imparando (es. un passaggio difficile).</li>' +
+                '<li><strong>Argomento 2:</strong> ciò che conosci già meglio (es. il brano intero a un tempo comodo).</li>' +
+                '</ul>'
+        },
+        {
+          title: 'Brani',
+          html: '<p>In questa scheda trovi l’elenco degli elementi che vuoi studiare.</p>' +
+                '<p>Aggiungi brani, passaggi o tecniche per monitorare i tuoi progressi. Puoi crearli anche al volo con il pulsante <strong>+</strong> nella schermata iniziale.</p>'
+        },
+        {
+          title: 'Timer e Metronomo',
+          html: '<p>Scegli <strong>Argomento 1</strong> (focus principale) e <strong>Argomento 2</strong> (sfida casuale). Imposta durata, sorteggi e pause — oppure usa i preset da <strong>20, 30 e 50 min</strong>.</p>' +
+                '<p>Il <strong>Metronomo</strong> opzionale ha BPM, battuta (fino a 32 tempi), accenti e preset ritmici indipendenti per ogni argomento.</p>'
+        },
+        {
+          title: 'Ripetizioni',
+          html: '<p>Durante lo studio, tocca <strong>Difficile (▲)</strong>, <strong>Medio (●)</strong> o <strong>Facile (✓)</strong> dopo ogni tentativo.</p>' +
+                '<p>L’app salva automaticamente il numero di ripetizioni, il livello e i BPM.</p>'
+        },
+        {
+          title: 'Evoluzione e Backup',
+          html: '<p>Filtra per periodo (<strong>7 giorni</strong>, <strong>30 giorni</strong> o <strong>Tutto</strong>) e per elemento per vedere i progressi o condividere un report in immagine (PNG).</p>' +
+                '<p>I dati restano sul tuo dispositivo — usa ogni tanto <strong>Esporta Backup</strong> nella scheda <em>Brani</em>.</p>'
+        }
+      ]
     }
-  ];
+  };
 
   var index = 0;
   var overlay = document.getElementById('mtq-overlay');
   var helpBtn = document.getElementById('mtq-help-btn');
   var closeBtn = document.getElementById('mtq-close');
+  var langButtons = document.querySelectorAll('.mtq-lang-btn');
   var badgeEl = document.getElementById('mtq-step-badge');
   var titleEl = document.getElementById('mtq-title');
   var bodyEl = document.getElementById('mtq-body');
@@ -4679,22 +4934,61 @@
     try { return localStorage.getItem(STORAGE_KEY) === '1'; } catch (e) { return false; }
   }
 
+  function getActiveLang() {
+    if (typeof currentLang !== 'undefined' && GUIDE_I18N[currentLang]) return currentLang;
+    var docLang = (document.documentElement.lang || '').toLowerCase().slice(0, 2);
+    if (GUIDE_I18N[docLang]) return docLang;
+    return 'pt';
+  }
+
+  function autoDetectBrowserLangOnFirstVisit() {
+    try {
+      if (hasSeen() || localStorage.getItem(AUTO_LANG_KEY) === '1') return;
+      localStorage.setItem(AUTO_LANG_KEY, '1');
+      var navLang = (navigator.language || (navigator.languages && navigator.languages[0]) || '').toLowerCase();
+      var match = navLang.match(/^(pt|en|es|de|fr|it)/);
+      if (match && typeof window.setLanguage === 'function') {
+        window.setLanguage(match[1]);
+      }
+    } catch (e) {}
+  }
+
+  function syncHelpButtonLabels() {
+    var cfg = GUIDE_I18N[getActiveLang()] || GUIDE_I18N.pt;
+    helpBtn.setAttribute('aria-label', cfg.helpAria);
+    helpBtn.title = cfg.helpTitle;
+    closeBtn.setAttribute('aria-label', cfg.closeAria);
+  }
+
   function render() {
+    var lang = getActiveLang();
+    var cfg = GUIDE_I18N[lang] || GUIDE_I18N.pt;
+    var slides = cfg.slides;
+    if (index >= slides.length) index = slides.length - 1;
     var slide = slides[index];
-    badgeEl.textContent = 'Guia rápido • ' + (index + 1) + ' de ' + slides.length;
+
+    syncHelpButtonLabels();
+
+    langButtons.forEach(function (btn) {
+      btn.classList.toggle('mtq-lang-active', btn.getAttribute('data-mtq-lang') === lang);
+    });
+
+    badgeEl.textContent = cfg.badge.replace('{c}', String(index + 1)).replace('{t}', String(slides.length));
     titleEl.textContent = slide.title;
     bodyEl.innerHTML = slide.html;
 
+    skipBtn.textContent = cfg.skip;
+    prevBtn.textContent = cfg.prev;
     prevBtn.style.display = index === 0 ? 'none' : 'inline-block';
     skipBtn.style.visibility = index === slides.length - 1 ? 'hidden' : 'visible';
-    nextBtn.textContent = index === slides.length - 1 ? 'Começar' : 'Próximo';
+    nextBtn.textContent = index === slides.length - 1 ? cfg.done : cfg.next;
 
     dotsEl.innerHTML = '';
     slides.forEach(function (_, i) {
       var dot = document.createElement('button');
       dot.type = 'button';
       dot.className = 'mtq-dot' + (i === index ? ' mtq-active' : '');
-      dot.setAttribute('aria-label', 'Ir para passo ' + (i + 1));
+      dot.setAttribute('aria-label', cfg.dotAria.replace('{n}', String(i + 1)));
       dot.addEventListener('click', function () {
         index = i;
         render();
@@ -4714,6 +5008,17 @@
     markSeen();
   }
 
+  langButtons.forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      var chosen = btn.getAttribute('data-mtq-lang');
+      try { localStorage.setItem(AUTO_LANG_KEY, '1'); } catch (e) {}
+      if (typeof window.setLanguage === 'function') {
+        window.setLanguage(chosen);
+      }
+      render();
+    });
+  });
+
   helpBtn.addEventListener('click', function () { openGuide(0); });
   closeBtn.addEventListener('click', closeGuide);
   skipBtn.addEventListener('click', closeGuide);
@@ -4721,7 +5026,8 @@
     if (index > 0) { index--; render(); }
   });
   nextBtn.addEventListener('click', function () {
-    if (index < slides.length - 1) {
+    var cfg = GUIDE_I18N[getActiveLang()] || GUIDE_I18N.pt;
+    if (index < cfg.slides.length - 1) {
       index++;
       render();
     } else {
@@ -4733,10 +5039,24 @@
   });
   document.addEventListener('keydown', function (e) {
     if (!overlay.classList.contains('mtq-open')) return;
+    var cfg = GUIDE_I18N[getActiveLang()] || GUIDE_I18N.pt;
     if (e.key === 'Escape') closeGuide();
-    if (e.key === 'ArrowRight' && index < slides.length - 1) { index++; render(); }
+    if (e.key === 'ArrowRight' && index < cfg.slides.length - 1) { index++; render(); }
     if (e.key === 'ArrowLeft' && index > 0) { index--; render(); }
   });
+
+  if (typeof MutationObserver !== 'undefined') {
+    new MutationObserver(function () {
+      syncHelpButtonLabels();
+      if (overlay.classList.contains('mtq-open')) render();
+    }).observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ['lang']
+    });
+  }
+
+  autoDetectBrowserLangOnFirstVisit();
+  syncHelpButtonLabels();
 
   if (!hasSeen()) {
     openGuide(0);
