@@ -4819,7 +4819,7 @@
 </script>
 <!-- === FIM ÁUDIO NO MODO SILENCIOSO (iOS) === -->
 
-<!-- === RODAPÉ DE FEEDBACK (PT / EN) === -->
+<!-- === RODAPÉ DE FEEDBACK (PT / EN / ES / DE / FR / IT) === -->
 <script>
 (function () {
   var FEEDBACK_LINKS = {
@@ -4830,10 +4830,26 @@
     en: {
       url: 'https://forms.gle/4rPBSsDF94yjhRoV6',
       label: 'Send feedback or report a bug'
+    },
+    es: {
+      url: 'https://forms.gle/jcyjvoTFR6rzeEni9',
+      label: 'Enviar comentarios o reportar un error'
+    },
+    de: {
+      url: 'https://forms.gle/qeaTzS3J79wGLcEw8',
+      label: 'Feedback senden oder Fehler melden'
+    },
+    fr: {
+      url: 'https://forms.gle/o13AkzeKpC9V78Cy9',
+      label: 'Envoyer un retour ou signaler un bug'
+    },
+    it: {
+      url: 'https://forms.gle/GGXkr7xEEJCKKCd78',
+      label: 'Invia feedback o segnala un problema'
     }
   };
 
-  function isPortuguese() {
+  function detectLang() {
     // 1. Verifica seletor <select> de idioma, se existir
     var selects = document.querySelectorAll('select');
     for (var i = 0; i < selects.length; i++) {
@@ -4844,8 +4860,8 @@
         return /^(pt|en|es|fr|de|it)([-_]|$)/i.test(o.value || '');
       });
       if (hasLangOpt || /lang|idioma|locale/.test(meta)) {
-        if (/^pt([-_]|$)/.test(val)) return true;
-        if (/^(en|es|fr|de|it)([-_]|$)/.test(val)) return false;
+        var m = val.match(/^(pt|en|es|fr|de|it)([-_]|$)/);
+        if (m) return m[1];
       }
     }
 
@@ -4856,37 +4872,30 @@
     );
     if (activeBtn) {
       var btnLang = (activeBtn.getAttribute('data-lang') || activeBtn.getAttribute('data-locale') || '').toLowerCase();
-      if (/^pt/.test(btnLang)) return true;
-      if (btnLang) return false;
+      var mBtn = btnLang.match(/^(pt|en|es|fr|de|it)/);
+      if (mBtn) return mBtn[1];
     }
 
-    // 3. Verifica palavras da interface visível (ignorando o próprio rodapé)
-    var footer = document.getElementById('mustimer-feedback-footer');
-    var pageText = (document.body ? document.body.innerText : '').toLowerCase();
-    if (footer && footer.innerText) {
-      pageText = pageText.replace(footer.innerText.toLowerCase(), '');
-    }
-    var ptHits = (pageText.match(/\b(metrônomo|configurações|sessão|prática|estudo|iniciar|pausar|reiniciar|descanso|guia rápido|idioma|ciclos|minutos)\b/g) || []).length;
-    var otherHits = (pageText.match(/\b(metronome|settings|session|practice|start|pause|reset|rest|quick start|language|cycles|minutes|métronome|metrónomo|einstellungen|impostazioni)\b/g) || []).length;
-    if (ptHits !== otherHits) {
-      return ptHits > otherHits;
-    }
-
-    // 4. Verifica idioma salvo no localStorage
+    // 3. Verifica idioma salvo no localStorage
     try {
+      var direct = (localStorage.getItem('mustimer_lang') || '').toLowerCase().replace(/["']/g, '');
+      var mDirect = direct.match(/^(pt|en|es|fr|de|it)/);
+      if (mDirect) return mDirect[1];
+
       for (var k = 0; k < localStorage.length; k++) {
         var key = localStorage.key(k);
         if (/lang|idioma|locale/i.test(key)) {
           var stored = (localStorage.getItem(key) || '').toLowerCase().replace(/["']/g, '');
-          if (/^pt/.test(stored)) return true;
-          if (/^(en|es|fr|de|it)/.test(stored)) return false;
+          var mStored = stored.match(/^(pt|en|es|fr|de|it)/);
+          if (mStored) return mStored[1];
         }
       }
     } catch (e) {}
 
-    // 5. Fallback: atributo lang da página ou idioma do navegador
+    // 4. Fallback: atributo lang da página ou idioma do navegador
     var fallback = (document.documentElement.lang || navigator.language || '').toLowerCase();
-    return /^pt/.test(fallback);
+    var mFb = fallback.match(/^(pt|en|es|fr|de|it)/);
+    return mFb ? mFb[1] : 'pt';
   }
 
   function updateFeedbackLink() {
@@ -4894,7 +4903,8 @@
     var textSpan = document.getElementById('mustimer-feedback-text');
     if (!link || !textSpan) return;
 
-    var cfg = isPortuguese() ? FEEDBACK_LINKS.pt : FEEDBACK_LINKS.en;
+    var lang = detectLang();
+    var cfg = FEEDBACK_LINKS[lang] || FEEDBACK_LINKS.pt;
     if (link.href !== cfg.url) link.href = cfg.url;
     if (textSpan.textContent !== cfg.label) textSpan.textContent = cfg.label;
   }
@@ -4992,7 +5002,7 @@
   }
 })();
 </script>
-<!-- === FIM RODAPÉ DE FEEDBACK (PT / EN) === -->
+<!-- === FIM RODAPÉ DE FEEDBACK (PT / EN / ES / DE / FR / IT) === -->
 
 <!-- === COMPARTILHAR EVOLUÇÃO EM PNG (MUSTIMER) === -->
 <style>
