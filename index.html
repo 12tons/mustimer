@@ -7370,6 +7370,228 @@
 })();
 </script>
 <!-- === FIM METRÔNOMO AVANÇADO === -->
+
+<!-- === PRESETS DE COMPASSO E RITMOS (MUSTIMER) === -->
+<style>
+  .mta-preset-wrap {
+    margin-bottom: 2px;
+  }
+  .mta-preset-wrap label {
+    font-size: 0.74rem;
+    margin-bottom: 3px;
+  }
+  .mta-preset-wrap select {
+    padding: 7px 9px;
+    font-size: 0.85rem;
+  }
+</style>
+
+<script>
+(function () {
+  var PRESET_I18N = {
+    pt: {
+      label: 'Preset de compasso / ritmo',
+      custom: 'Personalizado',
+      grpOdd: 'Compassos Irregulares',
+      grpBr: 'Ritmos Brasileiros',
+      grpInd: 'Talas (Hindustani)',
+      grpAfro: 'Claves Afro-Cubanas'
+    },
+    en: {
+      label: 'Meter / rhythm preset',
+      custom: 'Custom',
+      grpOdd: 'Odd Meters',
+      grpBr: 'Brazilian Rhythms',
+      grpInd: 'Talas (Hindustani)',
+      grpAfro: 'Afro-Cuban Claves'
+    },
+    es: {
+      label: 'Preset de compás / ritmo',
+      custom: 'Personalizado',
+      grpOdd: 'Compases Irregulares',
+      grpBr: 'Ritmos Brasileños',
+      grpInd: 'Talas (Hindustani)',
+      grpAfro: 'Claves Afrocubanas'
+    },
+    de: {
+      label: 'Takt- / Rhythmus-Preset',
+      custom: 'Benutzerdefiniert',
+      grpOdd: 'Ungerade Taktarten',
+      grpBr: 'Brasilianische Rhythmen',
+      grpInd: 'Talas (Hindustani)',
+      grpAfro: 'Afro-Kubanische Claves'
+    },
+    fr: {
+      label: 'Préréglage mesure / rythme',
+      custom: 'Personnalisé',
+      grpOdd: 'Mesures Composées / Impaires',
+      grpBr: 'Rythmes Brésiliens',
+      grpInd: 'Talas (Hindustani)',
+      grpAfro: 'Claves Afro-Cubaines'
+    },
+    it: {
+      label: 'Preset tempo / ritmo',
+      custom: 'Personalizzato',
+      grpOdd: 'Tempi Irregolari',
+      grpBr: 'Ritmi Brasiliani',
+      grpInd: 'Tala (Hindustani)',
+      grpAfro: 'Clave Afro-Cubane'
+    }
+  };
+
+  // Níveis: 2 = Forte, 1 = Médio, 0 = Normal, -1 = Mudo
+  var PRESETS = [
+    // Compassos Irregulares
+    { id: '5_23', group: 'grpOdd', name: '5/8 (2+3)', beats: 5, sub: 1, accents: [2, 0, 1, 0, 0] },
+    { id: '5_32', group: 'grpOdd', name: '5/8 (3+2)', beats: 5, sub: 1, accents: [2, 0, 0, 1, 0] },
+    { id: '7_223', group: 'grpOdd', name: '7/8 (2+2+3)', beats: 7, sub: 1, accents: [2, 0, 1, 0, 1, 0, 0] },
+    { id: '7_322', group: 'grpOdd', name: '7/8 (3+2+2)', beats: 7, sub: 1, accents: [2, 0, 0, 1, 0, 1, 0] },
+    { id: '7_232', group: 'grpOdd', name: '7/8 (2+3+2)', beats: 7, sub: 1, accents: [2, 0, 1, 0, 0, 1, 0] },
+    { id: '9_2223', group: 'grpOdd', name: '9/8 (2+2+2+3)', beats: 9, sub: 1, accents: [2, 0, 1, 0, 1, 0, 1, 0, 0] },
+    { id: '9_333', group: 'grpOdd', name: '9/8 (3+3+3)', beats: 9, sub: 1, accents: [2, 0, 0, 1, 0, 0, 1, 0, 0] },
+    { id: '11_3332', group: 'grpOdd', name: '11/8 (3+3+3+2)', beats: 11, sub: 1, accents: [2, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0] },
+
+    // Ritmos Brasileiros
+    { id: 'br_baiao', group: 'grpBr', name: 'Baião (3+3+2 • 8t)', beats: 8, sub: 1, accents: [2, 0, 0, 1, 0, 0, 1, 0] },
+    { id: 'br_samba_surdo', group: 'grpBr', name: 'Samba — Surdo 2/4 (8t)', beats: 8, sub: 1, accents: [1, 0, 0, 0, 2, 0, 0, 0] },
+    { id: 'br_samba_clave', group: 'grpBr', name: 'Samba — Clave / Telecoteco (16t)', beats: 16, sub: 1, accents: [2, 0, 0, 1, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0, 1, 0] },
+    { id: 'br_ijexa', group: 'grpBr', name: 'Ijexá (16t)', beats: 16, sub: 1, accents: [2, 0, 1, 0, 1, 0, 0, 1, 2, 0, 1, 0, 1, 0, 1, 0] },
+    { id: 'br_maracatu', group: 'grpBr', name: 'Maracatu — Baque Virado (16t)', beats: 16, sub: 1, accents: [2, 0, 0, 1, 0, 0, 1, 0, 2, 0, 1, 0, 1, 0, 1, 0] },
+    { id: 'br_bossa', group: 'grpBr', name: 'Bossa Nova — Clave (16t)', beats: 16, sub: 1, accents: [2, 0, 0, 1, 0, 0, 1, 0, 0, 0, 1, 0, 0, 1, 0, 0] },
+
+    // Talas (Música Hindustani)
+    { id: 'ind_tintal', group: 'grpInd', name: 'Tintal (16t • 4+4+4+4)', beats: 16, sub: 1, accents: [2, 0, 0, 0, 1, 0, 0, 0, -1, 0, 0, 0, 1, 0, 0, 0] },
+    { id: 'ind_jhaptal', group: 'grpInd', name: 'Jhaptal (10t • 2+3+2+3)', beats: 10, sub: 1, accents: [2, 0, 1, 0, 0, -1, 0, 1, 0, 0] },
+    { id: 'ind_rupak', group: 'grpInd', name: 'Rupak (7t • 3+2+2)', beats: 7, sub: 1, accents: [-1, 0, 0, 2, 0, 1, 0] },
+    { id: 'ind_ektaal', group: 'grpInd', name: 'Ektaal (12t • 2×6)', beats: 12, sub: 1, accents: [2, 0, -1, 0, 1, 0, -1, 0, 1, 0, 1, 0] },
+
+    // Claves Afro-Cubanas
+    { id: 'afro_son32', group: 'grpAfro', name: 'Son Clave 3-2 (16t)', beats: 16, sub: 1, accents: [2, 0, 0, 1, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0, 0, 0] },
+    { id: 'afro_son23', group: 'grpAfro', name: 'Son Clave 2-3 (16t)', beats: 16, sub: 1, accents: [0, 0, 1, 0, 1, 0, 0, 0, 2, 0, 0, 1, 0, 0, 1, 0] }
+  ];
+
+  var GROUP_ORDER = ['grpOdd', 'grpBr', 'grpInd', 'grpAfro'];
+
+  function pT(key) {
+    var lang = (typeof currentLang !== 'undefined' && PRESET_I18N[currentLang]) ? currentLang : 'pt';
+    return (PRESET_I18N[lang] && PRESET_I18N[lang][key]) || PRESET_I18N.pt[key] || key;
+  }
+
+  function buildPresetOptionsHtml(selectedId) {
+    var html = '<option value="">' + pT('custom') + '</option>';
+    GROUP_ORDER.forEach(function (gKey) {
+      html += '<optgroup label="' + pT(gKey) + '">';
+      PRESETS.forEach(function (p) {
+        if (p.group !== gKey) return;
+        html += '<option value="' + p.id + '"' + (p.id === selectedId ? ' selected' : '') + '>' + p.name + '</option>';
+      });
+      html += '</optgroup>';
+    });
+    return html;
+  }
+
+  var applyingPreset = false;
+
+  function applyPreset(topic, presetId) {
+    var preset = PRESETS.find(function (p) { return p.id === presetId; });
+    if (!preset) return;
+
+    var beatsSel = document.getElementById(topic === 'challenge' ? 'mtaBeatsChal' : 'mtaBeatsMain');
+    var subSel = document.getElementById(topic === 'challenge' ? 'mtaSubChal' : 'mtaSubMain');
+    var accBox = document.getElementById(topic === 'challenge' ? 'mtaAccentsChal' : 'mtaAccentsMain');
+    if (!beatsSel || !subSel || !accBox) return;
+
+    applyingPreset = true;
+    try {
+      beatsSel.value = String(preset.beats);
+      beatsSel.dispatchEvent(new Event('change'));
+
+      subSel.value = String(preset.sub || 1);
+      subSel.dispatchEvent(new Event('change'));
+
+      var pads = accBox.querySelectorAll('.mta-beat-pad');
+      for (var i = 0; i < preset.accents.length && i < pads.length; i++) {
+        var target = String(preset.accents[i]);
+        var guard = 0;
+        while (pads[i].dataset.level !== target && guard < 4) {
+          pads[i].click();
+          guard++;
+        }
+      }
+    } finally {
+      applyingPreset = false;
+    }
+  }
+
+  function mountPresetForTopic(topic) {
+    var cardSelector = topic === 'challenge' ? '.metro-topic-card.topic-chal' : '.metro-topic-card.topic-main';
+    var card = document.querySelector(cardSelector);
+    var sigRow = card ? card.querySelector('.mta-sig-row') : null;
+    var selectId = topic === 'challenge' ? 'mtaPresetChal' : 'mtaPresetMain';
+    if (!card || !sigRow || document.getElementById(selectId)) return;
+
+    var wrap = document.createElement('div');
+    wrap.className = 'mta-preset-wrap';
+    wrap.innerHTML =
+      '<label for="' + selectId + '" data-mtp-i18n="label">' + pT('label') + '</label>' +
+      '<select id="' + selectId + '">' + buildPresetOptionsHtml('') + '</select>';
+
+    card.insertBefore(wrap, sigRow);
+
+    var sel = document.getElementById(selectId);
+    sel.addEventListener('change', function () {
+      if (sel.value) applyPreset(topic, sel.value);
+    });
+
+    // Se o usuário editar manualmente tempos/subdivisão/acentos, volta o seletor para "Personalizado"
+    var beatsSel = document.getElementById(topic === 'challenge' ? 'mtaBeatsChal' : 'mtaBeatsMain');
+    var subSel = document.getElementById(topic === 'challenge' ? 'mtaSubChal' : 'mtaSubMain');
+    var accBox = document.getElementById(topic === 'challenge' ? 'mtaAccentsChal' : 'mtaAccentsMain');
+
+    function resetToCustom() {
+      if (!applyingPreset && sel.value !== '') sel.value = '';
+    }
+    if (beatsSel) beatsSel.addEventListener('change', resetToCustom);
+    if (subSel) subSel.addEventListener('change', resetToCustom);
+    if (accBox) accBox.addEventListener('click', function (e) {
+      if (e.target && e.target.classList.contains('mta-beat-pad')) resetToCustom();
+    });
+  }
+
+  function updatePresetTranslations() {
+    document.querySelectorAll('[data-mtp-i18n]').forEach(function (el) {
+      el.textContent = pT(el.dataset.mtpI18n);
+    });
+    ['mtaPresetMain', 'mtaPresetChal'].forEach(function (id) {
+      var sel = document.getElementById(id);
+      if (!sel) return;
+      var cur = sel.value;
+      sel.innerHTML = buildPresetOptionsHtml(cur);
+    });
+  }
+
+  function initPresets() {
+    mountPresetForTopic('main');
+    mountPresetForTopic('challenge');
+  }
+
+  var origSetLanguage = window.setLanguage;
+  if (typeof origSetLanguage === 'function') {
+    window.setLanguage = function () {
+      var r = origSetLanguage.apply(this, arguments);
+      updatePresetTranslations();
+      return r;
+    };
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', function () { setTimeout(initPresets, 20); });
+  } else {
+    setTimeout(initPresets, 20);
+  }
+})();
+</script>
+<!-- === FIM PRESETS DE COMPASSO E RITMOS (MUSTIMER) === -->
   
 </body>
 </html>
