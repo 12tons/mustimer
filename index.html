@@ -4993,6 +4993,1344 @@
 })();
 </script>
 <!-- === FIM RODAPÉ DE FEEDBACK (PT / EN) === -->
+
+<!-- === COMPARTILHAR EVOLUÇÃO EM PNG (MUSTIMER) === -->
+<style>
+  #historyView .summary-header {
+    flex-wrap: wrap;
+    row-gap: 8px;
+  }
+  #mts-header-actions {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  #mts-share-open-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    background: var(--primary, #3b82f6);
+    color: #fff;
+    border: none;
+    border-radius: 8px;
+    padding: 6px 11px;
+    font-size: 0.78rem;
+    font-weight: 700;
+    cursor: pointer;
+    touch-action: manipulation;
+    white-space: nowrap;
+  }
+  #mts-share-open-btn:hover {
+    background: var(--primary-hover, #2563eb);
+  }
+  #mts-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 9997;
+    background: rgba(15, 23, 42, 0.78);
+    backdrop-filter: blur(4px);
+    -webkit-backdrop-filter: blur(4px);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 14px;
+    box-sizing: border-box;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  }
+  #mts-overlay.mts-open {
+    display: flex;
+  }
+  #mts-modal {
+    background: var(--card, #1e293b);
+    color: var(--text, #f8fafc);
+    border: 1px solid var(--card-light, #334155);
+    width: 100%;
+    max-width: 440px;
+    max-height: 92vh;
+    overflow-y: auto;
+    border-radius: 16px;
+    padding: 18px;
+    box-sizing: border-box;
+    box-shadow: 0 22px 50px rgba(0, 0, 0, 0.45);
+    position: relative;
+  }
+  .mts-modal-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+  .mts-modal-title {
+    font-size: 1.05rem;
+    font-weight: 700;
+    color: var(--text, #f8fafc);
+    margin: 0;
+  }
+  #mts-close-btn {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    border: none;
+    background: var(--card-light, #334155);
+    color: var(--text, #f8fafc);
+    font-size: 20px;
+    line-height: 1;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+  .mts-field {
+    margin-bottom: 12px;
+  }
+  .mts-field label {
+    display: block;
+    font-size: 0.8rem;
+    color: var(--muted, #94a3b8);
+    margin-bottom: 5px;
+  }
+  #mts-student-name {
+    width: 100%;
+    background: var(--bg, #0f172a);
+    color: var(--text, #f8fafc);
+    border: 1px solid var(--card-light, #334155);
+    border-radius: 10px;
+    padding: 9px 12px;
+    font-size: 0.92rem;
+    outline: none;
+    box-sizing: border-box;
+  }
+  #mts-student-name:focus {
+    border-color: var(--primary, #3b82f6);
+  }
+  .mts-preview-wrap {
+    background: var(--bg, #0f172a);
+    border: 1px solid var(--card-light, #334155);
+    border-radius: 12px;
+    padding: 8px;
+    margin-bottom: 12px;
+    max-height: 44vh;
+    overflow-y: auto;
+    text-align: center;
+  }
+  #mts-preview-img {
+    width: 100%;
+    height: auto;
+    display: block;
+    border-radius: 8px;
+  }
+  #mts-native-btn {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    background: var(--primary, #3b82f6);
+    color: #ffffff;
+    border: none;
+    border-radius: 11px;
+    padding: 12px 14px;
+    font-size: 0.92rem;
+    font-weight: 700;
+    cursor: pointer;
+    margin-bottom: 10px;
+  }
+  #mts-native-btn:hover {
+    background: var(--primary-hover, #2563eb);
+  }
+  .mts-channels-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+  }
+  .mts-channel-btn {
+    background: rgba(15, 23, 42, 0.72);
+    color: var(--text, #f8fafc);
+    border: 1px solid var(--card-light, #334155);
+    border-radius: 11px;
+    padding: 10px 6px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    font-size: 0.74rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: border-color 0.15s, transform 0.08s;
+  }
+  .mts-channel-btn:hover {
+    border-color: var(--primary, #3b82f6);
+  }
+  .mts-channel-btn:active {
+    transform: scale(0.96);
+  }
+  .mts-icon-circle {
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .mts-ic-wa { background: rgba(37, 211, 102, 0.18); color: #25d366; }
+  .mts-ic-gmail { background: rgba(234, 67, 53, 0.18); color: #f87171; }
+  .mts-ic-dl { background: rgba(59, 130, 246, 0.2); color: #60a5fa; }
+  .mts-ic-copy { background: rgba(148, 163, 184, 0.2); color: #cbd5e1; }
+  #mts-status {
+    margin-top: 10px;
+    font-size: 0.79rem;
+    line-height: 1.4;
+    text-align: center;
+    color: #6ee7b7;
+    min-height: 18px;
+  }
+  #mts-status.mts-info {
+    color: #93c5fd;
+  }
+</style>
+
+<div id="mts-overlay" role="dialog" aria-modal="true" aria-labelledby="mts-modal-title">
+  <div id="mts-modal">
+    <div class="mts-modal-header">
+      <h2 id="mts-modal-title" class="mts-modal-title">Compartilhar Evolução</h2>
+      <button id="mts-close-btn" type="button" aria-label="Fechar">&times;</button>
+    </div>
+
+    <div class="mts-field">
+      <label id="mts-name-label" for="mts-student-name">Nome do estudante (opcional)</label>
+      <input id="mts-student-name" type="text" maxlength="60" placeholder="Ex.: Maria Silva" />
+    </div>
+
+    <div class="mts-preview-wrap">
+      <img id="mts-preview-img" alt="Prévia do relatório de evolução" />
+    </div>
+
+    <button id="mts-native-btn" type="button" class="hidden">
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <circle cx="18" cy="5" r="3"></circle><circle cx="6" cy="12" r="3"></circle><circle cx="18" cy="19" r="3"></circle>
+        <line x1="8.59" y1="13.51" x2="15.42" y2="17.49"></line><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"></line>
+      </svg>
+      <span id="mts-native-label">Compartilhar imagem</span>
+    </button>
+
+    <div class="mts-channels-grid">
+      <button id="mts-wa-btn" type="button" class="mts-channel-btn">
+        <span class="mts-icon-circle mts-ic-wa">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M20.52 3.48A11.86 11.86 0 0 0 12.06 0C5.5 0 .16 5.34.16 11.9c0 2.1.55 4.15 1.59 5.95L0 24l6.33-1.66a11.86 11.86 0 0 0 5.73 1.46h.01c6.56 0 11.9-5.34 11.9-11.9 0-3.18-1.24-6.17-3.45-8.42zm-8.46 18.3h-.01a9.86 9.86 0 0 1-5.03-1.38l-.36-.21-3.76.99 1-3.66-.24-.38a9.87 9.87 0 0 1-1.51-5.24c0-5.45 4.44-9.89 9.9-9.89 2.64 0 5.13 1.03 6.99 2.9a9.82 9.82 0 0 1 2.9 6.99c0 5.45-4.44 9.88-9.88 9.88zm5.42-7.41c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.17-.17.2-.35.22-.65.07-.3-.15-1.26-.46-2.4-1.48-.89-.79-1.49-1.77-1.66-2.07-.17-.3-.02-.46.13-.61.13-.13.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.02-.52-.08-.15-.67-1.62-.92-2.22-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.08-.8.37-.27.3-1.04 1.02-1.04 2.48 0 1.46 1.07 2.88 1.22 3.08.15.2 2.1 3.2 5.08 4.49.71.31 1.26.49 1.69.63.71.23 1.36.2 1.87.12.57-.09 1.76-.72 2.01-1.41.25-.7.25-1.29.17-1.41-.07-.12-.27-.2-.57-.35z"/>
+          </svg>
+        </span>
+        <span>WhatsApp</span>
+      </button>
+
+      <button id="mts-gmail-btn" type="button" class="mts-channel-btn">
+        <span class="mts-icon-circle mts-ic-gmail">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="2" y="4" width="20" height="16" rx="2"></rect>
+            <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"></path>
+          </svg>
+        </span>
+        <span>Gmail</span>
+      </button>
+
+      <button id="mts-dl-btn" type="button" class="mts-channel-btn">
+        <span class="mts-icon-circle mts-ic-dl">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+            <polyline points="7 10 12 15 17 10"></polyline>
+            <line x1="12" y1="15" x2="12" y2="3"></line>
+          </svg>
+        </span>
+        <span id="mts-dl-label">Baixar PNG</span>
+      </button>
+
+      <button id="mts-copy-btn" type="button" class="mts-channel-btn">
+        <span class="mts-icon-circle mts-ic-copy">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+          </svg>
+        </span>
+        <span id="mts-copy-label">Copiar</span>
+      </button>
+    </div>
+
+    <div id="mts-status"></div>
+  </div>
+</div>
+
+<script>
+(function () {
+  var NAME_KEY = 'mustimer_student_name_v1';
+  var isMac = /Mac|iPhone|iPad|iPod/i.test(navigator.platform || navigator.userAgent || '');
+  var pasteShortcut = isMac ? 'Cmd+V' : 'Ctrl+V';
+
+  var STRINGS = {
+    pt: {
+      btnShare: 'Compartilhar',
+      modalTitle: 'Compartilhar Evolução',
+      nameLabel: 'Nome do estudante (opcional)',
+      namePlaceholder: 'Ex.: Maria Silva',
+      nativeBtn: 'Compartilhar imagem (WhatsApp, E-mail...)',
+      dlBtn: 'Baixar PNG',
+      copyBtn: 'Copiar',
+      reportTitle: 'Relatório de Evolução',
+      studentPrefix: 'Estudante:',
+      itemPrefix: 'Item:',
+      overallTitle: 'Distribuição Geral',
+      chartRepsTitle: 'Evolução por Sessão (Repetições)',
+      chartTimeTitle: 'Tempo de Estudo por Sessão',
+      byTempoTitle: 'Desempenho por Andamento (BPM)',
+      byItemTitle: 'Resumo por Item',
+      footerGen: 'Gerado pelo Mustimer em',
+      moreItems: '+ {n} outros',
+      shareText: 'Segue meu relatório de evolução no Mustimer',
+      mailSubject: 'Relatório de Evolução — Mustimer',
+      msgDownloaded: 'Imagem PNG baixada com sucesso!',
+      msgCopied: 'Imagem copiada! Agora você pode colar ({k}) em qualquer conversa ou e-mail.',
+      msgCopyFallback: 'PNG baixado! (Seu navegador não permite copiar imagem direta — anexe o arquivo.)',
+      msgWaCopied: 'Imagem copiada! No WhatsApp, basta colar ({k}) na conversa do professor.',
+      msgWaDownloaded: 'PNG baixado! Anexe a imagem na conversa aberta no WhatsApp.',
+      msgGmailCopied: 'Imagem copiada! No Gmail, cole ({k}) no corpo do e-mail.',
+      msgGmailDownloaded: 'PNG baixado! Anexe o arquivo na mensagem aberta no Gmail.',
+      msgNativeTip: 'Escolha WhatsApp, Gmail ou outro app na janela para enviar a imagem já anexada.'
+    },
+    en: {
+      btnShare: 'Share',
+      modalTitle: 'Share Progress',
+      nameLabel: 'Student name (optional)',
+      namePlaceholder: 'e.g. Alex Johnson',
+      nativeBtn: 'Share image (WhatsApp, Mail...)',
+      dlBtn: 'Save PNG',
+      copyBtn: 'Copy',
+      reportTitle: 'Practice Progress Report',
+      studentPrefix: 'Student:',
+      itemPrefix: 'Item:',
+      overallTitle: 'Overall Distribution',
+      chartRepsTitle: 'Progress by Session (Repetitions)',
+      chartTimeTitle: 'Practice Time by Session',
+      byTempoTitle: 'Performance by Tempo (BPM)',
+      byItemTitle: 'By Study Item',
+      footerGen: 'Generated by Mustimer on',
+      moreItems: '+ {n} more',
+      shareText: 'Here is my Mustimer practice progress report',
+      mailSubject: 'Practice Progress Report — Mustimer',
+      msgDownloaded: 'PNG image downloaded!',
+      msgCopied: 'Image copied! Paste ({k}) into any chat or email.',
+      msgCopyFallback: 'PNG downloaded! (Attach the file in your message.)',
+      msgWaCopied: 'Image copied! Paste ({k}) in your teacher’s WhatsApp chat.',
+      msgWaDownloaded: 'PNG downloaded! Attach the image in WhatsApp.',
+      msgGmailCopied: 'Image copied! Paste ({k}) into the Gmail message.',
+      msgGmailDownloaded: 'PNG downloaded! Attach the file in Gmail.',
+      msgNativeTip: 'Choose WhatsApp, Gmail, or another app to send the attached image.'
+    },
+    es: {
+      btnShare: 'Compartir',
+      modalTitle: 'Compartir Evolución',
+      nameLabel: 'Nombre del estudiante (opcional)',
+      namePlaceholder: 'Ej.: Sofía López',
+      nativeBtn: 'Compartir imagen (WhatsApp, Correo...)',
+      dlBtn: 'Descargar PNG',
+      copyBtn: 'Copiar',
+      reportTitle: 'Informe de Evolución',
+      studentPrefix: 'Estudiante:',
+      itemPrefix: 'Tema:',
+      overallTitle: 'Distribución General',
+      chartRepsTitle: 'Evolución por Sesión (Repeticiones)',
+      chartTimeTitle: 'Tiempo de Estudio por Sesión',
+      byTempoTitle: 'Rendimiento por Tempo (BPM)',
+      byItemTitle: 'Resumen por Tema',
+      footerGen: 'Generado por Mustimer el',
+      moreItems: '+ {n} más',
+      shareText: 'Te comparto mi informe de evolución en Mustimer',
+      mailSubject: 'Informe de Evolución — Mustimer',
+      msgDownloaded: '¡Imagen PNG descargada!',
+      msgCopied: '¡Imagen copiada! Pégala ({k}) en cualquier chat o correo.',
+      msgCopyFallback: '¡PNG descargado! Adjunta el archivo en tu mensaje.',
+      msgWaCopied: '¡Imagen copiada! Pégala ({k}) en el chat de WhatsApp.',
+      msgWaDownloaded: '¡PNG descargado! Adjunta la imagen en WhatsApp.',
+      msgGmailCopied: '¡Imagen copiada! Pégala ({k}) en el mensaje de Gmail.',
+      msgGmailDownloaded: '¡PNG descargado! Adjunta el archivo en Gmail.',
+      msgNativeTip: 'Elige WhatsApp, Gmail u otra app para enviar la imagen adjunta.'
+    },
+    de: {
+      btnShare: 'Teilen',
+      modalTitle: 'Fortschritt teilen',
+      nameLabel: 'Name (optional)',
+      namePlaceholder: 'z. B. Lukas Weber',
+      nativeBtn: 'Bild teilen (WhatsApp, E-Mail...)',
+      dlBtn: 'PNG sichern',
+      copyBtn: 'Kopieren',
+      reportTitle: 'Übe-Fortschrittsbericht',
+      studentPrefix: 'Schüler/in:',
+      itemPrefix: 'Eintrag:',
+      overallTitle: 'Gesamtverteilung',
+      chartRepsTitle: 'Verlauf pro Sitzung (Wiederholungen)',
+      chartTimeTitle: 'Übezeit pro Sitzung',
+      byTempoTitle: 'Leistung nach Tempo (BPM)',
+      byItemTitle: 'Nach Übe-Eintrag',
+      footerGen: 'Erstellt mit Mustimer am',
+      moreItems: '+ {n} weitere',
+      shareText: 'Hier ist mein Mustimer-Fortschrittsbericht',
+      mailSubject: 'Übe-Fortschrittsbericht — Mustimer',
+      msgDownloaded: 'PNG-Bild heruntergeladen!',
+      msgCopied: 'Bild kopiert! Mit ({k}) in Chat oder E-Mail einfügen.',
+      msgCopyFallback: 'PNG heruntergeladen! Bitte die Datei anhängen.',
+      msgWaCopied: 'Bild kopiert! Mit ({k}) in WhatsApp einfügen.',
+      msgWaDownloaded: 'PNG heruntergeladen! Bild in WhatsApp anhängen.',
+      msgGmailCopied: 'Bild kopiert! Mit ({k}) in Gmail einfügen.',
+      msgGmailDownloaded: 'PNG heruntergeladen! Datei in Gmail anhängen.',
+      msgNativeTip: 'Wähle WhatsApp, Gmail oder eine andere App zum Teilen.'
+    },
+    fr: {
+      btnShare: 'Partager',
+      modalTitle: 'Partager l’évolution',
+      nameLabel: 'Nom de l’élève (optionnel)',
+      namePlaceholder: 'Ex. : Camille Martin',
+      nativeBtn: 'Partager l’image (WhatsApp, E-mail...)',
+      dlBtn: 'Enregistrer PNG',
+      copyBtn: 'Copier',
+      reportTitle: 'Bilan d’Évolution',
+      studentPrefix: 'Élève :',
+      itemPrefix: 'Sujet :',
+      overallTitle: 'Répartition Globale',
+      chartRepsTitle: 'Évolution par Séance (Répétitions)',
+      chartTimeTitle: 'Temps de Pratique par Séance',
+      byTempoTitle: 'Performance par Tempo (BPM)',
+      byItemTitle: 'Par Sujet d’Étude',
+      footerGen: 'Généré par Mustimer le',
+      moreItems: '+ {n} autres',
+      shareText: 'Voici mon bilan d’évolution sur Mustimer',
+      mailSubject: 'Bilan d’Évolution — Mustimer',
+      msgDownloaded: 'Image PNG téléchargée !',
+      msgCopied: 'Image copiée ! Collez-la ({k}) dans un message ou e-mail.',
+      msgCopyFallback: 'PNG téléchargé ! Joignez le fichier à votre message.',
+      msgWaCopied: 'Image copiée ! Collez-la ({k}) sur WhatsApp.',
+      msgWaDownloaded: 'PNG téléchargé ! Joignez l’image sur WhatsApp.',
+      msgGmailCopied: 'Image copiée ! Collez-la ({k}) dans Gmail.',
+      msgGmailDownloaded: 'PNG téléchargé ! Joignez le fichier dans Gmail.',
+      msgNativeTip: 'Choisissez WhatsApp, Gmail ou une autre app pour envoyer l’image.'
+    },
+    it: {
+      btnShare: 'Condividi',
+      modalTitle: 'Condividi Evoluzione',
+      nameLabel: 'Nome dello studente (opzionale)',
+      namePlaceholder: 'Es.: Giulia Rossi',
+      nativeBtn: 'Condividi immagine (WhatsApp, Mail...)',
+      dlBtn: 'Salva PNG',
+      copyBtn: 'Copia',
+      reportTitle: 'Report di Evoluzione',
+      studentPrefix: 'Studente:',
+      itemPrefix: 'Brano:',
+      overallTitle: 'Distribuzione Generale',
+      chartRepsTitle: 'Evoluzione per Sessione (Ripetizioni)',
+      chartTimeTitle: 'Tempo di Studio per Sessione',
+      byTempoTitle: 'Andamento per Tempo (BPM)',
+      byItemTitle: 'Per Elemento di Studio',
+      footerGen: 'Generato da Mustimer il',
+      moreItems: '+ {n} altri',
+      shareText: 'Ecco il mio report di evoluzione su Mustimer',
+      mailSubject: 'Report di Evoluzione — Mustimer',
+      msgDownloaded: 'Immagine PNG salvata!',
+      msgCopied: 'Immagine copiata! Incollala ({k}) in chat o e-mail.',
+      msgCopyFallback: 'PNG salvato! Allega il file al messaggio.',
+      msgWaCopied: 'Immagine copiata! Incollala ({k}) su WhatsApp.',
+      msgWaDownloaded: 'PNG salvato! Allega l’immagine su WhatsApp.',
+      msgGmailCopied: 'Immagine copiata! Incollala ({k}) in Gmail.',
+      msgGmailDownloaded: 'PNG salvato! Allega il file in Gmail.',
+      msgNativeTip: 'Scegli WhatsApp, Gmail o un’altra app per inviare l’immagine.'
+    }
+  };
+
+  function getLang() {
+    return (typeof currentLang !== 'undefined' && STRINGS[currentLang]) ? currentLang : 'pt';
+  }
+
+  function s(key, vars) {
+    var dict = STRINGS[getLang()] || STRINGS.pt;
+    var str = dict[key] || STRINGS.pt[key] || key;
+    if (vars) {
+      Object.keys(vars).forEach(function (k) {
+        str = str.replace('{' + k + '}', String(vars[k]));
+      });
+    }
+    return str;
+  }
+
+  function getLocale() {
+    var l = getLang();
+    return l === 'pt' ? 'pt-BR' : l;
+  }
+
+  function fmtDateOnly(d) {
+    try {
+      return d.toLocaleDateString(getLocale(), { day: '2-digit', month: '2-digit', year: 'numeric' });
+    } catch (e) {
+      return d.toISOString().slice(0, 10);
+    }
+  }
+
+  function fmtDayMonth(d) {
+    try {
+      return d.toLocaleDateString(getLocale(), { day: '2-digit', month: '2-digit' });
+    } catch (e) {
+      return d.toISOString().slice(5, 10);
+    }
+  }
+
+  function roundRectPath(ctx, x, y, w, h, r) {
+    var radius = Math.min(r, w / 2, h / 2);
+    ctx.beginPath();
+    ctx.moveTo(x + radius, y);
+    ctx.lineTo(x + w - radius, y);
+    ctx.quadraticCurveTo(x + w, y, x + w, y + radius);
+    ctx.lineTo(x + w, y + h - radius);
+    ctx.quadraticCurveTo(x + w, y + h, x + w - radius, y + h);
+    ctx.lineTo(x + radius, y + h);
+    ctx.quadraticCurveTo(x, y + h, x, y + h - radius);
+    ctx.lineTo(x, y + radius);
+    ctx.quadraticCurveTo(x, y, x + radius, y);
+    ctx.closePath();
+  }
+
+  function fitText(ctx, text, maxWidth) {
+    var str = String(text || '');
+    if (ctx.measureText(str).width <= maxWidth) return str;
+    while (str.length > 1 && ctx.measureText(str + '…').width > maxWidth) {
+      str = str.slice(0, -1);
+    }
+    return str + '…';
+  }
+
+  function drawStackedBar(ctx, x, y, w, h, stats, r) {
+    ctx.save();
+    roundRectPath(ctx, x, y, w, h, r);
+    ctx.fillStyle = '#0f172a';
+    ctx.fill();
+    ctx.clip();
+
+    if (stats && stats.total > 0) {
+      var hardW = (stats.hard / stats.total) * w;
+      var medW = (stats.medium / stats.total) * w;
+      var easyW = w - hardW - medW;
+      var cx = x;
+      if (hardW > 0) {
+        ctx.fillStyle = '#ef4444';
+        ctx.fillRect(cx, y, hardW, h);
+        cx += hardW;
+      }
+      if (medW > 0) {
+        ctx.fillStyle = '#f59e0b';
+        ctx.fillRect(cx, y, medW, h);
+        cx += medW;
+      }
+      if (easyW > 0) {
+        ctx.fillStyle = '#10b981';
+        ctx.fillRect(cx, y, easyW, h);
+      }
+    }
+    ctx.restore();
+  }
+
+  function collectReportData() {
+    var sessions = getFilteredSessions();
+    var filterId = typeof historyItemFilter !== 'undefined' ? historyItemFilter : 'all';
+    var period = typeof historyPeriod !== 'undefined' ? historyPeriod : '30';
+
+    var totalSec = 0;
+    var allReps = [];
+    sessions.forEach(function (sess) {
+      totalSec += getSessionTimeForFilter(sess, filterId);
+      allReps = allReps.concat(getSessionRepsForFilter(sess, filterId));
+    });
+
+    var periodName = period === '7' ? t('period7') : period === '30' ? t('period30') : t('periodAll');
+    var dateRangeStr = '';
+    var now = new Date();
+    if (period === '7') {
+      dateRangeStr = fmtDateOnly(new Date(Date.now() - 7 * 86400000)) + ' – ' + fmtDateOnly(now);
+    } else if (period === '30') {
+      dateRangeStr = fmtDateOnly(new Date(Date.now() - 30 * 86400000)) + ' – ' + fmtDateOnly(now);
+    } else if (sessions.length > 0) {
+      var dates = sessions.map(function (ss) { return new Date(ss.dateISO).getTime(); }).filter(function (v) { return !isNaN(v); });
+      var minD = new Date(Math.min.apply(null, dates));
+      var maxD = new Date(Math.max.apply(null, dates));
+      var sMin = fmtDateOnly(minD);
+      var sMax = fmtDateOnly(maxD);
+      dateRangeStr = sMin === sMax ? sMin : (sMin + ' – ' + sMax);
+    }
+
+    var filterName = filterId === 'all' ? t('allItemsOption') : resolveItemName(filterId, '—');
+
+    var itemList = [];
+    if (filterId === 'all') {
+      var map = new Map();
+      var ensure = function (id, fb) {
+        if (!id) return null;
+        if (!map.has(id)) {
+          map.set(id, { id: id, name: resolveItemName(id, fb), sessionIds: new Set(), sec: 0, reps: [], lastTs: 0 });
+        }
+        return map.get(id);
+      };
+      sessions.forEach(function (sess) {
+        var ts = new Date(sess.dateISO).getTime();
+        var m = ensure(sess.mainItemId, sess.mainItemName);
+        if (m) {
+          m.sessionIds.add(sess.id);
+          m.sec += (sess.mainSec || 0);
+          if (ts > m.lastTs) m.lastTs = ts;
+        }
+        var chalUsed = (sess.challengeSec || 0) > 0 || (sess.challengesDone || 0) > 0 || (sess.repLog || []).some(function (r) { return r.role === 'challenge'; });
+        if (chalUsed && sess.challengeItemId) {
+          var c = ensure(sess.challengeItemId, sess.challengeItemName);
+          if (c) {
+            c.sessionIds.add(sess.id);
+            c.sec += (sess.challengeSec || 0);
+            if (ts > c.lastTs) c.lastTs = ts;
+          }
+        }
+        (sess.repLog || []).forEach(function (r) {
+          var e = ensure(r.itemId, r.itemName);
+          if (e) {
+            e.sessionIds.add(sess.id);
+            e.reps.push(r);
+            if (ts > e.lastTs) e.lastTs = ts;
+          }
+        });
+      });
+      itemList = Array.from(map.values()).sort(function (a, b) { return b.lastTs - a.lastTs; });
+    }
+
+    var chartSessions = sessions.slice(0, 10).reverse().map(function (sess) {
+      var reps = getSessionRepsForFilter(sess, filterId);
+      return {
+        date: new Date(sess.dateISO),
+        durSec: getSessionTimeForFilter(sess, filterId),
+        stats: tallyReps(reps)
+      };
+    });
+
+    return {
+      sessions: sessions,
+      filterId: filterId,
+      filterName: filterName,
+      periodName: periodName,
+      dateRangeStr: dateRangeStr,
+      totalSec: totalSec,
+      allReps: allReps,
+      overallStats: tallyReps(allReps),
+      bpmGroups: allReps.length > 0 ? groupByBpm(allReps) : [],
+      itemList: itemList,
+      chartSessions: chartSessions
+    };
+  }
+
+  function renderReportCanvas(studentName) {
+    var data = collectReportData();
+    var cleanName = String(studentName || '').trim();
+    var W = 760;
+    var PAD = 30;
+    var IW = W - PAD * 2;
+    var FONT = '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif';
+
+    var visibleBpms = data.bpmGroups.slice(0, 8);
+    var extraBpms = Math.max(0, data.bpmGroups.length - visibleBpms.length);
+    var visibleItems = data.itemList.slice(0, 6);
+    var extraItems = Math.max(0, data.itemList.length - visibleItems.length);
+
+    // Cálculo exato da altura total
+    var H = 28; // top padding
+    H += 28 + 12 + 30 + (cleanName ? 24 : 0) + 22 + 20; // header
+    H += 78 + 16; // KPIs
+    if (data.allReps.length > 0) H += 118 + 16; // overall dist
+    if (data.chartSessions.length > 0) H += 248 + 16; // session chart
+    if (visibleBpms.length > 0) {
+      H += 56 + visibleBpms.length * 32 + (extraBpms > 0 ? 22 : 0) + 16;
+    }
+    if (visibleItems.length > 0) {
+      H += 56 + visibleItems.length * 56 + (extraItems > 0 ? 22 : 0) + 16;
+    }
+    H += 38; // footer
+
+    var canvas = document.createElement('canvas');
+    var scale = 2;
+    canvas.width = W * scale;
+    canvas.height = H * scale;
+    var ctx = canvas.getContext('2d');
+    ctx.scale(scale, scale);
+
+    // Fundo geral
+    ctx.fillStyle = '#0f172a';
+    ctx.fillRect(0, 0, W, H);
+
+    // Faixa superior sutil
+    var grad = ctx.createLinearGradient(0, 0, W, 0);
+    grad.addColorStop(0, '#3b82f6');
+    grad.addColorStop(0.55, '#6366f1');
+    grad.addColorStop(1, '#10b981');
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, W, 5);
+
+    var y = 28;
+
+    // Badge MUSTIMER + Período com datas
+    ctx.font = '800 12px ' + FONT;
+    var brandTxt = 'MUSTIMER';
+    var brandW = ctx.measureText(brandTxt).width + 22;
+    roundRectPath(ctx, PAD, y, brandW, 26, 13);
+    ctx.fillStyle = 'rgba(59, 130, 246, 0.22)';
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(59, 130, 246, 0.55)';
+    ctx.lineWidth = 1;
+    ctx.stroke();
+    ctx.fillStyle = '#93c5fd';
+    ctx.textBaseline = 'middle';
+    ctx.textAlign = 'left';
+    ctx.fillText(brandTxt, PAD + 11, y + 13.5);
+
+    var periodPillText = data.periodName + (data.dateRangeStr ? '  •  ' + data.dateRangeStr : '');
+    ctx.font = '700 12.5px ' + FONT;
+    var ppW = ctx.measureText(periodPillText).width + 24;
+    roundRectPath(ctx, W - PAD - ppW, y, ppW, 26, 13);
+    ctx.fillStyle = '#1e293b';
+    ctx.fill();
+    ctx.strokeStyle = '#334155';
+    ctx.stroke();
+    ctx.fillStyle = '#e2e8f0';
+    ctx.textAlign = 'right';
+    ctx.fillText(periodPillText, W - PAD - 12, y + 13.5);
+
+    y += 40;
+
+    // Título principal
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'top';
+    ctx.font = '800 24px ' + FONT;
+    ctx.fillStyle = '#f8fafc';
+    ctx.fillText(s('reportTitle'), PAD, y);
+    y += 32;
+
+    // Nome do estudante (se preenchido)
+    if (cleanName) {
+      ctx.font = '600 14.5px ' + FONT;
+      ctx.fillStyle = '#94a3b8';
+      var stLabel = s('studentPrefix') + ' ';
+      ctx.fillText(stLabel, PAD, y);
+      var stLabelW = ctx.measureText(stLabel).width;
+      ctx.font = '700 14.5px ' + FONT;
+      ctx.fillStyle = '#f8fafc';
+      ctx.fillText(fitText(ctx, cleanName, IW - stLabelW), PAD + stLabelW, y);
+      y += 23;
+    }
+
+    // Item filtrado
+    ctx.font = '600 13.5px ' + FONT;
+    ctx.fillStyle = '#94a3b8';
+    var itLabel = s('itemPrefix') + ' ';
+    ctx.fillText(itLabel, PAD, y);
+    var itLabelW = ctx.measureText(itLabel).width;
+    ctx.font = '700 13.5px ' + FONT;
+    ctx.fillStyle = '#cbd5e1';
+    ctx.fillText(fitText(ctx, data.filterName, IW - itLabelW), PAD + itLabelW, y);
+    y += 34;
+
+    // KPIs (3 cartões)
+    var kpiGap = 14;
+    var kpiW = (IW - kpiGap * 2) / 3;
+    var kpis = [
+      { label: t('kpiTime'), val: formatDurationShort(data.totalSec) },
+      { label: t('kpiSessions'), val: String(data.sessions.length) },
+      { label: t('kpiReps'), val: String(data.allReps.length) }
+    ];
+    kpis.forEach(function (k, idx) {
+      var kx = PAD + idx * (kpiW + kpiGap);
+      roundRectPath(ctx, kx, y, kpiW, 78, 12);
+      ctx.fillStyle = '#1e293b';
+      ctx.fill();
+      ctx.strokeStyle = '#334155';
+      ctx.lineWidth = 1;
+      ctx.stroke();
+
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'top';
+      ctx.font = '600 12px ' + FONT;
+      ctx.fillStyle = '#94a3b8';
+      ctx.fillText(k.label.toUpperCase(), kx + kpiW / 2, y + 16);
+
+      ctx.font = '800 24px ' + FONT;
+      ctx.fillStyle = '#f8fafc';
+      ctx.fillText(k.val, kx + kpiW / 2, y + 38);
+    });
+    y += 94;
+
+    // Card: Distribuição Geral
+    if (data.allReps.length > 0) {
+      var dH = 118;
+      roundRectPath(ctx, PAD, y, IW, dH, 14);
+      ctx.fillStyle = '#1e293b';
+      ctx.fill();
+      ctx.strokeStyle = '#334155';
+      ctx.stroke();
+
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'top';
+      ctx.font = '700 12px ' + FONT;
+      ctx.fillStyle = '#94a3b8';
+      ctx.fillText(s('overallTitle').toUpperCase(), PAD + 18, y + 16);
+
+      drawStackedBar(ctx, PAD + 18, y + 42, IW - 36, 18, data.overallStats, 9);
+
+      var pills = [
+        { txt: '▲ ' + t('repHard') + ': ' + data.overallStats.hard + ' (' + data.overallStats.hardPct + '%)', bg: 'rgba(239,68,68,0.2)', fg: '#fca5a5' },
+        { txt: '● ' + t('repMedium') + ': ' + data.overallStats.medium + ' (' + data.overallStats.mediumPct + '%)', bg: 'rgba(245,158,11,0.2)', fg: '#fcd34d' },
+        { txt: '✓ ' + t('repEasy') + ': ' + data.overallStats.easy + ' (' + data.overallStats.easyPct + '%)', bg: 'rgba(16,185,129,0.2)', fg: '#6ee7b7' }
+      ];
+      var px = PAD + 18;
+      var py = y + 74;
+      ctx.font = '700 12.5px ' + FONT;
+      ctx.textBaseline = 'middle';
+      pills.forEach(function (p) {
+        var pw = ctx.measureText(p.txt).width + 20;
+        roundRectPath(ctx, px, py, pw, 26, 13);
+        ctx.fillStyle = p.bg;
+        ctx.fill();
+        ctx.fillStyle = p.fg;
+        ctx.fillText(p.txt, px + 10, py + 13.5);
+        px += pw + 10;
+      });
+
+      y += dH + 16;
+    }
+
+    // Card: Gráfico de Evolução por Sessão
+    if (data.chartSessions.length > 0) {
+      var cH = 248;
+      var useRepsMode = data.allReps.length > 0;
+      roundRectPath(ctx, PAD, y, IW, cH, 14);
+      ctx.fillStyle = '#1e293b';
+      ctx.fill();
+      ctx.strokeStyle = '#334155';
+      ctx.stroke();
+
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'top';
+      ctx.font = '700 12px ' + FONT;
+      ctx.fillStyle = '#94a3b8';
+      ctx.fillText((useRepsMode ? s('chartRepsTitle') : s('chartTimeTitle')).toUpperCase(), PAD + 18, y + 16);
+
+      if (useRepsMode) {
+        // Mini legenda no canto direito
+        var legItems = [
+          { col: '#10b981', lbl: t('repEasy') },
+          { col: '#f59e0b', lbl: t('repMedium') },
+          { col: '#ef4444', lbl: t('repHard') }
+        ];
+        ctx.font = '600 11px ' + FONT;
+        ctx.textAlign = 'right';
+        var lx = PAD + IW - 18;
+        legItems.forEach(function (lg) {
+          ctx.fillStyle = '#cbd5e1';
+          ctx.fillText(lg.lbl, lx, y + 16);
+          var lw = ctx.measureText(lg.lbl).width;
+          ctx.fillStyle = lg.col;
+          ctx.beginPath();
+          ctx.arc(lx - lw - 7, y + 21.5, 4, 0, Math.PI * 2);
+          ctx.fill();
+          lx -= (lw + 22);
+        });
+      }
+
+      var plotX = PAD + 22;
+      var plotW = IW - 44;
+      var plotTop = y + 66;
+      var plotH = 132;
+      var plotBottom = plotTop + plotH;
+
+      // Linhas de grade sutis
+      ctx.strokeStyle = 'rgba(148, 163, 184, 0.14)';
+      ctx.lineWidth = 1;
+      [0, 0.5, 1].forEach(function (frac) {
+        var gy = Math.round(plotBottom - frac * plotH) + 0.5;
+        ctx.beginPath();
+        ctx.moveTo(plotX, gy);
+        ctx.lineTo(plotX + plotW, gy);
+        ctx.stroke();
+      });
+
+      var nBars = data.chartSessions.length;
+      var slotW = plotW / nBars;
+      var barW = Math.min(44, Math.max(18, slotW * 0.54));
+
+      var maxVal = 1;
+      data.chartSessions.forEach(function (cs) {
+        var v = useRepsMode ? cs.stats.total : (cs.durSec / 60);
+        if (v > maxVal) maxVal = v;
+      });
+
+      data.chartSessions.forEach(function (cs, idx) {
+        var cx = plotX + idx * slotW + slotW / 2;
+        var bx = cx - barW / 2;
+
+        if (useRepsMode) {
+          var tot = cs.stats.total;
+          if (tot === 0) {
+            roundRectPath(ctx, bx, plotBottom - 5, barW, 5, 2.5);
+            ctx.fillStyle = '#334155';
+            ctx.fill();
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'bottom';
+            ctx.font = '700 11px ' + FONT;
+            ctx.fillStyle = '#64748b';
+            ctx.fillText('0', cx, plotBottom - 9);
+          } else {
+            var bh = Math.max(12, (tot / maxVal) * plotH);
+            var by = plotBottom - bh;
+            var easyH = (cs.stats.easy / tot) * bh;
+            var medH = (cs.stats.medium / tot) * bh;
+            var hardH = bh - easyH - medH;
+
+            ctx.save();
+            roundRectPath(ctx, bx, by, barW, bh, 6);
+            ctx.clip();
+            var curY = plotBottom;
+            if (easyH > 0) {
+              ctx.fillStyle = '#10b981';
+              ctx.fillRect(bx, curY - easyH, barW, easyH + 0.5);
+              curY -= easyH;
+            }
+            if (medH > 0) {
+              ctx.fillStyle = '#f59e0b';
+              ctx.fillRect(bx, curY - medH, barW, medH + 0.5);
+              curY -= medH;
+            }
+            if (hardH > 0) {
+              ctx.fillStyle = '#ef4444';
+              ctx.fillRect(bx, by, barW, hardH + 0.5);
+            }
+            ctx.restore();
+
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'bottom';
+            ctx.font = '700 12px ' + FONT;
+            ctx.fillStyle = '#e2e8f0';
+            ctx.fillText(String(tot), cx, by - 5);
+          }
+        } else {
+          var mins = cs.durSec / 60;
+          var tbh = Math.max(10, (mins / maxVal) * plotH);
+          var tby = plotBottom - tbh;
+          roundRectPath(ctx, bx, tby, barW, tbh, 6);
+          ctx.fillStyle = '#3b82f6';
+          ctx.fill();
+
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'bottom';
+          ctx.font = '700 11.5px ' + FONT;
+          ctx.fillStyle = '#e2e8f0';
+          ctx.fillText(formatDurationShort(cs.durSec), cx, tby - 5);
+        }
+
+        // Data no eixo X
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'top';
+        ctx.font = '600 11px ' + FONT;
+        ctx.fillStyle = '#94a3b8';
+        ctx.fillText(fmtDayMonth(cs.date), cx, plotBottom + 10);
+      });
+
+      y += cH + 16;
+    }
+
+    // Card: Desempenho por Andamento (BPM)
+    if (visibleBpms.length > 0) {
+      var bH = 56 + visibleBpms.length * 32 + (extraBpms > 0 ? 22 : 0);
+      roundRectPath(ctx, PAD, y, IW, bH, 14);
+      ctx.fillStyle = '#1e293b';
+      ctx.fill();
+      ctx.strokeStyle = '#334155';
+      ctx.stroke();
+
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'top';
+      ctx.font = '700 12px ' + FONT;
+      ctx.fillStyle = '#94a3b8';
+      ctx.fillText(s('byTempoTitle').toUpperCase(), PAD + 18, y + 16);
+
+      var ry = y + 44;
+      visibleBpms.forEach(function (g) {
+        ctx.textBaseline = 'middle';
+        ctx.textAlign = 'left';
+        ctx.font = '700 13px ' + FONT;
+        ctx.fillStyle = '#f8fafc';
+        var bpmLabel = formatBpmLabel(g.bpm) + ' (' + g.stats.total + ')';
+        ctx.fillText(fitText(ctx, bpmLabel, 178), PAD + 18, ry + 11);
+
+        drawStackedBar(ctx, PAD + 206, ry + 5, 290, 12, g.stats, 6);
+
+        ctx.font = '700 12.5px ' + FONT;
+        ctx.textAlign = 'right';
+        var rx = PAD + IW - 18;
+        ctx.fillStyle = '#6ee7b7';
+        ctx.fillText('✓ ' + g.stats.easy, rx, ry + 11);
+        ctx.fillStyle = '#fcd34d';
+        ctx.fillText('● ' + g.stats.medium, rx - 56, ry + 11);
+        ctx.fillStyle = '#fca5a5';
+        ctx.fillText('▲ ' + g.stats.hard, rx - 112, ry + 11);
+
+        ry += 32;
+      });
+
+      if (extraBpms > 0) {
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'top';
+        ctx.font = '600 12px ' + FONT;
+        ctx.fillStyle = '#94a3b8';
+        ctx.fillText(s('moreItems', { n: extraBpms }), PAD + 18, ry + 2);
+      }
+
+      y += bH + 16;
+    }
+
+    // Card: Resumo por Item (quando em "Todos os itens")
+    if (visibleItems.length > 0) {
+      var iH = 56 + visibleItems.length * 56 + (extraItems > 0 ? 22 : 0);
+      roundRectPath(ctx, PAD, y, IW, iH, 14);
+      ctx.fillStyle = '#1e293b';
+      ctx.fill();
+      ctx.strokeStyle = '#334155';
+      ctx.stroke();
+
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'top';
+      ctx.font = '700 12px ' + FONT;
+      ctx.fillStyle = '#94a3b8';
+      ctx.fillText(s('byItemTitle').toUpperCase(), PAD + 18, y + 16);
+
+      var iy = y + 44;
+      visibleItems.forEach(function (it) {
+        var st = tallyReps(it.reps);
+        var bpms = Array.from(new Set(it.reps.filter(function (r) { return r.bpm !== null && r.bpm !== undefined; }).map(function (r) { return r.bpm; }))).sort(function (a, b) { return a - b; });
+        var bpmTxt = bpms.length === 0 ? '' : bpms.length === 1 ? ' • ' + bpms[0] + ' BPM' : ' • ' + bpms[0] + '–' + bpms[bpms.length - 1] + ' BPM';
+        var sessTxt = it.sessionIds.size === 1 ? t('sessionCountOne') : t('sessionsCountShort', { n: it.sessionIds.size });
+        var metaTxt = formatDurationShort(it.sec) + ' • ' + sessTxt + bpmTxt + ' • ' + t('repsCountShort', { n: st.total });
+
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'top';
+        ctx.font = '700 14px ' + FONT;
+        ctx.fillStyle = '#f8fafc';
+        ctx.fillText(fitText(ctx, it.name, 330), PAD + 18, iy);
+
+        ctx.textAlign = 'right';
+        ctx.font = '600 12px ' + FONT;
+        ctx.fillStyle = '#94a3b8';
+        ctx.fillText(fitText(ctx, metaTxt, 315), PAD + IW - 18, iy + 2);
+
+        if (st.total > 0) {
+          drawStackedBar(ctx, PAD + 18, iy + 25, IW - 36, 9, st, 4.5);
+        } else {
+          roundRectPath(ctx, PAD + 18, iy + 27, IW - 36, 5, 2.5);
+          ctx.fillStyle = 'rgba(148, 163, 184, 0.16)';
+          ctx.fill();
+        }
+
+        iy += 56;
+      });
+
+      if (extraItems > 0) {
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'top';
+        ctx.font = '600 12px ' + FONT;
+        ctx.fillStyle = '#94a3b8';
+        ctx.fillText(s('moreItems', { n: extraItems }), PAD + 18, iy + 2);
+      }
+
+      y += iH + 16;
+    }
+
+    // Rodapé do PNG
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'top';
+    ctx.font = '600 11.5px ' + FONT;
+    ctx.fillStyle = '#64748b';
+    ctx.fillText(s('footerGen') + ' ' + fmtDateOnly(new Date()), W / 2, y + 6);
+
+    return { canvas: canvas, data: data };
+  }
+
+  var currentBlob = null;
+  var currentFileName = 'mustimer-evolucao.png';
+  var currentReportMeta = null;
+  var previewTimer = null;
+
+  var overlay = document.getElementById('mts-overlay');
+  var closeBtn = document.getElementById('mts-close-btn');
+  var nameInput = document.getElementById('mts-student-name');
+  var previewImg = document.getElementById('mts-preview-img');
+  var nativeBtn = document.getElementById('mts-native-btn');
+  var waBtn = document.getElementById('mts-wa-btn');
+  var gmailBtn = document.getElementById('mts-gmail-btn');
+  var dlBtn = document.getElementById('mts-dl-btn');
+  var copyBtn = document.getElementById('mts-copy-btn');
+  var statusEl = document.getElementById('mts-status');
+
+  function setStatus(msg, isInfo) {
+    statusEl.textContent = msg || '';
+    statusEl.classList.toggle('mts-info', !!isInfo);
+  }
+
+  function makePngFile() {
+    if (!currentBlob) return null;
+    try {
+      return new File([currentBlob], currentFileName, { type: 'image/png' });
+    } catch (e) {
+      return null;
+    }
+  }
+
+  function supportsNativeFileShare() {
+    try {
+      if (!navigator.share || !navigator.canShare) return false;
+      var testFile = makePngFile() || new File(['x'], 'test.png', { type: 'image/png' });
+      return navigator.canShare({ files: [testFile] });
+    } catch (e) {
+      return false;
+    }
+  }
+
+  function buildShareMessage() {
+    var cleanName = String(nameInput.value || '').trim();
+    var meta = currentReportMeta || {};
+    var parts = [s('shareText')];
+    if (cleanName) parts.push(s('studentPrefix') + ' ' + cleanName);
+    if (meta.periodName) {
+      parts.push(meta.periodName + (meta.dateRangeStr ? ' (' + meta.dateRangeStr + ')' : ''));
+    }
+    if (meta.filterName) parts.push(s('itemPrefix') + ' ' + meta.filterName);
+    return parts.join(' — ');
+  }
+
+  function refreshPreview() {
+    var result = renderReportCanvas(nameInput.value);
+    currentReportMeta = result.data;
+    var dateTag = new Date().toISOString().slice(0, 10);
+    var slug = String(nameInput.value || '').trim().toLowerCase()
+      .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+      .replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+    currentFileName = 'mustimer-' + (slug ? slug + '-' : '') + dateTag + '.png';
+
+    previewImg.src = result.canvas.toDataURL('image/png');
+    result.canvas.toBlob(function (blob) {
+      currentBlob = blob;
+      nativeBtn.classList.toggle('hidden', !supportsNativeFileShare());
+    }, 'image/png');
+  }
+
+  function triggerDownload() {
+    if (!currentBlob) return;
+    var url = URL.createObjectURL(currentBlob);
+    var a = document.createElement('a');
+    a.href = url;
+    a.download = currentFileName;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(function () { URL.revokeObjectURL(url); }, 1500);
+  }
+
+  function tryCopyPngToClipboard() {
+    if (!currentBlob || !navigator.clipboard || !navigator.clipboard.write || typeof ClipboardItem === 'undefined') {
+      return Promise.resolve(false);
+    }
+    try {
+      var item = new ClipboardItem({ 'image/png': currentBlob });
+      return navigator.clipboard.write([item]).then(function () { return true; }).catch(function () { return false; });
+    } catch (e) {
+      return Promise.resolve(false);
+    }
+  }
+
+  function triggerNativeShare() {
+    var file = makePngFile();
+    if (!file || !supportsNativeFileShare()) return Promise.resolve(false);
+    return navigator.share({
+      files: [file],
+      title: s('mailSubject'),
+      text: buildShareMessage()
+    }).then(function () {
+      return true;
+    }).catch(function (err) {
+      if (err && err.name === 'AbortError') return true;
+      return false;
+    });
+  }
+
+  function syncModalTexts() {
+    document.getElementById('mts-modal-title').textContent = s('modalTitle');
+    document.getElementById('mts-name-label').textContent = s('nameLabel');
+    nameInput.placeholder = s('namePlaceholder');
+    document.getElementById('mts-native-label').textContent = s('nativeBtn');
+    document.getElementById('mts-dl-label').textContent = s('dlBtn');
+    document.getElementById('mts-copy-label').textContent = s('copyBtn');
+    var openBtnText = document.getElementById('mts-share-open-text');
+    if (openBtnText) openBtnText.textContent = s('btnShare');
+  }
+
+  function openShareModal() {
+    if (getFilteredSessions().length === 0) return;
+    syncModalTexts();
+    setStatus('');
+    try {
+      nameInput.value = localStorage.getItem(NAME_KEY) || '';
+    } catch (e) {}
+    overlay.classList.add('mts-open');
+    refreshPreview();
+  }
+
+  function closeShareModal() {
+    overlay.classList.remove('mts-open');
+  }
+
+  nameInput.addEventListener('input', function () {
+    try { localStorage.setItem(NAME_KEY, nameInput.value); } catch (e) {}
+    clearTimeout(previewTimer);
+    previewTimer = setTimeout(refreshPreview, 200);
+  });
+
+  closeBtn.addEventListener('click', closeShareModal);
+  overlay.addEventListener('click', function (e) {
+    if (e.target === overlay) closeShareModal();
+  });
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && overlay.classList.contains('mts-open')) closeShareModal();
+  });
+
+  nativeBtn.addEventListener('click', function () {
+    triggerNativeShare();
+  });
+
+  dlBtn.addEventListener('click', function () {
+    triggerDownload();
+    setStatus(s('msgDownloaded'));
+  });
+
+  copyBtn.addEventListener('click', function () {
+    tryCopyPngToClipboard().then(function (ok) {
+      if (ok) {
+        setStatus(s('msgCopied', { k: pasteShortcut }));
+      } else {
+        triggerDownload();
+        setStatus(s('msgCopyFallback'), true);
+      }
+    });
+  });
+
+  waBtn.addEventListener('click', function () {
+    if (supportsNativeFileShare()) {
+      setStatus(s('msgNativeTip'), true);
+      triggerNativeShare();
+      return;
+    }
+    var msg = buildShareMessage();
+    tryCopyPngToClipboard().then(function (ok) {
+      if (ok) {
+        setStatus(s('msgWaCopied', { k: pasteShortcut }));
+      } else {
+        triggerDownload();
+        setStatus(s('msgWaDownloaded'), true);
+      }
+      window.open('https://wa.me/?text=' + encodeURIComponent(msg), '_blank', 'noopener,noreferrer');
+    });
+  });
+
+  gmailBtn.addEventListener('click', function () {
+    if (supportsNativeFileShare()) {
+      setStatus(s('msgNativeTip'), true);
+      triggerNativeShare();
+      return;
+    }
+    var subj = s('mailSubject');
+    var cleanName = String(nameInput.value || '').trim();
+    if (cleanName) subj += ' (' + cleanName + ')';
+    var body = buildShareMessage() + '\n';
+
+    tryCopyPngToClipboard().then(function (ok) {
+      if (ok) {
+        setStatus(s('msgGmailCopied', { k: pasteShortcut }));
+      } else {
+        triggerDownload();
+        setStatus(s('msgGmailDownloaded'), true);
+      }
+      var gmailUrl = 'https://mail.google.com/mail/?view=cm&fs=1&su=' +
+        encodeURIComponent(subj) + '&body=' + encodeURIComponent(body);
+      window.open(gmailUrl, '_blank', 'noopener,noreferrer');
+    });
+  });
+
+  function syncShareButtonVisibility() {
+    var copyReportBtn = document.getElementById('copyPeriodReportBtn');
+    var openBtn = document.getElementById('mts-share-open-btn');
+    if (!copyReportBtn || !openBtn) return;
+    openBtn.classList.toggle('hidden', copyReportBtn.classList.contains('hidden'));
+    syncModalTexts();
+  }
+
+  function mountShareButton() {
+    var copyReportBtn = document.getElementById('copyPeriodReportBtn');
+    if (!copyReportBtn || document.getElementById('mts-share-open-btn')) return;
+
+    // Deixa o "Copiar relatório" como botão secundário para destacar o "Compartilhar"
+    copyReportBtn.classList.remove('rep-mini-btn-primary');
+
+    var actionsWrap = document.createElement('div');
+    actionsWrap.id = 'mts-header-actions';
+    copyReportBtn.parentNode.insertBefore(actionsWrap, copyReportBtn);
+    actionsWrap.appendChild(copyReportBtn);
+
+    var shareBtn = document.createElement('button');
+    shareBtn.id = 'mts-share-open-btn';
+    shareBtn.type = 'button';
+    shareBtn.innerHTML =
+      '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+        '<circle cx="18" cy="5" r="3"></circle><circle cx="6" cy="12" r="3"></circle><circle cx="18" cy="19" r="3"></circle>' +
+        '<line x1="8.59" y1="13.51" x2="15.42" y2="17.49"></line><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"></line>' +
+      '</svg>' +
+      '<span id="mts-share-open-text"></span>';
+    shareBtn.addEventListener('click', openShareModal);
+    actionsWrap.appendChild(shareBtn);
+
+    if (typeof window.renderHistoryView === 'function') {
+      var origRenderHistory = window.renderHistoryView;
+      window.renderHistoryView = function () {
+        var r = origRenderHistory.apply(this, arguments);
+        syncShareButtonVisibility();
+        return r;
+      };
+    }
+
+    if (typeof window.setLanguage === 'function') {
+      var origSetLang = window.setLanguage;
+      window.setLanguage = function () {
+        var r = origSetLang.apply(this, arguments);
+        syncShareButtonVisibility();
+        return r;
+      };
+    }
+
+    syncShareButtonVisibility();
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', mountShareButton);
+  } else {
+    mountShareButton();
+  }
+})();
+</script>
+<!-- === FIM COMPARTILHAR EVOLUÇÃO EM PNG (MUSTIMER) === -->
   
 </body>
 </html>
