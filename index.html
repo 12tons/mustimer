@@ -6670,6 +6670,706 @@
 })();
 </script>
 <!-- === FIM BOTÃO INSTALAR APP (PT / EN / ES / DE / FR / IT) === -->
+
+<!-- === METRÔNOMO AVANÇADO (32 TEMPOS, ACENTOS, SLIDER E COMPASSO POR ASSUNTO) === -->
+<style>
+  .metro-topic-grid {
+    grid-template-columns: 1fr !important;
+    gap: 12px !important;
+  }
+  .mta-bpm-slider {
+    width: 100%;
+    margin-top: 4px;
+    accent-color: var(--primary);
+    cursor: pointer;
+  }
+  .topic-chal .mta-bpm-slider {
+    accent-color: var(--alert);
+  }
+  .mta-sig-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+  .mta-sig-row label {
+    font-size: 0.74rem;
+    margin-bottom: 3px;
+  }
+  .mta-sig-row select {
+    padding: 7px 9px;
+    font-size: 0.86rem;
+  }
+  .mta-accents-label {
+    font-size: 0.74rem;
+    color: var(--muted);
+    margin-bottom: 5px;
+    display: block;
+  }
+  .mta-accents-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+  }
+  .mta-beat-pad {
+    min-width: 28px;
+    height: 28px;
+    padding: 0 5px;
+    border-radius: 7px;
+    border: 1.5px solid var(--card-light);
+    background: var(--card-light);
+    color: var(--text);
+    font-size: 0.74rem;
+    font-weight: 700;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    user-select: none;
+    touch-action: manipulation;
+    transition: transform 0.06s ease, background-color 0.08s ease, border-color 0.08s ease;
+  }
+  .mta-beat-pad:active {
+    transform: scale(0.92);
+  }
+  /* Nível 2: Forte (cabeça do compasso) */
+  .mta-beat-pad[data-level="2"] {
+    background: rgba(245, 158, 11, 0.28);
+    border-color: var(--alert);
+    color: #fde68a;
+  }
+  /* Nível 1: Médio (subdivisão) */
+  .mta-beat-pad[data-level="1"] {
+    background: rgba(59, 130, 246, 0.28);
+    border-color: var(--primary);
+    color: #bfdbfe;
+  }
+  /* Nível 0: Normal */
+  .mta-beat-pad[data-level="0"] {
+    background: var(--card-light);
+    border-color: #475569;
+    color: #cbd5e1;
+  }
+  /* Nível -1: Mudo */
+  .mta-beat-pad[data-level="-1"] {
+    background: transparent;
+    border-style: dashed;
+    border-color: #475569;
+    color: #64748b;
+    opacity: 0.65;
+  }
+  /* Destaque visual durante o pulso na sessão */
+  .mta-beat-pad.mta-flash {
+    transform: scale(1.2);
+    box-shadow: 0 0 10px rgba(255, 255, 255, 0.45);
+    filter: brightness(1.35);
+    z-index: 2;
+  }
+  .mta-beat-pad[data-level="2"].mta-flash {
+    background: var(--alert);
+    color: #0f172a;
+  }
+  .mta-beat-pad[data-level="1"].mta-flash {
+    background: var(--primary);
+    color: #ffffff;
+  }
+  .mta-beat-pad[data-level="0"].mta-flash {
+    background: #94a3b8;
+    color: #0f172a;
+  }
+  .mta-legend {
+    font-size: 0.72rem;
+    color: var(--muted);
+    text-align: center;
+    margin-top: 6px;
+    line-height: 1.4;
+  }
+  .mta-session-slider-wrap {
+    margin: -4px 0 12px;
+    padding: 0 4px;
+  }
+  #beatDots {
+    gap: 5px !important;
+    margin-bottom: 12px !important;
+  }
+</style>
+
+<script>
+(function () {
+  var MAX_BEATS = 32;
+
+  var MTA_I18N = {
+    pt: {
+      beats: 'Tempos (1–32)',
+      sub: 'Subdivisão',
+      accents: 'Acentos (toque nos tempos):',
+      legend: 'Laranja: Forte • Azul: Médio • Cinza: Normal • Tracejado: Mudo',
+      beatsShort: 't'
+    },
+    en: {
+      beats: 'Beats (1–32)',
+      sub: 'Subdivision',
+      accents: 'Accents (tap beats):',
+      legend: 'Orange: Strong • Blue: Medium • Gray: Normal • Dashed: Mute',
+      beatsShort: 'b'
+    },
+    es: {
+      beats: 'Tiempos (1–32)',
+      sub: 'Subdivisión',
+      accents: 'Acentos (toca los tiempos):',
+      legend: 'Naranja: Fuerte • Azul: Medio • Gris: Normal • Punteado: Mudo',
+      beatsShort: 't'
+    },
+    de: {
+      beats: 'Schläge (1–32)',
+      sub: 'Unterteilung',
+      accents: 'Akzente (Schläge tippen):',
+      legend: 'Orange: Stark • Blau: Mittel • Grau: Normal • Gestrichelt: Stumm',
+      beatsShort: 'S'
+    },
+    fr: {
+      beats: 'Temps (1–32)',
+      sub: 'Subdivision',
+      accents: 'Accents (touchez les temps) :',
+      legend: 'Orange : Fort • Bleu : Moyen • Gris : Normal • Pointillé : Muet',
+      beatsShort: 't'
+    },
+    it: {
+      beats: 'Tempi (1–32)',
+      sub: 'Suddivisione',
+      accents: 'Accenti (tocca i tempi):',
+      legend: 'Arancione: Forte • Blu: Medio • Grigio: Normale • Tratteggiato: Muto',
+      beatsShort: 't'
+    }
+  };
+
+  function mtaT(key) {
+    var lang = (typeof currentLang !== 'undefined' && MTA_I18N[currentLang]) ? currentLang : 'pt';
+    return (MTA_I18N[lang] && MTA_I18N[lang][key]) || MTA_I18N.pt[key] || key;
+  }
+
+  // Configuração independente por assunto (Setup)
+  var setupMetro = {
+    main: { beats: 4, sub: 1, accents: [2, 0, 0, 0] },
+    challenge: { beats: 4, sub: 1, accents: [2, 0, 0, 0] }
+  };
+
+  function resizeAccents(arr, newLen) {
+    var out = [];
+    for (var i = 0; i < newLen; i++) {
+      if (i < arr.length) {
+        out.push(arr[i]);
+      } else {
+        out.push(i === 0 ? 2 : 0);
+      }
+    }
+    return out;
+  }
+
+  function nextAccentLevel(cur) {
+    // Ciclo: Forte (2) -> Médio (1) -> Normal (0) -> Mudo (-1) -> Forte (2)
+    if (cur === 2) return 1;
+    if (cur === 1) return 0;
+    if (cur === 0) return -1;
+    return 2;
+  }
+
+  function getActiveMetroCfg() {
+    var topic = getActiveStudyTopic();
+    if (topic === 'challenge') {
+      return {
+        topic: 'challenge',
+        bpm: state.metroBpmChallenge,
+        beats: state.metroBeatsChallenge || 4,
+        sub: state.metroSubChallenge || 1,
+        accents: state.metroAccentsChallenge || [2, 0, 0, 0]
+      };
+    }
+    return {
+      topic: 'main',
+      bpm: state.metroBpmMain,
+      beats: state.metroBeatsMain || 4,
+      sub: state.metroSubMain || 1,
+      accents: state.metroAccentsMain || [2, 0, 0, 0]
+    };
+  }
+
+  function buildBeatsOptionsHtml(selectedVal) {
+    var html = '';
+    for (var i = 1; i <= MAX_BEATS; i++) {
+      html += '<option value="' + i + '"' + (i === selectedVal ? ' selected' : '') + '>' + i + '</option>';
+    }
+    return html;
+  }
+
+  function buildSubOptionsHtml(selectedVal) {
+    return (
+      '<option value="1"' + (selectedVal === 1 ? ' selected' : '') + '>' + t('sub1') + '</option>' +
+      '<option value="2"' + (selectedVal === 2 ? ' selected' : '') + '>' + t('sub2') + '</option>' +
+      '<option value="3"' + (selectedVal === 3 ? ' selected' : '') + '>' + t('sub3') + '</option>' +
+      '<option value="4"' + (selectedVal === 4 ? ' selected' : '') + '>' + t('sub4') + '</option>'
+    );
+  }
+
+  function renderSetupAccents(topic) {
+    var container = document.getElementById(topic === 'challenge' ? 'mtaAccentsChal' : 'mtaAccentsMain');
+    if (!container) return;
+    var cfg = setupMetro[topic];
+    container.innerHTML = '';
+    for (var i = 0; i < cfg.beats; i++) {
+      (function (idx) {
+        var btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'mta-beat-pad';
+        btn.dataset.level = String(cfg.accents[idx]);
+        btn.textContent = String(idx + 1);
+        btn.addEventListener('click', function () {
+          cfg.accents[idx] = nextAccentLevel(cfg.accents[idx]);
+          btn.dataset.level = String(cfg.accents[idx]);
+        });
+        container.appendChild(btn);
+      })(i);
+    }
+  }
+
+  function enhanceSetupCard(topic) {
+    var selector = topic === 'challenge' ? '.metro-topic-card.topic-chal' : '.metro-topic-card.topic-main';
+    var card = document.querySelector(selector);
+    if (!card || card.dataset.mtaReady === '1') return;
+    card.dataset.mtaReady = '1';
+
+    var bpmInputId = topic === 'challenge' ? 'metroBpmChallenge' : 'metroBpmMain';
+    var bpmInput = document.getElementById(bpmInputId);
+    if (bpmInput) {
+      var slider = document.createElement('input');
+      slider.type = 'range';
+      slider.min = '20';
+      slider.max = '300';
+      slider.step = '1';
+      slider.value = bpmInput.value || (topic === 'challenge' ? '100' : '80');
+      slider.className = 'mta-bpm-slider';
+      slider.id = topic === 'challenge' ? 'mtaBpmSliderChal' : 'mtaBpmSliderMain';
+
+      slider.addEventListener('input', function () {
+        bpmInput.value = slider.value;
+      });
+      bpmInput.addEventListener('input', function () {
+        var v = clampNumber(parseInt(bpmInput.value, 10), 20, 300, 80);
+        slider.value = String(v);
+      });
+      bpmInput.parentNode.appendChild(slider);
+    }
+
+    var beatsId = topic === 'challenge' ? 'mtaBeatsChal' : 'mtaBeatsMain';
+    var subId = topic === 'challenge' ? 'mtaSubChal' : 'mtaSubMain';
+    var accentsId = topic === 'challenge' ? 'mtaAccentsChal' : 'mtaAccentsMain';
+
+    var sigRow = document.createElement('div');
+    sigRow.className = 'mta-sig-row';
+    sigRow.innerHTML =
+      '<div>' +
+        '<label for="' + beatsId + '" data-mta-i18n="beats">' + mtaT('beats') + '</label>' +
+        '<select id="' + beatsId + '">' + buildBeatsOptionsHtml(setupMetro[topic].beats) + '</select>' +
+      '</div>' +
+      '<div>' +
+        '<label for="' + subId + '" data-mta-i18n="sub">' + mtaT('sub') + '</label>' +
+        '<select id="' + subId + '">' + buildSubOptionsHtml(setupMetro[topic].sub) + '</select>' +
+      '</div>';
+    card.appendChild(sigRow);
+
+    var accWrap = document.createElement('div');
+    accWrap.innerHTML =
+      '<span class="mta-accents-label" data-mta-i18n="accents">' + mtaT('accents') + '</span>' +
+      '<div id="' + accentsId + '" class="mta-accents-grid"></div>';
+    card.appendChild(accWrap);
+
+    var beatsSel = document.getElementById(beatsId);
+    var subSel = document.getElementById(subId);
+
+    beatsSel.addEventListener('change', function () {
+      var n = clampNumber(parseInt(beatsSel.value, 10), 1, MAX_BEATS, 4);
+      setupMetro[topic].beats = n;
+      setupMetro[topic].accents = resizeAccents(setupMetro[topic].accents, n);
+      renderSetupAccents(topic);
+    });
+
+    subSel.addEventListener('change', function () {
+      setupMetro[topic].sub = clampNumber(parseInt(subSel.value, 10), 1, 4, 1);
+    });
+
+    renderSetupAccents(topic);
+  }
+
+  function enhanceSetupUI() {
+    enhanceSetupCard('main');
+    enhanceSetupCard('challenge');
+
+    // Esconde os seletores globais antigos de tempos/subdivisão/acento (agora são por assunto)
+    var oldBeats = document.getElementById('metroBeats');
+    if (oldBeats) {
+      var oldRow = oldBeats.closest('.row.form-group');
+      if (oldRow) oldRow.classList.add('hidden');
+    }
+    var oldAccent = document.getElementById('metroAccent');
+    if (oldAccent) {
+      var oldAccGroup = oldAccent.closest('.form-group');
+      if (oldAccGroup) oldAccGroup.classList.add('hidden');
+    }
+
+    // Legenda das cores dos acentos
+    var grid = document.querySelector('.metro-topic-grid');
+    if (grid && !document.getElementById('mtaSetupLegend')) {
+      var leg = document.createElement('div');
+      leg.id = 'mtaSetupLegend';
+      leg.className = 'mta-legend';
+      leg.dataset.mtaI18n = 'legend';
+      leg.textContent = mtaT('legend');
+      grid.parentNode.appendChild(leg);
+    }
+
+    // Slider de BPM na tela da sessão ativa
+    var bpmControls = document.querySelector('#sessionMetroBox .bpm-controls');
+    if (bpmControls && !document.getElementById('mtaSessionBpmSlider')) {
+      var wrap = document.createElement('div');
+      wrap.className = 'mta-session-slider-wrap';
+      var sSlider = document.createElement('input');
+      sSlider.type = 'range';
+      sSlider.id = 'mtaSessionBpmSlider';
+      sSlider.min = '20';
+      sSlider.max = '300';
+      sSlider.step = '1';
+      sSlider.value = '80';
+      sSlider.className = 'mta-bpm-slider';
+      sSlider.addEventListener('input', function () {
+        var val = clampNumber(parseInt(sSlider.value, 10), 20, 300, 80);
+        if (getActiveStudyTopic() === 'challenge') {
+          state.metroBpmChallenge = val;
+          document.getElementById('metroBpmChallenge').value = val;
+          var sc = document.getElementById('mtaBpmSliderChal');
+          if (sc) sc.value = String(val);
+        } else {
+          state.metroBpmMain = val;
+          document.getElementById('metroBpmMain').value = val;
+          var sm = document.getElementById('mtaBpmSliderMain');
+          if (sm) sm.value = String(val);
+        }
+        renderMetroPanel();
+        renderRepPanel();
+      });
+      wrap.appendChild(sSlider);
+      bpmControls.parentNode.insertBefore(wrap, bpmControls.nextSibling);
+    }
+  }
+
+  function updateMtaTranslations() {
+    document.querySelectorAll('[data-mta-i18n]').forEach(function (el) {
+      el.textContent = mtaT(el.dataset.mtaI18n);
+    });
+    ['mtaSubMain', 'mtaSubChal'].forEach(function (id) {
+      var sel = document.getElementById(id);
+      if (!sel) return;
+      var cur = parseInt(sel.value, 10) || 1;
+      sel.innerHTML = buildSubOptionsHtml(cur);
+    });
+  }
+
+  // --- MOTOR DE ÁUDIO COM 4 NÍVEIS DE ACENTO ---
+  window.scheduleMetroClick = function (time, level, soundType, volume) {
+    if (!audioCtx || level === 'mute') return;
+    var volScale =
+      level === 'accent' ? 1.0 :
+      level === 'medium' ? 0.82 :
+      level === 'beat' ? 0.62 : 0.32;
+    var gainLevel = Math.max(0.002, volume * 0.65 * volScale);
+
+    if (soundType === 'click' && noiseBuffer) {
+      var src = audioCtx.createBufferSource();
+      src.buffer = noiseBuffer;
+      var filter = audioCtx.createBiquadFilter();
+      filter.type = 'bandpass';
+      var cFreq =
+        level === 'accent' ? 2400 :
+        level === 'medium' ? 1850 :
+        level === 'beat' ? 1400 : 1050;
+      filter.frequency.setValueAtTime(cFreq, time);
+      filter.Q.setValueAtTime(level === 'sub' ? 2.2 : 1.6, time);
+
+      var gain = audioCtx.createGain();
+      var dur = level === 'accent' ? 0.026 : level === 'medium' ? 0.022 : level === 'beat' ? 0.019 : 0.014;
+      gain.gain.setValueAtTime(gainLevel * 1.4, time);
+      gain.gain.exponentialRampToValueAtTime(0.001, time + dur);
+
+      src.connect(filter);
+      filter.connect(gain);
+      gain.connect(audioCtx.destination);
+      src.start(time);
+      src.stop(time + dur + 0.01);
+      return;
+    }
+
+    var osc = audioCtx.createOscillator();
+    var g = audioCtx.createGain();
+    var freq = 820;
+    var d = 0.04;
+    if (soundType === 'wood') {
+      osc.type = 'triangle';
+      freq =
+        level === 'accent' ? 1240 :
+        level === 'medium' ? 980 :
+        level === 'beat' ? 760 : 580;
+      d = level === 'accent' ? 0.048 : level === 'medium' ? 0.042 : level === 'beat' ? 0.036 : 0.026;
+    } else {
+      osc.type = 'sine';
+      freq =
+        level === 'accent' ? 1380 :
+        level === 'medium' ? 1060 :
+        level === 'beat' ? 820 : 620;
+      d = level === 'accent' ? 0.055 : level === 'medium' ? 0.048 : level === 'beat' ? 0.04 : 0.028;
+    }
+
+    osc.frequency.setValueAtTime(freq, time);
+    g.gain.setValueAtTime(0.001, time);
+    g.gain.exponentialRampToValueAtTime(gainLevel, time + 0.003);
+    g.gain.exponentialRampToValueAtTime(0.001, time + d);
+
+    osc.connect(g);
+    g.connect(audioCtx.destination);
+    osc.start(time);
+    osc.stop(time + d + 0.01);
+  };
+
+  window.flashBeatDot = function (beatIndex) {
+    var container = document.getElementById('beatDots');
+    if (!container) return;
+    var pads = container.querySelectorAll('.mta-beat-pad');
+    pads.forEach(function (p) { p.classList.remove('mta-flash'); });
+    var pad = pads[beatIndex];
+    if (!pad) return;
+    pad.classList.add('mta-flash');
+
+    var clearId = setTimeout(function () {
+      pad.classList.remove('mta-flash');
+    }, 115);
+    metroVisualTimeouts.push(clearId);
+  };
+
+  window.clearMetroVisualTimeouts = function () {
+    while (metroVisualTimeouts.length > 0) {
+      clearTimeout(metroVisualTimeouts.pop());
+    }
+    var container = document.getElementById('beatDots');
+    if (container) {
+      container.querySelectorAll('.mta-beat-pad').forEach(function (p) {
+        p.classList.remove('mta-flash');
+      });
+    }
+  };
+
+  window.metroScheduler = function () {
+    if (!metroRunning || !audioCtx) return;
+
+    var cfg = getActiveMetroCfg();
+    var activeBpm = cfg.bpm;
+    metroLastRunningBpm = activeBpm;
+    var totalSteps = cfg.beats * cfg.sub;
+
+    while (metroNextNoteTime < audioCtx.currentTime + METRO_SCHEDULE_AHEAD_S) {
+      var subIndex = metroCurrentSubStep % cfg.sub;
+      var beatIndex = Math.floor(metroCurrentSubStep / cfg.sub) % cfg.beats;
+
+      var level = 'sub';
+      if (subIndex === 0) {
+        var accVal = cfg.accents[beatIndex];
+        if (accVal === 2) level = 'accent';
+        else if (accVal === 1) level = 'medium';
+        else if (accVal === -1) level = 'mute';
+        else level = 'beat';
+      } else {
+        // Se o tempo principal estiver mudo, mantém subdivisão silenciosa também
+        if (cfg.accents[beatIndex] === -1) level = 'mute';
+      }
+
+      scheduleMetroClick(metroNextNoteTime, level, state.metroSound, state.metroVol);
+
+      if (subIndex === 0) {
+        var delayMs = Math.max(0, (metroNextNoteTime - audioCtx.currentTime) * 1000);
+        var capturedBeat = beatIndex;
+        var visId = setTimeout(function () {
+          if (!metroRunning) return;
+          flashBeatDot(capturedBeat);
+        }, delayMs);
+        metroVisualTimeouts.push(visId);
+      }
+
+      var secondsPerBeat = 60.0 / activeBpm;
+      metroNextNoteTime += secondsPerBeat / cfg.sub;
+      metroCurrentSubStep = (metroCurrentSubStep + 1) % totalSteps;
+    }
+  };
+
+  window.syncMetronome = function (isTopicTransition) {
+    var shouldRun =
+      state.running &&
+      !state.paused &&
+      ((state.mode === 'main' && state.metroOnMain) ||
+        (state.mode === 'challenge' && state.metroOnChallenge));
+
+    if (!shouldRun) {
+      stopMetronome();
+      return;
+    }
+
+    if (metroRunning && isTopicTransition) {
+      stopMetronome();
+      startMetronome(0.18);
+      return;
+    }
+
+    if (!metroRunning) {
+      startMetronome(isTopicTransition ? 0.18 : 0.05);
+    }
+  };
+
+  window.previewMetronome = function () {
+    initAudio();
+    if (!audioCtx) return;
+    var bpm = clampNumber(parseInt(document.getElementById('metroBpmMain').value, 10), 20, 300, 80);
+    var sound = document.getElementById('metroSound').value;
+    var vol = clampNumber(parseFloat(document.getElementById('metroVol').value), 0.1, 1.0, 0.7);
+    var now = audioCtx.currentTime + 0.02;
+    var gap = clampNumber(60.0 / bpm, 0.2, 0.55, 0.42);
+    // Toca amostra: Forte -> Médio -> Normal
+    scheduleMetroClick(now, 'accent', sound, vol);
+    scheduleMetroClick(now + gap, 'medium', sound, vol);
+    scheduleMetroClick(now + gap * 2, 'beat', sound, vol);
+  };
+
+  var lastRenderedDotsKey = '';
+
+  window.buildBeatDots = function (force) {
+    var container = document.getElementById('beatDots');
+    if (!container) return;
+    var cfg = getActiveMetroCfg();
+    var key = cfg.topic + ':' + cfg.beats + ':' + cfg.accents.join(',');
+    if (!force && key === lastRenderedDotsKey) return;
+    lastRenderedDotsKey = key;
+
+    container.innerHTML = '';
+    for (var i = 0; i < cfg.beats; i++) {
+      (function (idx) {
+        var pad = document.createElement('button');
+        pad.type = 'button';
+        pad.className = 'mta-beat-pad';
+        pad.dataset.level = String(cfg.accents[idx]);
+        pad.textContent = String(idx + 1);
+        pad.addEventListener('click', function () {
+          var nextVal = nextAccentLevel(cfg.accents[idx]);
+          cfg.accents[idx] = nextVal;
+          // Mantém sincronizado com o setup também
+          setupMetro[cfg.topic].accents[idx] = nextVal;
+          renderSetupAccents(cfg.topic);
+          pad.dataset.level = String(nextVal);
+          lastRenderedDotsKey = cfg.topic + ':' + cfg.beats + ':' + cfg.accents.join(',');
+        });
+        container.appendChild(pad);
+      })(i);
+    }
+  };
+
+  window.adjustBpm = function (delta) {
+    if (getActiveStudyTopic() === 'challenge') {
+      state.metroBpmChallenge = clampNumber(state.metroBpmChallenge + delta, 20, 300, 100);
+      document.getElementById('metroBpmChallenge').value = state.metroBpmChallenge;
+      var sc = document.getElementById('mtaBpmSliderChal');
+      if (sc) sc.value = String(state.metroBpmChallenge);
+    } else {
+      state.metroBpmMain = clampNumber(state.metroBpmMain + delta, 20, 300, 80);
+      document.getElementById('metroBpmMain').value = state.metroBpmMain;
+      var sm = document.getElementById('mtaBpmSliderMain');
+      if (sm) sm.value = String(state.metroBpmMain);
+    }
+    renderMetroPanel();
+    renderRepPanel();
+  };
+
+  window.renderMetroPanel = function () {
+    var box = document.getElementById('sessionMetroBox');
+    var titleEl = document.getElementById('metroBoxTitle');
+    var mainBtn = document.getElementById('sessionMetroMainBtn');
+    var chalBtn = document.getElementById('sessionMetroChalBtn');
+    var bpmEl = document.getElementById('sessionBpmDisplay');
+    var infoEl = document.getElementById('metroBeatInfo');
+    var breakNote = document.getElementById('metroBreakNote');
+    var sSlider = document.getElementById('mtaSessionBpmSlider');
+
+    if (state.mode === 'finished') {
+      box.classList.add('hidden');
+      return;
+    }
+    box.classList.remove('hidden');
+
+    var cfg = getActiveMetroCfg();
+    var activeTopicLabel = cfg.topic === 'challenge' ? t('metroUseChallenge') : t('metroUseMain');
+    titleEl.textContent = t('metroLabelShort') + ' • ' + activeTopicLabel;
+    bpmEl.textContent = cfg.bpm + ' BPM';
+    infoEl.textContent = cfg.beats + mtaT('beatsShort') + ' • x' + cfg.sub;
+
+    if (sSlider && document.activeElement !== sSlider) {
+      sSlider.value = String(cfg.bpm);
+    }
+
+    var mBeats = state.metroBeatsMain || 4;
+    var cBeats = state.metroBeatsChallenge || 4;
+    mainBtn.textContent =
+      t('metroUseMain') + ': ' + (state.metroOnMain ? t('stateOn') : t('stateOff')) +
+      ' • ' + state.metroBpmMain + ' (' + mBeats + mtaT('beatsShort') + ')';
+    mainBtn.classList.toggle('is-on-main', state.metroOnMain);
+
+    chalBtn.textContent =
+      t('metroUseChallenge') + ': ' + (state.metroOnChallenge ? t('stateOn') : t('stateOff')) +
+      ' • ' + state.metroBpmChallenge + ' (' + cBeats + mtaT('beatsShort') + ')';
+    chalBtn.classList.toggle('is-on-chal', state.metroOnChallenge);
+
+    breakNote.classList.toggle('hidden', state.mode !== 'break');
+
+    buildBeatDots(false);
+  };
+
+  // Envolve startSession para carregar compasso/subdivisão/acentos independentes de cada assunto
+  var origStartSession = window.startSession;
+  window.startSession = function () {
+    origStartSession.apply(this, arguments);
+    state.metroBeatsMain = setupMetro.main.beats;
+    state.metroSubMain = setupMetro.main.sub;
+    state.metroAccentsMain = setupMetro.main.accents.slice();
+
+    state.metroBeatsChallenge = setupMetro.challenge.beats;
+    state.metroSubChallenge = setupMetro.challenge.sub;
+    state.metroAccentsChallenge = setupMetro.challenge.accents.slice();
+
+    lastRenderedDotsKey = '';
+    buildBeatDots(true);
+    renderMetroPanel();
+  };
+
+  // Envolve setLanguage para traduzir os novos rótulos nos 6 idiomas
+  var origSetLanguage = window.setLanguage;
+  window.setLanguage = function () {
+    var r = origSetLanguage.apply(this, arguments);
+    updateMtaTranslations();
+    if (state.running || state.mode === 'finished') {
+      renderMetroPanel();
+    }
+    return r;
+  };
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', enhanceSetupUI);
+  } else {
+    enhanceSetupUI();
+  }
+})();
+</script>
+<!-- === FIM METRÔNOMO AVANÇADO === -->
   
 </body>
 </html>
