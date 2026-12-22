@@ -6341,6 +6341,335 @@
 })();
 </script>
 <!-- === FIM COMPARTILHAR EVOLUÇÃO EM PNG (MUSTIMER) === -->
+
+<!-- === BOTÃO INSTALAR APP (PT / EN / ES / DE / FR / IT) === -->
+<script>
+(function () {
+  // Se já estiver aberto como app instalado, não mostra o botão
+  var isStandalone =
+    (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) ||
+    window.navigator.standalone === true;
+  if (isStandalone) return;
+
+  var INSTALL_I18N = {
+    pt: {
+      btn: 'Instalar app',
+      title: 'Instalar o Mustimer',
+      iosSafari: '1. Toque em <strong>Compartilhar</strong> (quadrado com seta para cima, na barra inferior).<br>2. Role e toque em <strong>Adicionar à Tela de Início</strong>.<br>3. Toque em <strong>Adicionar</strong>.',
+      iosChrome: '1. Toque em <strong>Compartilhar</strong> (quadrado com seta para cima, no topo).<br>2. Role e toque em <strong>Adicionar à Tela de Início</strong>.<br>3. Toque em <strong>Adicionar</strong>.',
+      macSafari: '1. Na barra superior do Mac, clique em <strong>Arquivo</strong>.<br>2. Clique em <strong>Adicionar ao Dock...</strong>.<br>3. Confirme em <strong>Adicionar</strong>.',
+      generic: 'Abra o menu do navegador (<strong>⋮</strong> ou <strong>⋯</strong>) e toque em <strong>Instalar aplicativo</strong> ou <strong>Adicionar à tela inicial</strong>.',
+      close: 'Fechar'
+    },
+    en: {
+      btn: 'Install app',
+      title: 'Install Mustimer',
+      iosSafari: '1. Tap <strong>Share</strong> (square with upward arrow at the bottom).<br>2. Scroll down and tap <strong>Add to Home Screen</strong>.<br>3. Tap <strong>Add</strong>.',
+      iosChrome: '1. Tap <strong>Share</strong> (square with upward arrow at the top).<br>2. Scroll down and tap <strong>Add to Home Screen</strong>.<br>3. Tap <strong>Add</strong>.',
+      macSafari: '1. In the top Mac menu bar, click <strong>File</strong>.<br>2. Click <strong>Add to Dock...</strong>.<br>3. Click <strong>Add</strong>.',
+      generic: 'Open your browser menu (<strong>⋮</strong> or <strong>⋯</strong>) and select <strong>Install app</strong> or <strong>Add to Home Screen</strong>.',
+      close: 'Close'
+    },
+    es: {
+      btn: 'Instalar app',
+      title: 'Instalar Mustimer',
+      iosSafari: '1. Toca <strong>Compartir</strong> (cuadrado con flecha hacia arriba, abajo).<br>2. Baja y toca <strong>Añadir a pantalla de inicio</strong>.<br>3. Toca <strong>Añadir</strong>.',
+      iosChrome: '1. Toca <strong>Compartir</strong> (cuadrado con flecha hacia arriba, arriba).<br>2. Baja y toca <strong>Añadir a pantalla de inicio</strong>.<br>3. Toca <strong>Añadir</strong>.',
+      macSafari: '1. En el menú superior del Mac, haz clic en <strong>Archivo</strong>.<br>2. Haz clic en <strong>Añadir al Dock...</strong>.<br>3. Haz clic en <strong>Añadir</strong>.',
+      generic: 'Abre el menú del navegador (<strong>⋮</strong> o <strong>⋯</strong>) y elige <strong>Instalar aplicación</strong> o <strong>Añadir a pantalla de inicio</strong>.',
+      close: 'Cerrar'
+    },
+    de: {
+      btn: 'App installieren',
+      title: 'Mustimer installieren',
+      iosSafari: '1. Tippe unten auf <strong>Teilen</strong> (Quadrat mit Pfeil nach oben).<br>2. Scrolle und tippe auf <strong>Zum Home-Bildschirm</strong>.<br>3. Tippe auf <strong>Hinzufügen</strong>.',
+      iosChrome: '1. Tippe oben auf <strong>Teilen</strong> (Quadrat mit Pfeil nach oben).<br>2. Scrolle und tippe auf <strong>Zum Home-Bildschirm</strong>.<br>3. Tippe auf <strong>Hinzufügen</strong>.',
+      macSafari: '1. Klicke in der Mac-Menüleiste auf <strong>Ablage</strong>.<br>2. Klicke auf <strong>Zum Dock hinzufügen...</strong>.<br>3. Klicke auf <strong>Hinzufügen</strong>.',
+      generic: 'Öffne das Browser-Menü (<strong>⋮</strong> oder <strong>⋯</strong>) und wähle <strong>App installieren</strong> oder <strong>Zum Startbildschirm hinzufügen</strong>.',
+      close: 'Schließen'
+    },
+    fr: {
+      btn: "Installer l'app",
+      title: 'Installer Mustimer',
+      iosSafari: "1. Appuyez sur <strong>Partager</strong> (carré avec flèche vers le haut, en bas).<br>2. Faites défiler et appuyez sur <strong>Sur l'écran d'accueil</strong>.<br>3. Appuyez sur <strong>Ajouter</strong>.",
+      iosChrome: "1. Appuyez sur <strong>Partager</strong> (carré avec flèche vers le haut, en haut).<br>2. Faites défiler et appuyez sur <strong>Sur l'écran d'accueil</strong>.<br>3. Appuyez sur <strong>Ajouter</strong>.",
+      macSafari: '1. Dans la barre de menu du Mac, cliquez sur <strong>Fichier</strong>.<br>2. Cliquez sur <strong>Ajouter au Dock...</strong>.<br>3. Cliquez sur <strong>Ajouter</strong>.',
+      generic: "Ouvrez le menu du navigateur (<strong>⋮</strong> ou <strong>⋯</strong>) et choisissez <strong>Installer l'application</strong> ou <strong>Ajouter à l'écran d'accueil</strong>.",
+      close: 'Fermer'
+    },
+    it: {
+      btn: 'Installa app',
+      title: 'Installa Mustimer',
+      iosSafari: '1. Tocca <strong>Condividi</strong> (quadrato con freccia verso l\'alto, in basso).<br>2. Scorri e tocca <strong>Aggiungi alla schermata Home</strong>.<br>3. Tocca <strong>Aggiungi</strong>.',
+      iosChrome: '1. Tocca <strong>Condividi</strong> (quadrato con freccia verso l\'alto, in alto).<br>2. Scorri e tocca <strong>Aggiungi alla schermata Home</strong>.<br>3. Tocca <strong>Aggiungi</strong>.',
+      macSafari: '1. Nella barra dei menu del Mac, fai clic su <strong>File</strong>.<br>2. Fai clic su <strong>Aggiungi al Dock...</strong>.<br>3. Fai clic su <strong>Aggiungi</strong>.',
+      generic: 'Apri il menu del browser (<strong>⋮</strong> o <strong>⋯</strong>) e seleziona <strong>Installa app</strong> o <strong>Aggiungi a schermata Home</strong>.',
+      close: 'Chiudi'
+    }
+  };
+
+  var deferredPrompt = null;
+
+  window.addEventListener('beforeinstallprompt', function (e) {
+    e.preventDefault();
+    deferredPrompt = e;
+  });
+
+  window.addEventListener('appinstalled', function () {
+    deferredPrompt = null;
+    var btn = document.getElementById('mustimer-install-btn');
+    var sep = document.getElementById('mustimer-install-sep');
+    if (btn) btn.remove();
+    if (sep) sep.remove();
+  });
+
+  function detectLang() {
+    var selects = document.querySelectorAll('select');
+    for (var i = 0; i < selects.length; i++) {
+      var sel = selects[i];
+      var meta = ((sel.id || '') + ' ' + (sel.name || '') + ' ' + (sel.className || '') + ' ' + (sel.getAttribute('aria-label') || '')).toLowerCase();
+      var val = (sel.value || '').toLowerCase();
+      var hasLangOpt = Array.prototype.some.call(sel.options || [], function (o) {
+        return /^(pt|en|es|fr|de|it)([-_]|$)/i.test(o.value || '');
+      });
+      if (hasLangOpt || /lang|idioma|locale/.test(meta)) {
+        var m = val.match(/^(pt|en|es|fr|de|it)([-_]|$)/);
+        if (m) return m[1];
+      }
+    }
+
+    var activeBtn = document.querySelector(
+      '[data-lang].active, [data-lang][aria-pressed="true"], [data-lang][aria-current="true"], ' +
+      '[data-locale].active, [data-locale][aria-pressed="true"]'
+    );
+    if (activeBtn) {
+      var btnLang = (activeBtn.getAttribute('data-lang') || activeBtn.getAttribute('data-locale') || '').toLowerCase();
+      var mBtn = btnLang.match(/^(pt|en|es|fr|de|it)/);
+      if (mBtn) return mBtn[1];
+    }
+
+    try {
+      var direct = (localStorage.getItem('mustimer_lang') || '').toLowerCase().replace(/["']/g, '');
+      var mDirect = direct.match(/^(pt|en|es|fr|de|it)/);
+      if (mDirect) return mDirect[1];
+      for (var k = 0; k < localStorage.length; k++) {
+        var key = localStorage.key(k);
+        if (/lang|idioma|locale/i.test(key)) {
+          var stored = (localStorage.getItem(key) || '').toLowerCase().replace(/["']/g, '');
+          var mStored = stored.match(/^(pt|en|es|fr|de|it)/);
+          if (mStored) return mStored[1];
+        }
+      }
+    } catch (e) {}
+
+    var fallback = (document.documentElement.lang || navigator.language || '').toLowerCase();
+    var mFb = fallback.match(/^(pt|en|es|fr|de|it)/);
+    return mFb ? mFb[1] : 'pt';
+  }
+
+  function getInstructionKey() {
+    var ua = navigator.userAgent || '';
+    var isIOS = /iPad|iPhone|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    if (isIOS) {
+      return /CriOS/i.test(ua) ? 'iosChrome' : 'iosSafari';
+    }
+    var isMacSafari = /Macintosh/.test(ua) && /Safari/.test(ua) && !/Chrome|Chromium|Edg/.test(ua);
+    if (isMacSafari) return 'macSafari';
+    return 'generic';
+  }
+
+  function openHelpModal() {
+    var lang = detectLang();
+    var cfg = INSTALL_I18N[lang] || INSTALL_I18N.pt;
+    var key = getInstructionKey();
+
+    var existing = document.getElementById('mustimer-install-modal');
+    if (existing) existing.remove();
+
+    var backdrop = document.createElement('div');
+    backdrop.id = 'mustimer-install-modal';
+    backdrop.setAttribute('role', 'dialog');
+    backdrop.setAttribute('aria-modal', 'true');
+    backdrop.innerHTML =
+      '<div class="mustimer-install-card">' +
+        '<h3>' + cfg.title + '</h3>' +
+        '<p>' + cfg[key] + '</p>' +
+        '<button type="button" class="mustimer-install-close">' + cfg.close + '</button>' +
+      '</div>';
+
+    backdrop.addEventListener('click', function (e) {
+      if (e.target === backdrop || e.target.classList.contains('mustimer-install-close')) {
+        backdrop.remove();
+      }
+    });
+
+    document.body.appendChild(backdrop);
+  }
+
+  function handleInstallClick() {
+    if (deferredPrompt) {
+      deferredPrompt.prompt();
+      deferredPrompt.userChoice.then(function (choice) {
+        if (choice && choice.outcome === 'accepted') {
+          var btn = document.getElementById('mustimer-install-btn');
+          var sep = document.getElementById('mustimer-install-sep');
+          if (btn) btn.remove();
+          if (sep) sep.remove();
+        }
+        deferredPrompt = null;
+      });
+    } else {
+      openHelpModal();
+    }
+  }
+
+  function updateInstallLabel() {
+    var textSpan = document.getElementById('mustimer-install-text');
+    if (!textSpan) return;
+    var lang = detectLang();
+    var cfg = INSTALL_I18N[lang] || INSTALL_I18N.pt;
+    if (textSpan.textContent !== cfg.btn) textSpan.textContent = cfg.btn;
+  }
+
+  function scheduleUpdate() {
+    setTimeout(updateInstallLabel, 60);
+  }
+
+  function mountInstallButton() {
+    if (document.getElementById('mustimer-install-btn')) {
+      updateInstallLabel();
+      return;
+    }
+
+    var style = document.createElement('style');
+    style.id = 'mustimer-install-style';
+    style.textContent =
+      '#mustimer-install-sep {' +
+        'display: inline-block;' +
+        'opacity: 0.35;' +
+        'margin: 0 4px;' +
+        'font-size: 13px;' +
+        'vertical-align: middle;' +
+      '}' +
+      '#mustimer-install-btn {' +
+        'display: inline-flex;' +
+        'align-items: center;' +
+        'justify-content: center;' +
+        'gap: 6px;' +
+        'background: none;' +
+        'border: none;' +
+        'cursor: pointer;' +
+        'font-family: inherit;' +
+        'font-size: 13px;' +
+        'color: inherit;' +
+        'opacity: 0.68;' +
+        'padding: 6px 12px;' +
+        'border-radius: 999px;' +
+        'transition: opacity 0.2s ease;' +
+      '}' +
+      '#mustimer-install-btn:hover, #mustimer-install-btn:focus-visible {' +
+        'opacity: 1;' +
+        'text-decoration: underline;' +
+      '}' +
+      '#mustimer-install-modal {' +
+        'position: fixed;' +
+        'inset: 0;' +
+        'background: rgba(0, 0, 0, 0.55);' +
+        'display: flex;' +
+        'align-items: center;' +
+        'justify-content: center;' +
+        'padding: 20px;' +
+        'z-index: 99999;' +
+        'font-family: inherit;' +
+      '}' +
+      '.mustimer-install-card {' +
+        'background: #1e1e24;' +
+        'color: #f4f4f6;' +
+        'max-width: 340px;' +
+        'width: 100%;' +
+        'border-radius: 14px;' +
+        'padding: 20px;' +
+        'box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);' +
+        'text-align: left;' +
+      '}' +
+      '.mustimer-install-card h3 {' +
+        'margin: 0 0 12px;' +
+        'font-size: 16px;' +
+      '}' +
+      '.mustimer-install-card p {' +
+        'margin: 0 0 18px;' +
+        'font-size: 14px;' +
+        'line-height: 1.55;' +
+      '}' +
+      '.mustimer-install-close {' +
+        'width: 100%;' +
+        'padding: 10px;' +
+        'border: none;' +
+        'border-radius: 8px;' +
+        'background: #ffffff;' +
+        'color: #1e1e24;' +
+        'font-weight: 600;' +
+        'font-size: 14px;' +
+        'cursor: pointer;' +
+      '}';
+    document.head.appendChild(style);
+
+    var btn = document.createElement('button');
+    btn.id = 'mustimer-install-btn';
+    btn.type = 'button';
+    btn.innerHTML =
+      '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+        '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>' +
+        '<polyline points="7 10 12 15 17 10"></polyline>' +
+        '<line x1="12" y1="15" x2="12" y2="3"></line>' +
+      '</svg>' +
+      '<span id="mustimer-install-text"></span>';
+    btn.addEventListener('click', handleInstallClick);
+
+    var feedbackFooter = document.getElementById('mustimer-feedback-footer');
+    if (feedbackFooter) {
+      var sep = document.createElement('span');
+      sep.id = 'mustimer-install-sep';
+      sep.setAttribute('aria-hidden', 'true');
+      sep.textContent = '•';
+      feedbackFooter.appendChild(sep);
+      feedbackFooter.appendChild(btn);
+    } else {
+      var fallbackWrap = document.createElement('div');
+      fallbackWrap.style.textAlign = 'center';
+      fallbackWrap.style.padding = '8px 16px 20px';
+      fallbackWrap.appendChild(btn);
+      document.body.appendChild(fallbackWrap);
+    }
+
+    updateInstallLabel();
+    setTimeout(updateInstallLabel, 400);
+
+    document.addEventListener('click', scheduleUpdate, true);
+    document.addEventListener('change', scheduleUpdate, true);
+    window.addEventListener('storage', scheduleUpdate);
+
+    if (typeof MutationObserver !== 'undefined') {
+      new MutationObserver(scheduleUpdate).observe(document.documentElement, {
+        attributes: true,
+        attributeFilter: ['lang']
+      });
+    }
+  }
+
+  function init() {
+    // Aguarda um instante para o rodapé de feedback montar primeiro
+    setTimeout(mountInstallButton, 80);
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', init);
+  } else {
+    init();
+  }
+})();
+</script>
+<!-- === FIM BOTÃO INSTALAR APP (PT / EN / ES / DE / FR / IT) === -->
   
 </body>
 </html>
