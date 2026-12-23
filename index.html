@@ -7912,51 +7912,221 @@
 })();
 </script>
 <!-- === FIM PRESETS DE COMPASSO E RITMOS (MUSTIMER) === -->
-
 <!-- === SWIPE NO GUIA RÁPIDO (MUSTIMER) === -->
 <style>
-  #mtq-card {
-    touch-action: pan-y;
-    overflow-x: hidden;
-  }
-  #mtq-swipe-stage {
-    position: relative;
+  #mtq-overlay {
     overflow: hidden;
   }
-  #mtq-swipe-current,
-  .mtq-swipe-ghost {
+  #mtq-card {
+    background: transparent !important;
+    box-shadow: none !important;
+    padding: 0 !important;
+    border-radius: 0 !important;
+    overflow: visible !important;
+    touch-action: pan-y;
+  }
+  #mtq-close {
+    top: 0 !important;
+    right: 0 !important;
+    background: rgba(255, 255, 255, 0.18) !important;
+    color: #f8fafc !important;
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+    z-index: 12;
+  }
+  #mtq-lang-bar {
+    position: relative;
+    z-index: 10;
+    margin: 0 42px 14px 0 !important;
+  }
+  .mtq-lang-btn {
+    background: rgba(255, 255, 255, 0.16) !important;
+    border-color: rgba(255, 255, 255, 0.28) !important;
+    opacity: 0.78 !important;
+  }
+  .mtq-lang-btn.mtq-lang-active {
+    background: #ffffff !important;
+    border-color: #3b82f6 !important;
+    opacity: 1 !important;
+    box-shadow: 0 0 0 1px #3b82f6 !important;
+  }
+
+  /* Palco do baralho estilo Tinder */
+  #mtq-deck-stage {
+    position: relative;
+    width: 100%;
+    min-height: 240px;
+    overflow: visible;
+  }
+  .mtq-deck-card {
+    position: absolute;
+    inset: 0;
+    background: #ffffff;
+    color: #1e293b;
+    border-radius: 20px;
+    padding: 22px 22px 20px;
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
+    overflow: hidden;
+    box-shadow: 0 22px 45px rgba(0, 0, 0, 0.36), 0 0 0 1px rgba(15, 23, 42, 0.06);
+    transform-origin: 50% 85%;
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
     will-change: transform, opacity;
   }
-  .mtq-swipe-ghost {
-    position: absolute;
-    top: 0;
-    left: 0;
-    width: 100%;
+  #mtq-deck-third {
+    z-index: 1;
     pointer-events: none;
+    background: #e2e8f0;
+    box-shadow: 0 14px 28px rgba(0, 0, 0, 0.25);
+  }
+  #mtq-deck-back {
+    z-index: 2;
+    pointer-events: none;
+  }
+  #mtq-deck-front {
+    z-index: 3;
+    cursor: grab;
+  }
+  #mtq-deck-front:active {
+    cursor: grabbing;
+  }
+  .mtq-deck-dim {
+    position: absolute;
+    inset: 0;
+    border-radius: 20px;
+    background: rgba(15, 23, 42, 0.10);
+    pointer-events: none;
+    will-change: opacity;
+  }
+
+  /* Garante tipografia 100% idêntica no card de baixo (sem pulo na troca) */
+  .mtq-b-badge {
+    font-size: 12px;
+    font-weight: 600;
+    color: #2563eb;
+    letter-spacing: 0.03em;
+    text-transform: uppercase;
+    margin-bottom: 6px;
+  }
+  .mtq-b-title {
+    margin: 0 0 12px 0;
+    font-size: 21px;
+    font-weight: 700;
+    color: #0f172a;
+    line-height: 1.25;
+  }
+  .mtq-b-body {
+    font-size: 15px;
+    line-height: 1.55;
+    color: #334155;
+    min-height: 132px;
+  }
+  .mtq-b-body p {
+    margin: 0 0 10px;
+  }
+  .mtq-b-body p:last-child {
+    margin-bottom: 0;
+  }
+  .mtq-b-body ul {
+    margin: 8px 0 0;
+    padding-left: 18px;
+  }
+  .mtq-b-body li {
+    margin-bottom: 8px;
+  }
+
+  /* Rodapé legível sobre o fundo escuro */
+  #mtq-dots {
+    position: relative;
+    z-index: 10;
+    margin: 30px 0 14px !important;
+  }
+  .mtq-dot {
+    background: rgba(255, 255, 255, 0.35) !important;
+  }
+  .mtq-dot.mtq-active {
+    background: #60a5fa !important;
+  }
+  #mtq-actions {
+    position: relative;
+    z-index: 10;
+  }
+  #mtq-skip {
+    color: rgba(248, 250, 252, 0.82) !important;
+  }
+  #mtq-prev {
+    background: rgba(255, 255, 255, 0.16) !important;
+    color: #f8fafc !important;
+  }
+  #mtq-next {
+    background: #3b82f6 !important;
+    color: #ffffff !important;
   }
 </style>
 
 <script>
 (function () {
-  function initSwipe() {
-    var card = document.getElementById('mtq-card');
+  function initTinderDeck() {
+    var overlay = document.getElementById('mtq-overlay');
+    var cardShell = document.getElementById('mtq-card');
     var badge = document.getElementById('mtq-step-badge');
     var title = document.getElementById('mtq-title');
     var body = document.getElementById('mtq-body');
-    if (!card || !badge || !title || !body || card.dataset.mtqSwipeReady === '1') return;
-    card.dataset.mtqSwipeReady = '1';
+    var langBar = document.getElementById('mtq-lang-bar');
+    var dotsContainer = document.getElementById('mtq-dots');
+    if (!overlay || !cardShell || !badge || !title || !body || cardShell.dataset.mtqSwipeReady === '1') return;
+    cardShell.dataset.mtqSwipeReady = '1';
 
-    // Envolve apenas o conteúdo deslizável em um palco próprio
+    // Monta a pilha de 3 cards (terceiro decorativo + próximo real + atual)
     var stage = document.createElement('div');
-    stage.id = 'mtq-swipe-stage';
-    var current = document.createElement('div');
-    current.id = 'mtq-swipe-current';
+    stage.id = 'mtq-deck-stage';
+
+    var thirdCard = document.createElement('div');
+    thirdCard.id = 'mtq-deck-third';
+    thirdCard.className = 'mtq-deck-card';
+
+    var backCard = document.createElement('div');
+    backCard.id = 'mtq-deck-back';
+    backCard.className = 'mtq-deck-card';
+    var backBadge = document.createElement('div');
+    backBadge.className = 'mtq-b-badge';
+    var backTitle = document.createElement('h2');
+    backTitle.className = 'mtq-b-title';
+    var backBody = document.createElement('div');
+    backBody.className = 'mtq-b-body';
+    var backDim = document.createElement('div');
+    backDim.className = 'mtq-deck-dim';
+    backCard.appendChild(backBadge);
+    backCard.appendChild(backTitle);
+    backCard.appendChild(backBody);
+    backCard.appendChild(backDim);
+
+    var frontCard = document.createElement('div');
+    frontCard.id = 'mtq-deck-front';
+    frontCard.className = 'mtq-deck-card';
 
     badge.parentNode.insertBefore(stage, badge);
-    current.appendChild(badge);
-    current.appendChild(title);
-    current.appendChild(body);
-    stage.appendChild(current);
+    frontCard.appendChild(badge);
+    frontCard.appendChild(title);
+    frontCard.appendChild(body);
+
+    stage.appendChild(thirdCard);
+    stage.appendChild(backCard);
+    stage.appendChild(frontCard);
+
+    var slidesCache = [];
+    var cacheLang = '';
+    var activeIndex = 0;
+    var currentBackIdx = -1;
+    var isSnapshotting = false;
+    var isCommitting = false;
+    var isAnimating = false;
+    var pendingTargetIdx = null;
+    var animTimer = null;
+    var rafId = null;
 
     var LOCK_PX = 6;
     var startX = 0;
@@ -7966,11 +8136,16 @@
     var lastMoveTime = 0;
     var velocity = 0;
     var lastDx = 0;
-    var currentDragX = 0;
+    var dragX = 0;
+    var dragY = 0;
+    var dragRot = 0;
     var isDragging = false;
     var axis = null;
-    var animTimer = null;
-    var rafId = null;
+
+    function getCurrentLang() {
+      if (typeof currentLang !== 'undefined' && currentLang) return String(currentLang);
+      return (document.documentElement.lang || 'pt').slice(0, 2).toLowerCase();
+    }
 
     function getActiveSlideInfo() {
       var dots = document.querySelectorAll('#mtq-dots .mtq-dot');
@@ -7984,7 +8159,121 @@
       return { active: active, total: dots.length, dots: dots };
     }
 
-    function cleanupAnimation() {
+    function setNoTransition() {
+      frontCard.style.transition = 'none';
+      backCard.style.transition = 'none';
+      backDim.style.transition = 'none';
+      thirdCard.style.transition = 'none';
+    }
+
+    function applyBackPose(progress) {
+      // progress: 0 (descansando atrás) -> 1 (ocupando a frente)
+      var p = Math.max(0, Math.min(1, progress));
+      var sc = 0.94 + 0.06 * p;
+      var ty = 12 * (1 - p);
+      backCard.style.transform = 'translate3d(0px, ' + ty.toFixed(2) + 'px, 0px) scale(' + sc.toFixed(4) + ')';
+      backCard.style.opacity = '1';
+      backDim.style.opacity = (1 - p).toFixed(3);
+    }
+
+    function applyThirdPose(progress, visible) {
+      if (!visible) {
+        thirdCard.style.display = 'none';
+        return;
+      }
+      var p = Math.max(0, Math.min(1, progress));
+      var sc = 0.88 + 0.06 * p;
+      var ty = 22 - 10 * p;
+      thirdCard.style.display = 'block';
+      thirdCard.style.transform = 'translate3d(0px, ' + ty.toFixed(2) + 'px, 0px) scale(' + sc.toFixed(4) + ')';
+      thirdCard.style.opacity = (0.72 + 0.28 * p).toFixed(3);
+    }
+
+    function fillBackCard(idx) {
+      if (idx < 0 || idx >= slidesCache.length) {
+        backCard.style.display = 'none';
+        currentBackIdx = -1;
+        return;
+      }
+      if (currentBackIdx !== idx) {
+        var data = slidesCache[idx];
+        backBadge.textContent = data.badge;
+        backTitle.textContent = data.title;
+        backBody.innerHTML = data.body;
+        currentBackIdx = idx;
+      }
+      backCard.style.display = 'flex';
+    }
+
+    function syncDeckVisuals(curIdx, backIdx) {
+      setNoTransition();
+      frontCard.style.transform = 'translate3d(0px, 0px, 0px) rotate(0deg)';
+      frontCard.style.opacity = '1';
+
+      if (backIdx >= 0 && backIdx < slidesCache.length) {
+        fillBackCard(backIdx);
+        applyBackPose(0);
+      } else {
+        backCard.style.display = 'none';
+        currentBackIdx = -1;
+      }
+      applyThirdPose(0, curIdx + 2 < slidesCache.length);
+    }
+
+    function refreshDeckCache() {
+      var info = getActiveSlideInfo();
+      if (info.total === 0 || info.active < 0) return;
+
+      if (isAnimating) finishPendingCommit();
+      isSnapshotting = true;
+      var savedIdx = info.active;
+      var lang = getCurrentLang();
+      var slides = [];
+
+      setNoTransition();
+      var isOpen = overlay.classList.contains('mtq-open');
+      var maxH = 230;
+      if (isOpen) {
+        frontCard.style.position = 'relative';
+        frontCard.style.height = 'auto';
+        backCard.style.display = 'none';
+        thirdCard.style.display = 'none';
+      }
+
+      for (var i = 0; i < info.total; i++) {
+        var curDots = document.querySelectorAll('#mtq-dots .mtq-dot');
+        if (curDots[i]) curDots[i].click();
+        slides.push({
+          badge: badge.textContent,
+          title: title.textContent,
+          body: body.innerHTML
+        });
+        if (isOpen) {
+          var h = Math.ceil(frontCard.offsetHeight);
+          if (h > maxH) maxH = h;
+        }
+      }
+
+      var finalDots = document.querySelectorAll('#mtq-dots .mtq-dot');
+      if (finalDots[savedIdx]) finalDots[savedIdx].click();
+
+      if (isOpen) {
+        frontCard.style.position = '';
+        frontCard.style.height = '';
+        var cappedH = Math.min(maxH + 2, Math.max(230, Math.floor(window.innerHeight * 0.60)));
+        stage.style.height = cappedH + 'px';
+      }
+
+      slidesCache = slides;
+      cacheLang = lang;
+      activeIndex = savedIdx;
+      currentBackIdx = -1;
+      isSnapshotting = false;
+
+      syncDeckVisuals(savedIdx, savedIdx + 1);
+    }
+
+    function finishPendingCommit() {
       if (animTimer) {
         clearTimeout(animTimer);
         animTimer = null;
@@ -7993,95 +8282,117 @@
         cancelAnimationFrame(rafId);
         rafId = null;
       }
-      var ghosts = stage.querySelectorAll('.mtq-swipe-ghost');
-      ghosts.forEach(function (g) { g.remove(); });
-      current.style.transition = 'none';
-      current.style.transform = '';
-      current.style.opacity = '';
+      if (pendingTargetIdx === null) {
+        isAnimating = false;
+        return;
+      }
+
+      var targetIdx = pendingTargetIdx;
+      pendingTargetIdx = null;
+      isCommitting = true;
+
+      setNoTransition();
+      var dots = document.querySelectorAll('#mtq-dots .mtq-dot');
+      if (dots[targetIdx]) dots[targetIdx].click();
+
+      activeIndex = targetIdx;
+      syncDeckVisuals(targetIdx, targetIdx + 1);
+
+      void stage.offsetWidth;
+      isCommitting = false;
+      isAnimating = false;
     }
 
     function snapBack() {
-      current.style.transition = 'transform 220ms cubic-bezier(0.22, 1, 0.36, 1), opacity 200ms ease-out';
-      current.style.transform = 'translateX(0px)';
-      current.style.opacity = '1';
-      animTimer = setTimeout(cleanupAnimation, 235);
+      isAnimating = true;
+      pendingTargetIdx = null;
+
+      var ease = 'cubic-bezier(0.22, 1, 0.36, 1)';
+      frontCard.style.transition = 'transform 260ms ' + ease + ', opacity 220ms ease-out';
+      backCard.style.transition = 'transform 260ms ' + ease + ', opacity 220ms ease-out';
+      backDim.style.transition = 'opacity 260ms ease-out';
+      thirdCard.style.transition = 'transform 260ms ' + ease + ', opacity 220ms ease-out';
+
+      frontCard.style.transform = 'translate3d(0px, 0px, 0px) rotate(0deg)';
+      frontCard.style.opacity = '1';
+      if (currentBackIdx !== -1) applyBackPose(0);
+      applyThirdPose(0, activeIndex + 2 < slidesCache.length);
+
+      animTimer = setTimeout(function () {
+        animTimer = null;
+        isAnimating = false;
+        syncDeckVisuals(activeIndex, activeIndex + 1);
+      }, 275);
     }
 
-    function animateToSlide(direction, dragX, vel) {
-      var info = getActiveSlideInfo();
-      var targetIdx = info.active + direction;
-      if (info.active === -1 || targetIdx < 0 || targetIdx >= info.total) {
+    function animateCommit(direction, vel) {
+      var targetIdx = activeIndex + direction;
+      if (targetIdx < 0 || targetIdx >= slidesCache.length) {
         snapBack();
         return;
       }
 
-      var stageW = stage.offsetWidth || 340;
+      isAnimating = true;
+      pendingTargetIdx = targetIdx;
 
-      // 1. Cria cópia visual do slide atual exatamente onde o dedo soltou
-      var ghost = current.cloneNode(true);
-      ghost.removeAttribute('id');
-      ghost.querySelectorAll('[id]').forEach(function (el) {
-        el.removeAttribute('id');
-      });
-      ghost.className = 'mtq-swipe-ghost';
-      ghost.style.transition = 'none';
-      ghost.style.transform = 'translateX(' + dragX + 'px)';
-      ghost.style.opacity = '1';
-      stage.appendChild(ghost);
+      fillBackCard(targetIdx);
+      if (Math.abs(dragX) < 2) {
+        applyBackPose(0);
+        applyThirdPose(0, activeIndex + 2 < slidesCache.length);
+        void stage.offsetWidth;
+      }
 
-      // 2. Troca imediatamente o conteúdo para o próximo slide (sem delay)
-      var btn = info.dots[targetIdx];
-      if (btn) btn.click();
+      var stageW = stage.offsetWidth || 350;
+      var sign = direction > 0 ? -1 : 1;
+      var outX = sign * (stageW + 140);
+      var outY = 28;
+      var outRot = sign * 15;
 
-      // 3. Posiciona o novo slide colado logo atrás do anterior
-      var inStart = direction > 0
-        ? Math.max(60, stageW + dragX)
-        : Math.min(-60, -stageW + dragX);
-      var outEnd = direction > 0 ? -stageW : stageW;
-
-      current.style.transition = 'none';
-      current.style.transform = 'translateX(' + inStart + 'px)';
-      current.style.opacity = '0.45';
-
-      // Garante a posição inicial antes de disparar o movimento simultâneo
-      void stage.offsetWidth;
-
-      var speed = Math.min(1.5, Math.abs(vel || 0));
-      var durMs = Math.round(240 - speed * 50); // ~165ms a 240ms
-      var easing = 'cubic-bezier(0.22, 1, 0.36, 1)';
-      var trans = 'transform ' + durMs + 'ms ' + easing + ', opacity ' + durMs + 'ms ease-out';
+      var speed = Math.min(1.6, Math.abs(vel || 0));
+      var durMs = Math.round(310 - speed * 55); // ~220ms a 310ms
+      var ease = 'cubic-bezier(0.22, 1, 0.36, 1)';
+      var hasThirdNext = activeIndex + 2 < slidesCache.length;
 
       rafId = requestAnimationFrame(function () {
         rafId = null;
-        ghost.style.transition = trans;
-        ghost.style.transform = 'translateX(' + outEnd + 'px)';
-        ghost.style.opacity = '0';
+        frontCard.style.transition = 'transform ' + durMs + 'ms ' + ease + ', opacity ' + durMs + 'ms ease-out';
+        backCard.style.transition = 'transform ' + durMs + 'ms ' + ease + ', opacity ' + durMs + 'ms ease-out';
+        backDim.style.transition = 'opacity ' + durMs + 'ms ease-out';
+        thirdCard.style.transition = 'transform ' + durMs + 'ms ' + ease + ', opacity ' + durMs + 'ms ease-out';
 
-        current.style.transition = trans;
-        current.style.transform = 'translateX(0px)';
-        current.style.opacity = '1';
+        frontCard.style.transform = 'translate3d(' + outX + 'px, ' + outY + 'px, 0px) rotate(' + outRot + 'deg)';
+        frontCard.style.opacity = '0.94';
+
+        applyBackPose(1);
+        applyThirdPose(1, hasThirdNext);
       });
 
-      animTimer = setTimeout(cleanupAnimation, durMs + 45);
+      animTimer = setTimeout(finishPendingCommit, durMs + 30);
     }
 
-    card.addEventListener('touchstart', function (e) {
+    // Gestos de toque no card da frente
+    frontCard.addEventListener('touchstart', function (e) {
       if (!e.touches || e.touches.length !== 1) return;
-      if (e.target && e.target.closest('button, a, input, select, #mtq-lang-bar')) return;
+      if (slidesCache.length === 0 || cacheLang !== getCurrentLang()) {
+        refreshDeckCache();
+      }
+      if (isAnimating) finishPendingCommit();
 
-      cleanupAnimation();
+      setNoTransition();
       var x = e.touches[0].clientX;
       startX = prevX = x;
       startY = e.touches[0].clientY;
       prevTime = lastMoveTime = Date.now();
       velocity = 0;
       lastDx = 0;
-      currentDragX = 0;
+      dragX = 0;
+      dragY = 0;
+      dragRot = 0;
       isDragging = true;
       axis = null;
     }, { passive: true });
 
-    card.addEventListener('touchmove', function (e) {
+    frontCard.addEventListener('touchmove', function (e) {
       if (!isDragging || !e.touches || e.touches.length !== 1) return;
 
       var curX = e.touches[0].clientX;
@@ -8112,61 +8423,148 @@
       lastMoveTime = now;
       lastDx = dx;
 
-      var info = getActiveSlideInfo();
-      var atStart = info.active === 0 && dx > 0;
-      var atEnd = info.active === info.total - 1 && dx < 0;
-      currentDragX = (atStart || atEnd) ? dx * 0.25 : dx;
+      var dir = dx < 0 ? 1 : -1;
+      var targetIdx = activeIndex + dir;
+      var hasTarget = targetIdx >= 0 && targetIdx < slidesCache.length;
+      var stageW = stage.offsetWidth || 350;
 
-      current.style.transition = 'none';
-      current.style.transform = 'translateX(' + currentDragX + 'px)';
+      if (hasTarget) {
+        dragX = dx;
+        dragY = Math.min(26, Math.abs(dx) * 0.06);
+        dragRot = Math.max(-14, Math.min(14, dx * 0.042));
+
+        fillBackCard(targetIdx);
+        var progress = Math.min(1, Math.abs(dx) / (stageW * 0.58));
+        applyBackPose(progress);
+        applyThirdPose(progress, activeIndex + 2 < slidesCache.length);
+      } else {
+        // Resistência elástica no 1º e no último card
+        dragX = dx * 0.25;
+        dragY = 0;
+        dragRot = Math.max(-4, Math.min(4, dx * 0.014));
+        if (activeIndex + 1 < slidesCache.length) {
+          fillBackCard(activeIndex + 1);
+          applyBackPose(0);
+        }
+      }
+
+      frontCard.style.transform =
+        'translate3d(' + dragX.toFixed(1) + 'px, ' + dragY.toFixed(1) + 'px, 0px) rotate(' + dragRot.toFixed(2) + 'deg)';
     }, { passive: false });
 
     function finishTouch() {
       if (!isDragging) return;
       var dx = lastDx;
-      var dragX = currentDragX;
       var wasHorizontal = axis === 'x';
-      var vel = (Date.now() - lastMoveTime > 90) ? 0 : velocity;
+      var vel = (Date.now() - lastMoveTime > 95) ? 0 : velocity;
 
       isDragging = false;
       axis = null;
       lastDx = 0;
-      currentDragX = 0;
 
       if (!wasHorizontal) return;
 
-      var stageW = stage.offsetWidth || 340;
-      var distThreshold = Math.min(60, stageW * 0.2);
-      var isFastLeft = vel <= -0.28 && dx <= -18;
-      var isFastRight = vel >= 0.28 && dx >= 18;
+      var stageW = stage.offsetWidth || 350;
+      var threshold = Math.min(82, stageW * 0.24);
+      var fastLeft = vel <= -0.30 && dx <= -22;
+      var fastRight = vel >= 0.30 && dx >= 22;
 
-      if (dx <= -distThreshold || isFastLeft) {
-        animateToSlide(1, dragX, vel);
-      } else if (dx >= distThreshold || isFastRight) {
-        animateToSlide(-1, dragX, vel);
+      if ((dx <= -threshold || fastLeft) && activeIndex < slidesCache.length - 1) {
+        animateCommit(1, vel);
+      } else if ((dx >= threshold || fastRight) && activeIndex > 0) {
+        animateCommit(-1, vel);
       } else {
         snapBack();
       }
+      dragX = 0;
+      dragY = 0;
+      dragRot = 0;
     }
 
-    function cancelTouch() {
+    frontCard.addEventListener('touchend', finishTouch, { passive: true });
+    frontCard.addEventListener('touchcancel', function () {
       if (!isDragging) return;
       var wasHorizontal = axis === 'x';
       isDragging = false;
       axis = null;
       lastDx = 0;
-      currentDragX = 0;
+      dragX = 0;
+      dragY = 0;
+      dragRot = 0;
       if (wasHorizontal) snapBack();
+    }, { passive: true });
+
+    // Anima também os cliques nos botões Próximo / Anterior
+    document.addEventListener('click', function (e) {
+      if (!e.isTrusted || isSnapshotting || !overlay.classList.contains('mtq-open')) return;
+      var nextHit = e.target && e.target.closest('#mtq-next');
+      var prevHit = e.target && e.target.closest('#mtq-prev');
+      if (!nextHit && !prevHit) return;
+
+      if (slidesCache.length === 0 || cacheLang !== getCurrentLang()) refreshDeckCache();
+      if (isAnimating) finishPendingCommit();
+
+      if (nextHit && activeIndex < slidesCache.length - 1) {
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        dragX = 0;
+        animateCommit(1, 0.55);
+      } else if (prevHit && activeIndex > 0) {
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        dragX = 0;
+        animateCommit(-1, 0.55);
+      }
+    }, true);
+
+    // Atualiza o cache quando trocar idioma dentro do tutorial
+    if (langBar) {
+      langBar.addEventListener('click', function () {
+        if (!overlay.classList.contains('mtq-open')) return;
+        refreshDeckCache();
+      });
     }
 
-    card.addEventListener('touchend', finishTouch, { passive: true });
-    card.addEventListener('touchcancel', cancelTouch, { passive: true });
+    // Mantém o baralho sincronizado quando clicar direto nas bolinhas ou abrir o guia
+    if (dotsContainer && typeof MutationObserver !== 'undefined') {
+      new MutationObserver(function () {
+        if (isSnapshotting || isCommitting) return;
+        if (slidesCache.length === 0 || cacheLang !== getCurrentLang()) {
+          if (overlay.classList.contains('mtq-open')) refreshDeckCache();
+          return;
+        }
+        var info = getActiveSlideInfo();
+        if (info.active >= 0) {
+          activeIndex = info.active;
+          syncDeckVisuals(info.active, info.active + 1);
+        }
+      }).observe(dotsContainer, { childList: true });
+    }
+
+    if (typeof MutationObserver !== 'undefined') {
+      new MutationObserver(function () {
+        if (overlay.classList.contains('mtq-open')) {
+          refreshDeckCache();
+        }
+      }).observe(overlay, { attributes: true, attributeFilter: ['class'] });
+    }
+
+    var resizeTimer = null;
+    window.addEventListener('resize', function () {
+      if (!overlay.classList.contains('mtq-open')) return;
+      clearTimeout(resizeTimer);
+      resizeTimer = setTimeout(refreshDeckCache, 120);
+    });
+
+    if (overlay.classList.contains('mtq-open')) {
+      refreshDeckCache();
+    }
   }
 
   if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', initSwipe);
+    document.addEventListener('DOMContentLoaded', initTinderDeck);
   } else {
-    initSwipe();
+    initTinderDeck();
   }
 })();
 </script>
