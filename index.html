@@ -8345,8 +8345,8 @@
       var stageW = stage.offsetWidth || 350;
       var sign = direction > 0 ? -1 : 1;
       var outX = sign * (stageW + 140);
-      var outY = 28;
-      var outRot = sign * 15;
+      var outY = 10;
+      var outRot = sign * 5;
 
       var speed = Math.min(1.6, Math.abs(vel || 0));
       var durMs = Math.round(310 - speed * 55); // ~220ms a 310ms
@@ -8430,8 +8430,8 @@
 
       if (hasTarget) {
         dragX = dx;
-        dragY = Math.min(26, Math.abs(dx) * 0.06);
-        dragRot = Math.max(-14, Math.min(14, dx * 0.042));
+        dragY = Math.min(10, Math.abs(dx) * 0.025);
+        dragRot = Math.max(-5, Math.min(5, dx * 0.016));
 
         fillBackCard(targetIdx);
         var progress = Math.min(1, Math.abs(dx) / (stageW * 0.58));
@@ -8441,7 +8441,7 @@
         // Resistência elástica no 1º e no último card
         dragX = dx * 0.25;
         dragY = 0;
-        dragRot = Math.max(-4, Math.min(4, dx * 0.014));
+        dragRot = Math.max(-2, Math.min(2, dx * 0.007));
         if (activeIndex + 1 < slidesCache.length) {
           fillBackCard(activeIndex + 1);
           applyBackPose(0);
