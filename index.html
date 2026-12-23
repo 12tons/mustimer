@@ -8569,6 +8569,148 @@
 })();
 </script>
 <!-- === FIM SWIPE NO GUIA RÁPIDO (MUSTIMER) === -->
+
+<!-- === METRÔNOMO ATÉ 400 BPM (MUSTIMER) === -->
+<script>
+(function () {
+  var MAX_BPM = 400;
+
+  function applyMax400() {
+    var ids = [
+      'metroBpmMain',
+      'metroBpmChallenge',
+      'mtaBpmSliderMain',
+      'mtaBpmSliderChal',
+      'mtaSessionBpmSlider'
+    ];
+    ids.forEach(function (id) {
+      var el = document.getElementById(id);
+      if (el) el.max = String(MAX_BPM);
+    });
+
+    // Sincroniza digitação acima de 300 com os sliders do setup
+    [
+      ['metroBpmMain', 'mtaBpmSliderMain', 80],
+      ['metroBpmChallenge', 'mtaBpmSliderChal', 100]
+    ].forEach(function (pair) {
+      var inp = document.getElementById(pair[0]);
+      var sld = document.getElementById(pair[1]);
+      if (!inp || !sld || inp.dataset.bpm400Ready === '1') return;
+      inp.dataset.bpm400Ready = '1';
+      inp.addEventListener('input', function () {
+        var v = clampNumber(parseInt(inp.value, 10), 20, MAX_BPM, pair[2]);
+        sld.value = String(v);
+      });
+    });
+
+    // Libera o slider da sessão ativa até 400 BPM
+    var sSlider = document.getElementById('mtaSessionBpmSlider');
+    if (sSlider && sSlider.dataset.bpm400Ready !== '1') {
+      sSlider.dataset.bpm400Ready = '1';
+      sSlider.addEventListener('input', function () {
+        var val = clampNumber(parseInt(sSlider.value, 10), 20, MAX_BPM, 80);
+        if (getActiveStudyTopic() === 'challenge') {
+          state.metroBpmChallenge = val;
+          var ci = document.getElementById('metroBpmChallenge');
+          var cs = document.getElementById('mtaBpmSliderChal');
+          if (ci) ci.value = val;
+          if (cs) cs.value = String(val);
+        } else {
+          state.metroBpmMain = val;
+          var mi = document.getElementById('metroBpmMain');
+          var ms = document.getElementById('mtaBpmSliderMain');
+          if (mi) mi.value = val;
+          if (ms) ms.value = String(val);
+        }
+        renderMetroPanel();
+        renderRepPanel();
+      });
+    }
+  }
+
+  // Libera botões -5 / -1 / +1 / +5 até 400 BPM
+  window.adjustBpm = function (delta) {
+    if (getActiveStudyTopic() === 'challenge') {
+      state.metroBpmChallenge = clampNumber(state.metroBpmChallenge + delta, 20, MAX_BPM, 100);
+      var ci = document.getElementById('metroBpmChallenge');
+      var cs = document.getElementById('mtaBpmSliderChal');
+      if (ci) ci.value = state.metroBpmChallenge;
+      if (cs) cs.value = String(state.metroBpmChallenge);
+    } else {
+      state.metroBpmMain = clampNumber(state.metroBpmMain + delta, 20, MAX_BPM, 80);
+      var mi = document.getElementById('metroBpmMain');
+      var ms = document.getElementById('mtaBpmSliderMain');
+      if (mi) mi.value = state.metroBpmMain;
+      if (ms) ms.value = String(state.metroBpmMain);
+    }
+    renderMetroPanel();
+    renderRepPanel();
+  };
+
+  // Libera o botão de testar som até 400 BPM
+  window.previewMetronome = function () {
+    initAudio();
+    if (!audioCtx) return;
+    var bpm = clampNumber(parseInt(document.getElementById('metroBpmMain').value, 10), 20, MAX_BPM, 80);
+    var sound = document.getElementById('metroSound').value;
+    var vol = clampNumber(parseFloat(document.getElementById('metroVol').value), 0.1, 1.0, 0.7);
+    var now = audioCtx.currentTime + 0.02;
+    var gap = clampNumber(60.0 / bpm, 0.15, 0.55, 0.42);
+    scheduleMetroClick(now, 'accent', sound, vol);
+    scheduleMetroClick(now + gap, 'medium', sound, vol);
+    scheduleMetroClick(now + gap * 2, 'beat', sound, vol);
+  };
+
+  // Preserva BPM acima de 300 ao iniciar a sessão
+  var origStart = window.startSession;
+  if (typeof origStart === 'function') {
+    window.startSession = function () {
+      var mEl = document.getElementById('metroBpmMain');
+      var cEl = document.getElementById('metroBpmChallenge');
+      var rawMain = mEl ? parseInt(mEl.value, 10) : NaN;
+      var rawChal = cEl ? parseInt(cEl.value, 10) : NaN;
+
+      var r = origStart.apply(this, arguments);
+      var changed = false;
+
+      if (!isNaN(rawMain)) {
+        var fixedMain = clampNumber(rawMain, 20, MAX_BPM, 80);
+        if (fixedMain !== state.metroBpmMain) {
+          state.metroBpmMain = fixedMain;
+          if (mEl) mEl.value = fixedMain;
+          var sm = document.getElementById('mtaBpmSliderMain');
+          if (sm) sm.value = String(fixedMain);
+          changed = true;
+        }
+      }
+      if (!isNaN(rawChal)) {
+        var fixedChal = clampNumber(rawChal, 20, MAX_BPM, 100);
+        if (fixedChal !== state.metroBpmChallenge) {
+          state.metroBpmChallenge = fixedChal;
+          if (cEl) cEl.value = fixedChal;
+          var sc = document.getElementById('mtaBpmSliderChal');
+          if (sc) sc.value = String(fixedChal);
+          changed = true;
+        }
+      }
+
+      if (changed) {
+        if (typeof syncMetronome === 'function') syncMetronome(true);
+        if (typeof renderMetroPanel === 'function') renderMetroPanel();
+        if (typeof renderRepPanel === 'function') renderRepPanel();
+      }
+      return r;
+    };
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', applyMax400);
+  } else {
+    applyMax400();
+  }
+})();
+</script>
+<!-- === FIM METRÔNOMO ATÉ 400 BPM (MUSTIMER) === -->
   
 </body>
 </html>
