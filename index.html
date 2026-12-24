@@ -8711,6 +8711,260 @@
 })();
 </script>
 <!-- === FIM METRÔNOMO ATÉ 400 BPM (MUSTIMER) === -->
+
+<!-- === TAP TEMPO NOS METRÔNOMOS (MUSTIMER) === -->
+<style>
+  .mt-tap-wrap {
+    display: flex;
+    justify-content: flex-start;
+    margin: 6px 0 4px;
+    grid-column: 1 / -1;
+  }
+  .mt-tap-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    min-height: 36px;
+    padding: 6px 14px;
+    border-radius: 999px;
+    border: 1px solid rgba(37, 99, 235, 0.35);
+    background: rgba(37, 99, 235, 0.10);
+    color: inherit;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0.01em;
+    cursor: pointer;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
+    transition: transform 0.08s ease, background 0.14s ease, border-color 0.14s ease;
+  }
+  .mt-tap-btn:hover {
+    background: rgba(37, 99, 235, 0.18);
+    border-color: rgba(37, 99, 235, 0.55);
+  }
+  .mt-tap-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #2563eb;
+    opacity: 0.65;
+    transition: transform 0.08s ease, opacity 0.12s ease;
+  }
+  .mt-tap-btn.mt-tap-pulse {
+    transform: scale(0.95);
+    background: rgba(37, 99, 235, 0.28);
+    border-color: #2563eb;
+  }
+  .mt-tap-btn.mt-tap-pulse .mt-tap-dot {
+    transform: scale(1.45);
+    opacity: 1;
+  }
+</style>
+
+<script>
+(function () {
+  var MIN_BPM = 20;
+  var MAX_BPM = 400;
+  var RESET_MS = 3100;
+  var DEBOUNCE_MS = 85;
+  var MAX_TAPS = 6;
+
+  var TAP_HINTS = {
+    pt: 'Toque no pulso da música para definir o BPM',
+    en: 'Tap along to the beat to set the BPM',
+    es: 'Toca al pulso de la música para ajustar el BPM',
+    de: 'Im Takt tippen, um das Tempo (BPM) einzustellen',
+    fr: 'Tapez au tempo pour régler le BPM',
+    it: 'Tocca a tempo per impostare i BPM'
+  };
+
+  function getLang() {
+    if (typeof currentLang !== 'undefined' && TAP_HINTS[currentLang]) return currentLang;
+    var docLang = (document.documentElement.lang || '').toLowerCase().slice(0, 2);
+    return TAP_HINTS[docLang] ? docLang : 'pt';
+  }
+
+  function applyBpm(topic, bpm, fromSession) {
+    var isChal = topic === 'challenge';
+    var inp = document.getElementById(isChal ? 'metroBpmChallenge' : 'metroBpmMain');
+    var sld = document.getElementById(isChal ? 'mtaBpmSliderChal' : 'mtaBpmSliderMain');
+
+    if (inp) {
+      inp.value = String(bpm);
+      inp.dispatchEvent(new Event('input', { bubbles: true }));
+      inp.dispatchEvent(new Event('change', { bubbles: true }));
+      inp.value = String(bpm);
+    }
+    if (sld) {
+      sld.value = String(bpm);
+    }
+    if (typeof state !== 'undefined' && state) {
+      if (isChal) state.metroBpmChallenge = bpm;
+      else state.metroBpmMain = bpm;
+    }
+    if (fromSession) {
+      var sSld = document.getElementById('mtaSessionBpmSlider');
+      if (sSld) sSld.value = String(bpm);
+      if (typeof renderMetroPanel === 'function') renderMetroPanel();
+      if (typeof renderRepPanel === 'function') renderRepPanel();
+    }
+  }
+
+  function createTapButton(mode) {
+    var btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'mt-tap-btn';
+
+    var dot = document.createElement('span');
+    dot.className = 'mt-tap-dot';
+    dot.setAttribute('aria-hidden', 'true');
+
+    var labelEl = document.createElement('span');
+    labelEl.textContent = 'Tap Tempo';
+
+    btn.appendChild(dot);
+    btn.appendChild(labelEl);
+
+    var hint = TAP_HINTS[getLang()] || TAP_HINTS.pt;
+    btn.title = hint;
+    btn.setAttribute('aria-label', 'Tap Tempo - ' + hint);
+
+    var taps = [];
+    var resetTimer = null;
+    var pulseTimer = null;
+    var lastTopic = null;
+
+    function registerTap() {
+      var now = (typeof performance !== 'undefined' && performance.now)
+        ? performance.now()
+        : Date.now();
+
+      var curTopic = mode === 'session'
+        ? ((typeof getActiveStudyTopic === 'function' && getActiveStudyTopic() === 'challenge') ? 'challenge' : 'main')
+        : mode;
+
+      if (lastTopic && lastTopic !== curTopic) {
+        taps = [];
+      }
+      lastTopic = curTopic;
+
+      if (taps.length > 0) {
+        var dt = now - taps[taps.length - 1];
+        if (dt < DEBOUNCE_MS) return;
+        if (dt > RESET_MS) {
+          taps = [];
+        } else if (taps.length >= 2) {
+          var prevDt = taps[taps.length - 1] - taps[taps.length - 2];
+          if (prevDt > 0 && Math.abs(dt - prevDt) / prevDt > 0.45) {
+            taps = [taps[taps.length - 1]];
+          }
+        }
+      }
+
+      taps.push(now);
+      if (taps.length > MAX_TAPS) taps.shift();
+
+      btn.classList.remove('mt-tap-pulse');
+      void btn.offsetWidth;
+      btn.classList.add('mt-tap-pulse');
+      clearTimeout(pulseTimer);
+      pulseTimer = setTimeout(function () {
+        btn.classList.remove('mt-tap-pulse');
+      }, 120);
+
+      if (taps.length >= 2) {
+        var avgMs = (taps[taps.length - 1] - taps[0]) / (taps.length - 1);
+        var bpm = Math.round(60000 / avgMs);
+        bpm = Math.max(MIN_BPM, Math.min(MAX_BPM, bpm));
+        applyBpm(curTopic, bpm, mode === 'session');
+        labelEl.textContent = 'Tap \u2022 ' + bpm + ' BPM';
+      } else {
+        labelEl.textContent = 'Tap...';
+      }
+
+      clearTimeout(resetTimer);
+      resetTimer = setTimeout(function () {
+        taps = [];
+        labelEl.textContent = 'Tap Tempo';
+      }, RESET_MS);
+    }
+
+    btn.addEventListener('pointerdown', function (e) {
+      if (e.pointerType === 'mouse' && e.button !== 0) return;
+      e.preventDefault();
+      registerTap();
+    });
+
+    btn.addEventListener('keydown', function (e) {
+      if (e.key === ' ' || e.key === 'Enter') {
+        e.preventDefault();
+        registerTap();
+      }
+    });
+
+    return btn;
+  }
+
+  function mountTap(sliderId, fallbackInputId, mode) {
+    var anchor = document.getElementById(sliderId) || document.getElementById(fallbackInputId);
+    if (!anchor || anchor.dataset.mtTapReady === '1') return;
+    anchor.dataset.mtTapReady = '1';
+
+    var wrap = document.createElement('div');
+    wrap.className = 'mt-tap-wrap';
+    wrap.appendChild(createTapButton(mode));
+
+    var parent = anchor.parentElement;
+    var style = parent ? window.getComputedStyle(parent) : null;
+    var isFlexRow = style &&
+      style.display.indexOf('flex') !== -1 &&
+      style.flexDirection.indexOf('row') === 0;
+
+    if (isFlexRow && parent && parent.parentElement && parent.children.length <= 4) {
+      parent.insertAdjacentElement('afterend', wrap);
+    } else {
+      anchor.insertAdjacentElement('afterend', wrap);
+    }
+  }
+
+  function syncHints() {
+    var hint = TAP_HINTS[getLang()] || TAP_HINTS.pt;
+    document.querySelectorAll('.mt-tap-btn').forEach(function (btn) {
+      btn.title = hint;
+      btn.setAttribute('aria-label', 'Tap Tempo - ' + hint);
+    });
+  }
+
+  function initTapTempo() {
+    mountTap('mtaBpmSliderMain', 'metroBpmMain', 'main');
+    mountTap('mtaBpmSliderChal', 'metroBpmChallenge', 'challenge');
+    mountTap('mtaSessionBpmSlider', null, 'session');
+    syncHints();
+  }
+
+  if (typeof MutationObserver !== 'undefined') {
+    new MutationObserver(syncHints).observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ['lang']
+    });
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', function () {
+      initTapTempo();
+      setTimeout(initTapTempo, 150);
+    });
+  } else {
+    initTapTempo();
+    setTimeout(initTapTempo, 150);
+  }
+})();
+</script>
+<!-- === FIM TAP TEMPO NOS METRÔNOMOS (MUSTIMER) === -->
   
 </body>
 </html>
