@@ -8768,6 +8768,7 @@
     opacity: 1;
   }
 </style>
+
 <script>
 (function () {
   var MIN_BPM = 20;
@@ -8796,24 +8797,31 @@
     var inp = document.getElementById(isChal ? 'metroBpmChallenge' : 'metroBpmMain');
     var sld = document.getElementById(isChal ? 'mtaBpmSliderChal' : 'mtaBpmSliderMain');
 
-    if (inp) {
-      inp.value = String(bpm);
-      inp.dispatchEvent(new Event('input', { bubbles: true }));
-      inp.dispatchEvent(new Event('change', { bubbles: true }));
-      inp.value = String(bpm);
-    }
-    if (sld) {
-      sld.value = String(bpm);
-    }
     if (typeof state !== 'undefined' && state) {
       if (isChal) state.metroBpmChallenge = bpm;
       else state.metroBpmMain = bpm;
     }
+
+    if (inp) {
+      inp.value = String(bpm);
+      try {
+        inp.dispatchEvent(new Event('input', { bubbles: true }));
+        inp.dispatchEvent(new Event('change', { bubbles: true }));
+      } catch (e) {}
+      inp.value = String(bpm);
+    }
+
+    if (sld) {
+      sld.value = String(bpm);
+    }
+
     if (fromSession) {
       var sSld = document.getElementById('mtaSessionBpmSlider');
       if (sSld) sSld.value = String(bpm);
-      if (typeof renderMetroPanel === 'function') renderMetroPanel();
-      if (typeof renderRepPanel === 'function') renderRepPanel();
+      try {
+        if (typeof renderMetroPanel === 'function') renderMetroPanel();
+        if (typeof renderRepPanel === 'function') renderRepPanel();
+      } catch (e) {}
     }
   }
 
@@ -8821,6 +8829,7 @@
     var btn = document.createElement('button');
     btn.type = 'button';
     btn.className = 'mt-tap-btn';
+    btn.setAttribute('data-mt-tap-mode', mode);
 
     var dot = document.createElement('span');
     dot.className = 'mt-tap-dot';
@@ -8884,15 +8893,11 @@
         var bpm = Math.round(60000 / avgMs);
         bpm = Math.max(MIN_BPM, Math.min(MAX_BPM, bpm));
         applyBpm(curTopic, bpm, mode === 'session');
-        labelEl.textContent = 'Tap \u2022 ' + bpm + ' BPM';
-      } else {
-        labelEl.textContent = 'Tap...';
       }
 
       clearTimeout(resetTimer);
       resetTimer = setTimeout(function () {
         taps = [];
-        labelEl.textContent = 'Tap Tempo';
       }, RESET_MS);
     }
 
@@ -8913,9 +8918,9 @@
   }
 
   function mountTap(sliderId, fallbackInputId, mode) {
+    if (document.querySelector('.mt-tap-btn[data-mt-tap-mode="' + mode + '"]')) return;
     var anchor = document.getElementById(sliderId) || document.getElementById(fallbackInputId);
-    if (!anchor || anchor.dataset.mtTapReady === '1') return;
-    anchor.dataset.mtTapReady = '1';
+    if (!anchor) return;
 
     var wrap = document.createElement('div');
     wrap.className = 'mt-tap-wrap';
