@@ -1224,6 +1224,12 @@
 
     <!-- ABA 1: CONFIGURAÇÃO DO TIMER -->
     <div id="setupView">
+      <div id="recoverCard" class="card hidden" role="status" style="margin-bottom: 14px;">
+        <h2 data-i18n="recoverTitle">Sessão interrompida</h2>
+        <p id="recoverDesc" style="margin: 8px 0 14px; line-height: 1.5;"></p>
+        <button type="button" class="btn-primary" data-i18n="recoverResume" onclick="resumeInterruptedSession()">Continuar sessão</button>
+        <button type="button" class="btn-secondary" style="width: 100%; margin-top: 10px;" data-i18n="recoverSave" onclick="saveInterruptedSession()">Encerrar e salvar no histórico</button>
+      </div>
       <div class="card" style="margin-bottom: 14px;">
         <div class="section-title" data-i18n="presetsTitle">Presets Rápidos</div>
         <div class="presets">
@@ -2477,7 +2483,21 @@
       }
     };
 
+    const RECOVER_TEXTS = {
+      pt: ['Sessão interrompida', 'O app fechou no meio de uma sessão. Tempo estudado: {time}. Repetições: {reps}.', 'Continuar sessão', 'Encerrar e salvar no histórico'],
+      en: ['Interrupted session', 'The app closed in the middle of a session. Time studied: {time}. Repetitions: {reps}.', 'Resume session', 'End and save to history'],
+      es: ['Sesión interrumpida', 'La app se cerró en medio de una sesión. Tiempo estudiado: {time}. Repeticiones: {reps}.', 'Continuar sesión', 'Terminar y guardar en el historial'],
+      de: ['Unterbrochene Sitzung', 'Die App wurde während einer Sitzung geschlossen. Übungszeit: {time}. Wiederholungen: {reps}.', 'Sitzung fortsetzen', 'Beenden und im Verlauf speichern'],
+      fr: ['Séance interrompue', "L'app s'est fermée au milieu d'une séance. Temps étudié : {time}. Répétitions : {reps}.", 'Reprendre la séance', "Terminer et enregistrer dans l'historique"],
+      it: ['Sessione interrotta', "L'app si è chiusa durante una sessione. Tempo di studio: {time}. Ripetizioni: {reps}.", 'Riprendi sessione', 'Termina e salva nella cronologia']
+    };
+    Object.keys(RECOVER_TEXTS).forEach(l => {
+      const x = RECOVER_TEXTS[l];
+      Object.assign(translations[l], { recoverTitle: x[0], recoverDesc: x[1], recoverResume: x[2], recoverSave: x[3] });
+    });
+
     const STORAGE_KEYS = {
+      activeSession: 'mustimer_active_session_v1',
       lang: 'mustimer_lang',
       items: 'mustimer_items_v1',
       sessions: 'mustimer_sessions_v1',
@@ -2711,6 +2731,7 @@
         btn.classList.toggle('active', btn.dataset.lang === lang);
       });
 
+      renderRecoverCard();
       document.querySelectorAll('[data-i18n]').forEach(el => {
         el.textContent = t(el.dataset.i18n);
       });
@@ -2786,6 +2807,10 @@
     }
 
     function playSound(soundType) {
+      if (catchingUp) {
+        catchUpSound = soundType;
+        return;
+      }
       initAudio();
       if (!audioCtx) return;
       const now = audioCtx.currentTime;
@@ -3245,18 +3270,21 @@
         bpm,
         elapsedSec: state.elapsedSec
       });
+      saveActiveSession();
       renderRepPanel();
     }
 
     function undoRep() {
       if (state.repLog.length === 0) return;
       state.repLog.pop();
+      saveActiveSession();
       renderRepPanel();
     }
 
     function resetReps() {
       if (state.repLog.length === 0) return;
       state.repLog = [];
+      saveActiveSession();
       renderRepPanel();
     }
 
@@ -3438,8 +3466,8 @@
       if (state.elapsedSec < 10 && state.repLog.length === 0) return false;
 
       const record = {
-        id: genId('sess'),
-        dateISO: new Date().toISOString(),
+        id: state.sessionId || genId('sess'),
+        dateISO: new Date(state.endedAtMs || Date.now()).toISOString(),
         durationSec: state.elapsedSec,
         mainSec: state.mainElapsedSec,
         challengeSec: state.challengeElapsedSec,
@@ -3459,8 +3487,10 @@
         }))
       };
 
-      sessionHistory.unshift(record);
-      saveSessionHistory();
+      if (!sessionHistory.some(s => s.id === record.id)) {
+        sessionHistory.unshift(record);
+        saveSessionHistory();
+      }
       state.sessionSaved = true;
       return true;
     }
@@ -4084,8 +4114,12 @@
     document.addEventListener('visibilitychange', () => {
       if (document.visibilityState === 'visible' && state.running) {
         requestWakeLock();
+        tick();
+      } else {
+        saveActiveSession();
       }
     });
+    window.addEventListener('pagehide', saveActiveSession);
 
     // --- PRESETS ---
     function applyPreset(totalMin, minS, maxS, count, brkInt, brkDur, btn) {
@@ -4102,6 +4136,12 @@
 
     // --- STATE ---
     let timerInterval = null;
+    let lastTickMs = 0;        // instante real até onde o cronômetro já contou
+    let pausedRemainderMs = 0; // fração de segundo guardada ao pausar
+    let catchingUp = false;
+    let catchUpSound = null;
+    let interruptedSession = null;
+    let releaseSessionLock = null;
     let state = {
       running: false,
       paused: false,
@@ -4151,7 +4191,114 @@
       state.nextChallengeInSec = Math.floor(Math.random() * (max - min + 1)) + min;
     }
 
+    // --- SESSÃO EM ANDAMENTO (protege contra fechamento do app) ---
+    const SESSION_LOCK = 'mustimer_active_session';
+
+    function saveActiveSession() {
+      if (!state.running) return;
+      try {
+        localStorage.setItem(STORAGE_KEYS.activeSession, JSON.stringify({ savedAt: Date.now(), state }));
+      } catch (e) {}
+    }
+
+    function clearActiveSession() {
+      try {
+        localStorage.removeItem(STORAGE_KEYS.activeSession);
+      } catch (e) {}
+      if (releaseSessionLock) {
+        releaseSessionLock();
+        releaseSessionLock = null;
+      }
+    }
+
+    // Avisa outras abas que esta sessão está viva, para não oferecerem recuperá-la
+    function holdSessionLock() {
+      if (!navigator.locks || releaseSessionLock) return;
+      const held = new Promise(resolve => { releaseSessionLock = resolve; });
+      navigator.locks.request(SESSION_LOCK, { mode: 'shared' }, () => held).catch(() => {});
+    }
+
+    function readInterruptedSession() {
+      if (state.running) return;
+      try {
+        const data = JSON.parse(localStorage.getItem(STORAGE_KEYS.activeSession));
+        const s = data && data.state;
+        if (!s || !Array.isArray(s.repLog) || !(s.elapsedSec >= 0) || !(s.totalSecLeft > 0)) return;
+        if (sessionHistory.some(h => h.id === s.sessionId) || (s.elapsedSec < 10 && s.repLog.length === 0)) {
+          clearActiveSession();
+          return;
+        }
+        interruptedSession = data;
+        renderRecoverCard();
+      } catch (e) {}
+    }
+
+    function checkInterruptedSession(canRetry = true) {
+      if (!navigator.locks) {
+        readInterruptedSession();
+        return;
+      }
+      navigator.locks.request(SESSION_LOCK, { ifAvailable: true }, lock => {
+        if (lock) readInterruptedSession();
+        else if (canRetry) setTimeout(() => checkInterruptedSession(false), 1500);
+      }).catch(readInterruptedSession);
+    }
+
+    function renderRecoverCard() {
+      document.getElementById('recoverCard').classList.toggle('hidden', !interruptedSession);
+      if (!interruptedSession) return;
+      const s = interruptedSession.state;
+      document.getElementById('recoverDesc').textContent =
+        t('recoverDesc', { time: formatTime(s.elapsedSec), reps: s.repLog.length });
+    }
+
+    function saveInterruptedSession() {
+      if (!interruptedSession) return;
+      const data = interruptedSession;
+      interruptedSession = null;
+      state = Object.assign({}, state, data.state, {
+        running: false,
+        paused: false,
+        endedAtMs: data.savedAt
+      });
+      persistFinishedSession();
+      state.mode = 'main';
+      clearActiveSession();
+      renderRecoverCard();
+    }
+
+    function resumeInterruptedSession() {
+      if (!interruptedSession) return;
+      initAudio();
+      requestWakeLock();
+      state = Object.assign({}, state, interruptedSession.state, { running: true, paused: false });
+      interruptedSession = null;
+      renderRecoverCard();
+      openSessionScreen();
+      buildBeatDots(true);
+      beginTicking();
+    }
+
+    function openSessionScreen() {
+      ['mainNav', 'setupView', 'historyView', 'libraryView'].forEach(id => {
+        document.getElementById(id).classList.add('hidden');
+      });
+      document.getElementById('sessionView').classList.remove('hidden');
+      document.getElementById('pauseBtn').textContent = t('btnPause');
+    }
+
+    function beginTicking() {
+      renderUI();
+      syncMetronome(false);
+      holdSessionLock();
+      saveActiveSession();
+      lastTickMs = Date.now();
+      clearInterval(timerInterval);
+      timerInterval = setInterval(tick, 250);
+    }
+
     function startSession() {
+      saveInterruptedSession();
       initAudio();
       requestWakeLock();
       saveLastSelectedItems();
@@ -4175,6 +4322,7 @@
       const metroVol = clampNumber(parseFloat(document.getElementById('metroVol').value), 0.1, 1.0, 0.7);
 
       state = {
+        sessionId: genId('sess'),
         running: true,
         paused: false,
         mode: 'main',
@@ -4216,23 +4364,35 @@
       scheduleNextChallenge();
       buildBeatDots();
 
-      document.getElementById('mainNav').classList.add('hidden');
-      document.getElementById('setupView').classList.add('hidden');
-      document.getElementById('historyView').classList.add('hidden');
-      document.getElementById('libraryView').classList.add('hidden');
-      document.getElementById('sessionView').classList.remove('hidden');
-      document.getElementById('pauseBtn').textContent = t('btnPause');
-
-      renderUI();
-      syncMetronome(false);
-
-      clearInterval(timerInterval);
-      timerInterval = setInterval(tick, 1000);
+      openSessionScreen();
+      beginTicking();
     }
 
+    // Conta pelo relógio real: se o celular congelar o app (tela bloqueada,
+    // outro app aberto), os segundos que faltaram são contados na volta.
     function tick() {
       if (!state.running || state.paused) return;
+      const now = Date.now();
+      if (now < lastTickMs) lastTickMs = now;
+      const seconds = Math.floor((now - lastTickMs) / 1000);
+      if (seconds < 1) return;
 
+      catchingUp = seconds > 2;
+      catchUpSound = null;
+      for (let i = 0; i < seconds && state.running; i++) {
+        lastTickMs += 1000;
+        advanceOneSecond();
+      }
+      const wasCatchingUp = catchingUp;
+      catchingUp = false;
+      if (wasCatchingUp && catchUpSound) playSound(catchUpSound);
+
+      if (!state.running) return;
+      if (wasCatchingUp || state.elapsedSec % 5 === 0) saveActiveSession();
+      renderUI();
+    }
+
+    function advanceOneSecond() {
       state.elapsedSec++;
       if (state.mode === 'main') {
         state.mainElapsedSec++;
@@ -4275,8 +4435,6 @@
           }
         }
       }
-
-      renderUI();
     }
 
     function triggerChallenge() {
@@ -4323,13 +4481,19 @@
       }
       stopMetronome();
       releaseWakeLock();
+      state.endedAtMs = early ? Date.now() : lastTickMs;
       persistFinishedSession();
+      clearActiveSession();
       renderUI();
     }
 
     function togglePause() {
+      tick();
       if (!state.running) return;
       state.paused = !state.paused;
+      if (state.paused) pausedRemainderMs = Date.now() - lastTickMs;
+      else lastTickMs = Date.now() - pausedRemainderMs;
+      saveActiveSession();
       document.getElementById('pauseBtn').textContent = state.paused ? t('btnResume') : t('btnPause');
       syncMetronome(false);
       renderUI();
@@ -4345,6 +4509,7 @@
 
     function returnToSetup() {
       clearInterval(timerInterval);
+      clearActiveSession();
       state.running = false;
       state.paused = false;
       state.mode = 'main';
@@ -4435,6 +4600,7 @@
     loadPersistentData();
     setLanguage(currentLang);
     switchTab('timer');
+    window.addEventListener('load', () => checkInterruptedSession());
 
     // Registra o Service Worker (PWA / modo offline)
     if ('serviceWorker' in navigator) {
