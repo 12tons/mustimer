@@ -11,8 +11,11 @@ No ar em https://12tons.github.io/mustimer/ (GitHub Pages, branch `main`).
 
 ## Arquivos
 - `index.html`: o app inteiro.
-- `sw.js`: uso offline. Busca na internet primeiro, então não precisa mudar a versão do cache
-  a cada alteração do `index.html`; só quando mudar o próprio `sw.js` ou a lista de arquivos.
+- `sw.js`: abre na hora com a cópia guardada e busca a versão nova por trás, que aparece na **abertura
+  seguinte**. Ao conferir uma publicação no celular, abrir duas vezes. Só mudar a versão do cache ao
+  mudar o próprio `sw.js` ou a lista de arquivos, não a cada alteração do `index.html`.
+- `testes/teste_arranque.py`: internet lenta, sem internet, celular lento e vinda da versão antiga.
+  Rodar ao mexer no `sw.js` ou na abertura.
 - `manifest.json` e ícones: app instalado.
 
 ## Cuidados
@@ -69,11 +72,16 @@ No ar em https://12tons.github.io/mustimer/ (GitHub Pages, branch `main`).
   backup, que só completa o que falta no aparelho. Sons e volume também são lembrados
   (`mustimer_last_sounds_v1`), fora do backup.
 - 2026-12-26: campos fora do limite são corrigidos ao iniciar a sessão (máximo de 240 min).
-- 2026-12-26: abertura de cerca de 2 s no começo do `index.html` (só CSS): o pêndulo do ícone vai à direita
-  e volta, enquanto um ponteiro laranja dá uma volta. Um toque pula. As imagens saíram do
+- 2026-12-26: abertura de cerca de 2 s no começo do `index.html`: o pêndulo do ícone vai à direita
+  e volta, enquanto um ponteiro laranja dá uma volta. Um toque pula. O ícone fica parado até o app
+  carregar, e só então a classe `go` solta o movimento, para não encurtar em celular lento. Se nenhum
+  script rodar, ela some em 8 s. As imagens saíram do
   `icon-512.png`: se o ícone mudar, refazer a abertura.
-- 2026-12-26: o `sw.js` só apaga caches antigos que começam com `mustimer-`, porque o sorteador do dono
-  fica no mesmo endereço (12tons.github.io).
+- 2026-12-26: o `sw.js` só apaga caches antigos que começam com `mustimer-`, a cada abertura, porque o
+  SorTom do dono fica no mesmo endereço (12tons.github.io).
+- 2026-12-26: o `sw.js` não usa `skipWaiting` nem `clients.claim`, de propósito: uma versão nova dele assume
+  ao fechar e abrir o app. Trocar com o app aberto travava, raramente, uma página recarregada naquele
+  instante (nos testes, 0 em 90 sem eles; 10 em 110 no modelo do SorTom).
 - 2026-12-26: convite para instalar no topo, entre o título e as abas, nas três abas. Some durante a sessão
   e no resumo dela, no app instalado, depois de instalar e para quem toca no X
   (`mustimer_install_banner_off_v1`). Se o convite do navegador (`beforeinstallprompt`) chegar com a

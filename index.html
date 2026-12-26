@@ -1382,7 +1382,8 @@
 </head>
 <body>
   <!-- ABERTURA: o pêndulo do ícone vai à direita, volta e para na posição do ícone,
-       enquanto um ponteiro dá uma volta no mostrador. Só CSS, sem depender do resto do app -->
+       enquanto um ponteiro dá uma volta no mostrador. O ícone fica parado até o app terminar de carregar;
+       só então a classe "go" solta o movimento, para ele não encurtar em celular lento -->
   <style>
     #opening {
       position: fixed;
@@ -1392,7 +1393,15 @@
       align-items: center;
       justify-content: center;
       background: #0f172a;
+      /* Saída de segurança: some sozinha mesmo que nenhum script rode */
+      animation: opening-safety 0.3s ease-in 8s forwards;
+    }
+    #opening.go {
       animation: opening-out 0.3s ease-in 1.75s forwards;
+    }
+    #opening:not(.go) .op-pendulum,
+    #opening:not(.go) line {
+      animation-play-state: paused;
     }
     #opening div {
       position: relative;
@@ -1446,6 +1455,10 @@
     @keyframes opening-out {
       to { opacity: 0; visibility: hidden; }
     }
+    /* Outro nome: trocar só o atraso não recomeçaria a contagem */
+    @keyframes opening-safety {
+      to { opacity: 0; visibility: hidden; }
+    }
     @media (prefers-reduced-motion: reduce) {
       #opening { display: none; }
     }
@@ -1466,6 +1479,23 @@
       opening.addEventListener('click', function () { opening.remove(); });
       opening.addEventListener('animationend', function (e) {
         if (e.target === opening) opening.remove();
+      });
+
+      function go() { opening.classList.add('go'); }
+
+      // Carregou: espera o celular respirar (8 quadros seguidos sem engasgo) e solta.
+      // Se ele não acalmar em 1,5 s, solta assim mesmo.
+      document.addEventListener('DOMContentLoaded', function () {
+        var last = performance.now();
+        var calm = 0;
+        setTimeout(go, 1500);
+        requestAnimationFrame(function check() {
+          var now = performance.now();
+          calm = now - last < 60 ? calm + 1 : 0;
+          last = now;
+          if (calm >= 8) go();
+          else if (!opening.classList.contains('go')) requestAnimationFrame(check);
+        });
       });
     })();
   </script>
