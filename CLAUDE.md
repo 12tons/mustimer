@@ -49,6 +49,8 @@ No ar em https://12tons.github.io/mustimer/ (GitHub Pages, branch `main`).
   - a pausa programada só entra na troca de turno e, depois dela, o app espera o toque.
 - 2026-12-25: o título do app é "Mustimer" em todos os idiomas. Em português, não usar "timer":
   é "temporizador" no subtítulo e "Sessão" na aba (em espanhol, "Sesión").
+- 2026-12-25: o nome no topo é um desenho vetorial (fonte Outfit), azul clarinho `#cde3fe` com o "i"
+  laranja `#f59e0b`: as cores do Assunto 1 e do Assunto 2. O dono prefere visual minimalista.
 
 ## Próximas etapas
 1. Presets personalizados, incluídos no backup (falta decidir se guardam o metrônomo).
