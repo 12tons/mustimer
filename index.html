@@ -602,6 +602,39 @@
       margin: 14px 0;
     }
 
+    /* Uma linha no lugar do quadro quando os dois metrônomos estão desligados */
+    #sessionMetroFold {
+      display: none;
+      width: 100%;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 0;
+      background: none;
+      border: none;
+      color: inherit;
+      font: inherit;
+      text-align: left;
+      cursor: pointer;
+    }
+
+    .metro-off #sessionMetroFold {
+      display: flex;
+    }
+
+    .metro-off .metro-box-header,
+    .metro-folded > :not(#sessionMetroFold) {
+      display: none !important;
+    }
+
+    .metro-off:not(.metro-folded) #sessionMetroFold {
+      margin-bottom: 14px;
+    }
+
+    #sessionMetroFold[aria-expanded="true"] .fold-arrow {
+      transform: rotate(180deg);
+    }
+
     .metro-box-header {
       display: flex;
       justify-content: space-between;
@@ -682,6 +715,15 @@
       display: grid;
       grid-template-columns: 1fr 1fr;
       gap: 8px;
+    }
+
+    /* Ids: precisam vencer o tamanho e o recuo gerais dos botões */
+    #sessionMetroMainBtn,
+    #sessionMetroChalBtn {
+      white-space: pre-line;
+      padding-left: 4px;
+      padding-right: 4px;
+      font-size: 0.74rem;
     }
 
     .metro-topic-btn {
@@ -1799,6 +1841,13 @@
 
         <!-- CONTROLE DO METRÔNOMO NA SESSÃO -->
         <div id="sessionMetroBox" class="metro-box">
+          <button type="button" id="sessionMetroFold" onclick="toggleMetroPanel()">
+            <span class="fold-text">
+              <span class="fold-title"></span>
+              <span class="fold-value"></span>
+            </span>
+            <svg class="fold-arrow" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg>
+          </button>
           <div class="metro-box-header">
             <span id="metroBoxTitle" class="metro-box-title">Metrônomo • Assunto 1</span>
             <span id="metroBeatInfo" class="metro-box-title">4/4</span>
@@ -1815,8 +1864,8 @@
           </div>
 
           <div class="metro-toggles">
-            <button id="sessionMetroMainBtn" class="metro-topic-btn" onclick="toggleMetroTopic('main')">Assunto 1: OFF • 80</button>
-            <button id="sessionMetroChalBtn" class="metro-topic-btn" onclick="toggleMetroTopic('challenge')">Assunto 2: OFF • 100</button>
+            <button id="sessionMetroMainBtn" class="metro-topic-btn" onclick="toggleMetroTopic('main')"></button>
+            <button id="sessionMetroChalBtn" class="metro-topic-btn" onclick="toggleMetroTopic('challenge')"></button>
           </div>
 
           <div id="metroBreakNote" class="metro-break-note hidden" data-i18n="metroBreakNote">
@@ -1963,8 +2012,10 @@
         btnRename: 'Renomear',
         btnDelete: 'Remover',
         btnConfirmDelete: 'Confirmar?',
-        stateOn: 'ON',
-        stateOff: 'OFF',
+        stateOn: 'ligado',
+        stateOff: 'desligado',
+        beatOne: '1 tempo',
+        beatMany: '{n} tempos',
         soundsSection: 'Sons dos Alarmes',
         soundChallengeLabel: 'Alerta do Assunto 2',
         soundBreakLabel: 'Pausa e Fim da Sessão',
@@ -2109,8 +2160,10 @@
         btnRename: 'Rename',
         btnDelete: 'Remove',
         btnConfirmDelete: 'Confirm?',
-        stateOn: 'ON',
-        stateOff: 'OFF',
+        stateOn: 'on',
+        stateOff: 'off',
+        beatOne: '1 beat',
+        beatMany: '{n} beats',
         soundsSection: 'Alarm Sounds',
         soundChallengeLabel: 'Topic 2 Alert',
         soundBreakLabel: 'Break & End of Session',
@@ -2255,8 +2308,10 @@
         btnRename: 'Renombrar',
         btnDelete: 'Quitar',
         btnConfirmDelete: '¿Confirmar?',
-        stateOn: 'ON',
-        stateOff: 'OFF',
+        stateOn: 'encendido',
+        stateOff: 'apagado',
+        beatOne: '1 tiempo',
+        beatMany: '{n} tiempos',
         soundsSection: 'Sonidos de Alarma',
         soundChallengeLabel: 'Alerta del Tema 2',
         soundBreakLabel: 'Pausa y Fin de Sesión',
@@ -2401,8 +2456,10 @@
         btnRename: 'Umbenennen',
         btnDelete: 'Entfernen',
         btnConfirmDelete: 'Sicher?',
-        stateOn: 'AN',
-        stateOff: 'AUS',
+        stateOn: 'an',
+        stateOff: 'aus',
+        beatOne: '1 Schlag',
+        beatMany: '{n} Schläge',
         soundsSection: 'Alarmtöne',
         soundChallengeLabel: 'Signal für Thema 2',
         soundBreakLabel: 'Pause & Sitzungsende',
@@ -2547,8 +2604,10 @@
         btnRename: 'Renommer',
         btnDelete: 'Supprimer',
         btnConfirmDelete: 'Confirmer ?',
-        stateOn: 'ON',
-        stateOff: 'OFF',
+        stateOn: 'activé',
+        stateOff: 'désactivé',
+        beatOne: '1 temps',
+        beatMany: '{n} temps',
         soundsSection: 'Sons des Alarmes',
         soundChallengeLabel: 'Alerte du Sujet 2',
         soundBreakLabel: 'Pause et Fin de Séance',
@@ -2693,8 +2752,10 @@
         btnRename: 'Rinomina',
         btnDelete: 'Rimuovi',
         btnConfirmDelete: 'Confermi?',
-        stateOn: 'ON',
-        stateOff: 'OFF',
+        stateOn: 'acceso',
+        stateOff: 'spento',
+        beatOne: '1 tempo',
+        beatMany: '{n} tempi',
         soundsSection: 'Suoni degli Allarmi',
         soundChallengeLabel: 'Avviso Argomento 2',
         soundBreakLabel: 'Pausa e Fine Sessione',
@@ -3573,7 +3634,14 @@
       scheduleMetroClick(now + gap, 'beat', sound, vol);
     }
 
+    function toggleMetroPanel() {
+      state.metroPanelOpen = !state.metroPanelOpen;
+      renderMetroPanel();
+    }
+
     function toggleMetroTopic(target) {
+      // Desligar o último metrônomo não fecha o quadro debaixo do dedo
+      state.metroPanelOpen = true;
       if (target === 'main') {
         state.metroOnMain = !state.metroOnMain;
         document.getElementById('metroOnMain').checked = state.metroOnMain;
@@ -5872,11 +5940,12 @@
         {
           title: 'Itens',
           html: '<p>Nessa aba fica a lista de assuntos que você quer estudar.</p>' +
-                '<p>Cadastre as peças, trechos ou técnicas que está aprendendo e acompanhe seu progresso. Também dá para criar na hora pelo botão <strong>+</strong> na tela inicial.</p>'
+                '<p>Cadastre as peças, trechos ou técnicas que está aprendendo e acompanhe seu progresso. Também dá para criar na hora pelo botão <strong>+</strong> na tela inicial.</p>' +
+                '<p>Crie um item para cada música ou exercício: o app lembra o último andamento de cada um.</p>'
         },
         {
           title: 'Sessão e Metrônomo',
-          html: '<p>O <strong>Assunto 2</strong> pode entrar de surpresa (<strong>Sorteio surpresa</strong>) ou revezar com o Assunto 1 em tempos fixos (<strong>Turnos alternados</strong>). Ajuste os tempos ou use os presets prontos de <strong>20, 30 e 50 min</strong>.</p>' +
+          html: '<p>O <strong>Assunto 2</strong> pode entrar de surpresa (<strong>Sorteio surpresa</strong>) ou revezar com o Assunto 1 em tempos fixos (<strong>Turnos alternados</strong>). Ajuste os tempos, use um preset pronto ou salve o seu.</p>' +
                 '<p>O <strong>Metrônomo</strong> é opcional e tem BPM, compasso (até 32 tempos), acentos e presets rítmicos independentes para cada assunto.</p>'
         },
         {
@@ -5913,11 +5982,12 @@
         {
           title: 'Items',
           html: '<p>This tab holds the list of items you want to practice.</p>' +
-                '<p>Add pieces, passages, or techniques to track your progress over time. You can also add them on the spot using the <strong>+</strong> button on the main screen.</p>'
+                '<p>Add pieces, passages, or techniques to track your progress over time. You can also add them on the spot using the <strong>+</strong> button on the main screen.</p>' +
+                '<p>Create one item for each piece or exercise: the app remembers the last tempo of each one.</p>'
         },
         {
           title: 'Timer & Metronome',
-          html: '<p><strong>Topic 2</strong> can come in by surprise (<strong>Surprise prompts</strong>) or take fixed turns with Topic 1 (<strong>Alternating turns</strong>). Adjust the times or use the <strong>20, 30, and 50 min</strong> presets.</p>' +
+          html: '<p><strong>Topic 2</strong> can come in by surprise (<strong>Surprise prompts</strong>) or take fixed turns with Topic 1 (<strong>Alternating turns</strong>). Adjust the times, use a ready-made preset, or save your own.</p>' +
                 '<p>The optional <strong>Metronome</strong> keeps independent BPM, meter (up to 32 beats), custom accents, and rhythm presets for each topic.</p>'
         },
         {
@@ -5954,11 +6024,12 @@
         {
           title: 'Temas',
           html: '<p>En esta pestaña se guarda la lista de elementos que quieres estudiar.</p>' +
-                '<p>Registra piezas, pasajes o técnicas para seguir tu progreso. También puedes crearlos al momento con el botón <strong>+</strong> en la pantalla principal.</p>'
+                '<p>Registra piezas, pasajes o técnicas para seguir tu progreso. También puedes crearlos al momento con el botón <strong>+</strong> en la pantalla principal.</p>' +
+                '<p>Crea un elemento para cada pieza o ejercicio: la app recuerda el último tempo de cada uno.</p>'
         },
         {
           title: 'Sesión y Metrónomo',
-          html: '<p>El <strong>Tema 2</strong> puede entrar por sorpresa (<strong>Sorteo sorpresa</strong>) o alternar con el Tema 1 en tiempos fijos (<strong>Turnos alternados</strong>). Ajusta los tiempos o usa los ajustes rápidos de <strong>20, 30 y 50 min</strong>.</p>' +
+          html: '<p>El <strong>Tema 2</strong> puede entrar por sorpresa (<strong>Sorteo sorpresa</strong>) o alternar con el Tema 1 en tiempos fijos (<strong>Turnos alternados</strong>). Ajusta los tiempos, usa un ajuste rápido o guarda el tuyo.</p>' +
                 '<p>El <strong>Metrónomo</strong> es opcional y ofrece BPM, compás (hasta 32 tiempos), acentos y presets rítmicos independientes para cada tema.</p>'
         },
         {
@@ -5995,11 +6066,12 @@
         {
           title: 'Themen',
           html: '<p>In diesem Tab verwaltest du deine Übe-Einträge.</p>' +
-                '<p>Lege Stücke, Stellen oder Techniken an, um deinen Fortschritt zu verfolgen. Neue Einträge lassen sich auch direkt über <strong>+</strong> auf der Startseite erstellen.</p>'
+                '<p>Lege Stücke, Stellen oder Techniken an, um deinen Fortschritt zu verfolgen. Neue Einträge lassen sich auch direkt über <strong>+</strong> auf der Startseite erstellen.</p>' +
+                '<p>Lege für jedes Stück und jede Übung einen eigenen Eintrag an: Die App merkt sich jeweils das letzte Tempo.</p>'
         },
         {
           title: 'Timer & Metronom',
-          html: '<p><strong>Thema 2</strong> kommt entweder überraschend (<strong>Überraschung</strong>) oder in festen Zeiten abwechselnd mit Thema 1 (<strong>Im Wechsel</strong>). Stelle die Zeiten ein oder nutze die Presets für <strong>20, 30 und 50 min</strong>.</p>' +
+          html: '<p><strong>Thema 2</strong> kommt entweder überraschend (<strong>Überraschung</strong>) oder in festen Zeiten abwechselnd mit Thema 1 (<strong>Im Wechsel</strong>). Stelle die Zeiten ein, nutze eine fertige Voreinstellung oder speichere deine eigene.</p>' +
                 '<p>Das optionale <strong>Metronom</strong> speichert BPM, Taktart (bis 32 Schläge), Akzente und Rhythmus-Presets unabhängig für jedes Thema.</p>'
         },
         {
@@ -6036,11 +6108,12 @@
         {
           title: 'Sujets',
           html: '<p>Cet onglet regroupe les éléments que vous souhaitez travailler.</p>' +
-                '<p>Ajoutez vos morceaux, passages ou techniques pour suivre vos progrès. Vous pouvez aussi en créer directement via le bouton <strong>+</strong> sur l’écran principal.</p>'
+                '<p>Ajoutez vos morceaux, passages ou techniques pour suivre vos progrès. Vous pouvez aussi en créer directement via le bouton <strong>+</strong> sur l’écran principal.</p>' +
+                '<p>Créez un élément pour chaque morceau ou exercice : l’app retient le dernier tempo de chacun.</p>'
         },
         {
           title: 'Minuteur et Métronome',
-          html: '<p>Le <strong>Sujet 2</strong> peut arriver par surprise (<strong>Tirage surprise</strong>) ou alterner avec le Sujet 1 à durée fixe (<strong>Tours alternés</strong>). Réglez les durées ou utilisez les préréglages <strong>20, 30 et 50 min</strong>.</p>' +
+          html: '<p>Le <strong>Sujet 2</strong> peut arriver par surprise (<strong>Tirage surprise</strong>) ou alterner avec le Sujet 1 à durée fixe (<strong>Tours alternés</strong>). Réglez les durées, utilisez un préréglage ou enregistrez le vôtre.</p>' +
                 '<p>Le <strong>Métronome</strong> optionnel offre BPM, mesure (jusqu’à 32 temps), accents et préréglages rythmiques indépendants pour chaque sujet.</p>'
         },
         {
@@ -6077,11 +6150,12 @@
         {
           title: 'Brani',
           html: '<p>In questa scheda trovi l’elenco degli elementi che vuoi studiare.</p>' +
-                '<p>Aggiungi brani, passaggi o tecniche per monitorare i tuoi progressi. Puoi crearli anche al volo con il pulsante <strong>+</strong> nella schermata iniziale.</p>'
+                '<p>Aggiungi brani, passaggi o tecniche per monitorare i tuoi progressi. Puoi crearli anche al volo con il pulsante <strong>+</strong> nella schermata iniziale.</p>' +
+                '<p>Crea un elemento per ogni brano o esercizio: l’app ricorda l’ultimo tempo di ciascuno.</p>'
         },
         {
           title: 'Timer e Metronomo',
-          html: '<p><strong>Argomento 2</strong> può arrivare a sorpresa (<strong>Sorteggio a sorpresa</strong>) o alternarsi con Argomento 1 a tempi fissi (<strong>Turni alternati</strong>). Imposta i tempi oppure usa i preset da <strong>20, 30 e 50 min</strong>.</p>' +
+          html: '<p><strong>Argomento 2</strong> può arrivare a sorpresa (<strong>Sorteggio a sorpresa</strong>) o alternarsi con Argomento 1 a tempi fissi (<strong>Turni alternati</strong>). Imposta i tempi, usa un preset pronto o salva il tuo.</p>' +
                 '<p>Il <strong>Metronomo</strong> opzionale ha BPM, battuta (fino a 32 tempi), accenti e preset ritmici indipendenti per ogni argomento.</p>'
         },
         {
@@ -8570,42 +8644,36 @@
       sub: 'Subdivisão',
       accents: 'Acentos (toque nos tempos):',
       legend: 'Laranja: Forte • Azul: Médio • Cinza: Normal • Tracejado: Mudo',
-      beatsShort: 't'
     },
     en: {
       beats: 'Beats (1–32)',
       sub: 'Subdivision',
       accents: 'Accents (tap beats):',
       legend: 'Orange: Strong • Blue: Medium • Gray: Normal • Dashed: Mute',
-      beatsShort: 'b'
     },
     es: {
       beats: 'Tiempos (1–32)',
       sub: 'Subdivisión',
       accents: 'Acentos (toca los tiempos):',
       legend: 'Naranja: Fuerte • Azul: Medio • Gris: Normal • Punteado: Mudo',
-      beatsShort: 't'
     },
     de: {
       beats: 'Schläge (1–32)',
       sub: 'Unterteilung',
       accents: 'Akzente (Schläge tippen):',
       legend: 'Orange: Stark • Blau: Mittel • Grau: Normal • Gestrichelt: Stumm',
-      beatsShort: 'S'
     },
     fr: {
       beats: 'Temps (1–32)',
       sub: 'Subdivision',
       accents: 'Accents (touchez les temps) :',
       legend: 'Orange : Fort • Bleu : Moyen • Gris : Normal • Pointillé : Muet',
-      beatsShort: 't'
     },
     it: {
       beats: 'Tempi (1–32)',
       sub: 'Suddivisione',
       accents: 'Accenti (tocca i tempi):',
       legend: 'Arancione: Forte • Blu: Medio • Grigio: Normale • Tratteggiato: Muto',
-      beatsShort: 't'
     }
   };
 
@@ -9099,6 +9167,10 @@
     renderRepPanel();
   };
 
+  function beatsText(n) {
+    return n === 1 ? t('beatOne') : t('beatMany', { n: n });
+  }
+
   window.renderMetroPanel = function () {
     var box = document.getElementById('sessionMetroBox');
     var titleEl = document.getElementById('metroBoxTitle');
@@ -9119,23 +9191,30 @@
     var activeTopicLabel = cfg.topic === 'challenge' ? t('metroUseChallenge') : t('metroUseMain');
     titleEl.textContent = t('metroLabelShort') + ' • ' + activeTopicLabel;
     bpmEl.textContent = cfg.bpm + ' BPM';
-    infoEl.textContent = cfg.beats + mtaT('beatsShort') + ' • x' + cfg.sub;
+    infoEl.textContent = beatsText(cfg.beats) + ' • x' + cfg.sub;
 
     if (sSlider && document.activeElement !== sSlider) {
       sSlider.value = String(cfg.bpm);
     }
 
-    var mBeats = state.metroBeatsMain || 4;
-    var cBeats = state.metroBeatsChallenge || 4;
     mainBtn.textContent =
-      t('metroUseMain') + ': ' + (state.metroOnMain ? t('stateOn') : t('stateOff')) +
-      ' • ' + state.metroBpmMain + ' (' + mBeats + mtaT('beatsShort') + ')';
+      t('metroUseMain') + '\n' + t(state.metroOnMain ? 'stateOn' : 'stateOff') +
+      '\n' + state.metroBpmMain + ' BPM • ' + beatsText(state.metroBeatsMain || 4);
     mainBtn.classList.toggle('is-on-main', state.metroOnMain);
 
     chalBtn.textContent =
-      t('metroUseChallenge') + ': ' + (state.metroOnChallenge ? t('stateOn') : t('stateOff')) +
-      ' • ' + state.metroBpmChallenge + ' (' + cBeats + mtaT('beatsShort') + ')';
+      t('metroUseChallenge') + '\n' + t(state.metroOnChallenge ? 'stateOn' : 'stateOff') +
+      '\n' + state.metroBpmChallenge + ' BPM • ' + beatsText(state.metroBeatsChallenge || 4);
     chalBtn.classList.toggle('is-on-chal', state.metroOnChallenge);
+
+    // Com os dois desligados, o quadro vira uma linha que abre com um toque.
+    var bothOff = !state.metroOnMain && !state.metroOnChallenge;
+    var foldBtn = document.getElementById('sessionMetroFold');
+    box.classList.toggle('metro-off', bothOff);
+    box.classList.toggle('metro-folded', bothOff && !state.metroPanelOpen);
+    foldBtn.setAttribute('aria-expanded', String(!!state.metroPanelOpen));
+    foldBtn.querySelector('.fold-title').textContent = titleEl.textContent;
+    foldBtn.querySelector('.fold-value').textContent = t('foldMetroOff');
 
     breakNote.classList.toggle('hidden', state.mode !== 'break');
 

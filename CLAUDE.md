@@ -79,6 +79,9 @@ No ar em https://12tons.github.io/mustimer/ (GitHub Pages, branch `main`).
   (`mustimer_install_banner_off_v1`). Se o convite do navegador (`beforeinstallprompt`) chegar com a
   janela de instruções aberta, aparece nela o botão "Instalar agora". A frase de aguardar meio minuto só
   aparece no Chrome e no Edge do computador e do Android.
+- 2026-12-26: na sessão, se os dois metrônomos começam desligados, o quadro vira uma linha que abre com um
+  toque, para as repetições caberem na tela. Desligar no meio da sessão não fecha o quadro.
+- 2026-12-26: revisão geral feita. Combinado sugerido: uma semana sem novidades, ouvindo os alunos.
 
 ## Ideias para depois
 - Vídeos tutoriais curtos (piloto: "Turnos alternados", vertical, 40 s, com legenda). O dono narra em
