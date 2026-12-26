@@ -74,6 +74,11 @@ No ar em https://12tons.github.io/mustimer/ (GitHub Pages, branch `main`).
   `icon-512.png`: se o ícone mudar, refazer a abertura.
 - 2026-12-26: o `sw.js` só apaga caches antigos que começam com `mustimer-`, porque o sorteador do dono
   fica no mesmo endereço (12tons.github.io).
+- 2026-12-26: convite para instalar no topo, entre o título e as abas, nas três abas. Some durante a sessão
+  e no resumo dela, no app instalado, depois de instalar e para quem toca no X
+  (`mustimer_install_banner_off_v1`). Se o convite do navegador (`beforeinstallprompt`) chegar com a
+  janela de instruções aberta, aparece nela o botão "Instalar agora". A frase de aguardar meio minuto só
+  aparece no Chrome e no Edge do computador e do Android.
 
 ## Ideias para depois
 - Vídeos tutoriais curtos (piloto: "Turnos alternados", vertical, 40 s, com legenda). O dono narra em
