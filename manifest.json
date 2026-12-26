@@ -1,7 +1,7 @@
 {
-  "name": "Mustimer — Timer de Estudo",
+  "name": "Mustimer — Temporizador de Estudo",
   "short_name": "Mustimer",
-  "description": "Timer de estudo musical com sorteios aleatórios, metrônomo e registro de repetições.",
+  "description": "Temporizador de estudo musical com sorteio surpresa, turnos alternados, metrônomo e registro de repetições.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

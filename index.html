@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>Timer de Estudo</title>
+  <title>Mustimer</title>
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-title" content="Mustimer" />
   <meta name="theme-color" content="#0f172a" />
@@ -1293,13 +1293,13 @@
     </div>
 
     <header>
-      <h1 data-i18n="appTitle">Timer de Estudo</h1>
-      <p data-i18n="appSubtitle">Dois assuntos intercalados na mesma sessão</p>
+      <h1 data-i18n="appTitle">Mustimer</h1>
+      <p data-i18n="appSubtitle">Temporizador de estudo com dois assuntos intercalados</p>
     </header>
 
     <!-- NAVEGAÇÃO PRINCIPAL -->
     <nav id="mainNav" class="nav-tabs" aria-label="Main navigation">
-      <button type="button" class="nav-tab active" data-tab="timer" data-i18n="tabTimer" onclick="switchTab('timer')">Timer</button>
+      <button type="button" class="nav-tab active" data-tab="timer" data-i18n="tabTimer" onclick="switchTab('timer')">Sessão</button>
       <button type="button" class="nav-tab" data-tab="history" data-i18n="tabHistory" onclick="switchTab('history')">Evolução</button>
       <button type="button" class="nav-tab" data-tab="library" data-i18n="tabLibrary" onclick="switchTab('library')">Itens</button>
     </nav>
@@ -1727,9 +1727,9 @@
     // --- TRADUÇÕES (i18n) ---
     const translations = {
       pt: {
-        appTitle: 'Timer de Estudo',
-        appSubtitle: 'Dois assuntos intercalados na mesma sessão',
-        tabTimer: 'Timer',
+        appTitle: 'Mustimer',
+        appSubtitle: 'Temporizador de estudo com dois assuntos intercalados',
+        tabTimer: 'Sessão',
         tabHistory: 'Evolução',
         tabLibrary: 'Itens',
         presetsTitle: 'Presets Rápidos',
@@ -1844,7 +1844,7 @@
         kpiTime: 'Tempo',
         kpiSessions: 'Sessões',
         kpiReps: 'Repetições',
-        evoEmpty: 'Nenhuma sessão registrada neste período. Conclua uma sessão no Timer para começar a acompanhar sua evolução.',
+        evoEmpty: 'Nenhuma sessão registrada neste período. Conclua uma sessão para começar a acompanhar sua evolução.',
         evoByItemTitle: 'Resumo por Item (toque para detalhar)',
         evoByTempoTitle: 'Desempenho por Andamento (BPM)',
         evoTimelineTitle: 'Linha do Tempo das Sessões',
@@ -1875,8 +1875,8 @@
         historyCleared: 'Histórico de sessões apagado.'
       },
       en: {
-        appTitle: 'Practice Timer',
-        appSubtitle: 'Two topics interleaved in one session',
+        appTitle: 'Mustimer',
+        appSubtitle: 'Practice timer with two interleaved topics',
         tabTimer: 'Timer',
         tabHistory: 'Progress',
         tabLibrary: 'Items',
@@ -2023,9 +2023,9 @@
         historyCleared: 'Session history cleared.'
       },
       es: {
-        appTitle: 'Temporizador de Estudio',
-        appSubtitle: 'Dos temas intercalados en la misma sesión',
-        tabTimer: 'Timer',
+        appTitle: 'Mustimer',
+        appSubtitle: 'Temporizador de estudio con dos temas intercalados',
+        tabTimer: 'Sesión',
         tabHistory: 'Evolución',
         tabLibrary: 'Temas',
         presetsTitle: 'Ajustes Rápidos',
@@ -2171,8 +2171,8 @@
         historyCleared: 'Historial de sesiones borrado.'
       },
       de: {
-        appTitle: 'Übe-Timer',
-        appSubtitle: 'Zwei Themen im Wechsel in einer Sitzung',
+        appTitle: 'Mustimer',
+        appSubtitle: 'Übe-Timer mit zwei Themen im Wechsel',
         tabTimer: 'Timer',
         tabHistory: 'Verlauf',
         tabLibrary: 'Themen',
@@ -2319,8 +2319,8 @@
         historyCleared: 'Sitzungsverlauf gelöscht.'
       },
       fr: {
-        appTitle: 'Minuteur de Pratique',
-        appSubtitle: 'Deux sujets intercalés dans la même séance',
+        appTitle: 'Mustimer',
+        appSubtitle: 'Minuteur de pratique avec deux sujets intercalés',
         tabTimer: 'Minuteur',
         tabHistory: 'Évolution',
         tabLibrary: 'Sujets',
@@ -2467,8 +2467,8 @@
         historyCleared: 'Historique des séances effacé.'
       },
       it: {
-        appTitle: 'Timer di Studio',
-        appSubtitle: 'Due argomenti alternati nella stessa sessione',
+        appTitle: 'Mustimer',
+        appSubtitle: 'Timer di studio con due argomenti alternati',
         tabTimer: 'Timer',
         tabHistory: 'Evoluzione',
         tabLibrary: 'Brani',
@@ -5310,7 +5310,7 @@
                 '<p>Cadastre as peças, trechos ou técnicas que está aprendendo e acompanhe seu progresso. Também dá para criar na hora pelo botão <strong>+</strong> na tela inicial.</p>'
         },
         {
-          title: 'Timer e Metrônomo',
+          title: 'Sessão e Metrônomo',
           html: '<p>O <strong>Assunto 2</strong> pode entrar de surpresa (<strong>Sorteio surpresa</strong>) ou revezar com o Assunto 1 em tempos fixos (<strong>Turnos alternados</strong>). Ajuste os tempos ou use os presets prontos de <strong>20, 30 e 50 min</strong>.</p>' +
                 '<p>O <strong>Metrônomo</strong> é opcional e tem BPM, compasso (até 32 tempos), acentos e presets rítmicos independentes para cada assunto.</p>'
         },
@@ -5392,7 +5392,7 @@
                 '<p>Registra piezas, pasajes o técnicas para seguir tu progreso. También puedes crearlos al momento con el botón <strong>+</strong> en la pantalla principal.</p>'
         },
         {
-          title: 'Timer y Metrónomo',
+          title: 'Sesión y Metrónomo',
           html: '<p>El <strong>Tema 2</strong> puede entrar por sorpresa (<strong>Sorteo sorpresa</strong>) o alternar con el Tema 1 en tiempos fijos (<strong>Turnos alternados</strong>). Ajusta los tiempos o usa los ajustes rápidos de <strong>20, 30 y 50 min</strong>.</p>' +
                 '<p>El <strong>Metrónomo</strong> es opcional y ofrece BPM, compás (hasta 32 tiempos), acentos y presets rítmicos independientes para cada tema.</p>'
         },
