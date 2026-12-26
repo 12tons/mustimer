@@ -55,7 +55,8 @@ No ar em https://12tons.github.io/mustimer/ (GitHub Pages, branch `main`).
   os assuntos". Nos turnos, os dois assuntos têm o mesmo peso e cada caixa tem a duração do seu turno;
   no sorteio, são "Foco Principal" e "Sorteio Surpresa".
 - 2026-12-25: presets personalizados (`mustimer_presets_v1`): guardam duração, modo, tempos e pausas; não
-  guardam itens de estudo nem metrônomo. Salvar com o mesmo nome atualiza. Os três de fábrica não se
+  guardam itens de estudo. Uma caixinha, desmarcada por padrão, guarda também o metrônomo dos dois
+  assuntos e o som do clique (sem o volume); sem ela, o preset não mexe no metrônomo da tela. Salvar com o mesmo nome atualiza. Os três de fábrica não se
   apagam. Vão no backup; backups antigos, sem presets, continuam válidos.
 - 2026-12-25: usar os símbolos "h", "min" e "s" com espaço ("1 h 15 min"), nunca "m" para minutos.
 - 2026-12-25: na Evolução, os assuntos se chamam "Assunto 1" e "Assunto 2", não "Foco" e "Desafio".

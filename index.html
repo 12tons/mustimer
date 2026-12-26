@@ -261,6 +261,11 @@
       transition: all 0.15s;
     }
 
+    /* Nome em cima e minutos embaixo, igual nos três */
+    .preset-btn:not(.custom) {
+      white-space: pre-line;
+    }
+
     .preset-btn.custom {
       overflow-wrap: anywhere;
     }
@@ -1379,7 +1384,11 @@
         </div>
         <div id="presetForm" class="quick-add-box hidden">
           <label for="presetNameInput" data-i18n="presetNameLabel">Nome do preset</label>
-          <input type="text" id="presetNameInput" maxlength="24" onkeydown="if(event.key==='Enter') saveCustomPreset()" />
+          <input type="text" id="presetNameInput" maxlength="24" oninput="syncPresetMetroCheck()" onkeydown="if(event.key==='Enter') saveCustomPreset()" />
+          <label class="check-inline">
+            <input type="checkbox" id="presetMetroCheck" />
+            <span data-i18n="presetMetro">Salvar também o metrônomo dos dois assuntos</span>
+          </label>
           <p class="hint" data-i18n="presetNote" style="margin: 0; text-align: left;"></p>
           <div class="quick-add-actions">
             <button type="button" class="rep-mini-btn" data-i18n="btnCancel" onclick="togglePresetForm(false)">Cancelar</button>
@@ -1799,9 +1808,9 @@
         tabHistory: 'Evolução',
         tabLibrary: 'Itens',
         presetsTitle: 'Presets Rápidos',
-        presetShort: 'Curta 20 min',
-        presetStd: 'Padrão 30 min',
-        presetLong: 'Longa 50 min',
+        presetShort: 'Curta\n20 min',
+        presetStd: 'Padrão\n30 min',
+        presetLong: 'Longa\n50 min',
         mainSection: 'Assunto 1 (Foco Principal)',
         selectItemLabel: 'Item de estudo',
         defaultMainTopic: 'Estudo Principal',
@@ -1945,9 +1954,9 @@
         tabHistory: 'Progress',
         tabLibrary: 'Items',
         presetsTitle: 'Quick Presets',
-        presetShort: 'Short 20 min',
-        presetStd: 'Standard 30 min',
-        presetLong: 'Long 50 min',
+        presetShort: 'Short\n20 min',
+        presetStd: 'Standard\n30 min',
+        presetLong: 'Long\n50 min',
         mainSection: 'Topic 1 (Main Focus)',
         selectItemLabel: 'Study item',
         defaultMainTopic: 'Main Practice',
@@ -2091,9 +2100,9 @@
         tabHistory: 'Evolución',
         tabLibrary: 'Temas',
         presetsTitle: 'Ajustes Rápidos',
-        presetShort: 'Corta 20 min',
-        presetStd: 'Estándar 30 min',
-        presetLong: 'Larga 50 min',
+        presetShort: 'Corta\n20 min',
+        presetStd: 'Estándar\n30 min',
+        presetLong: 'Larga\n50 min',
         mainSection: 'Tema 1 (Enfoque Principal)',
         selectItemLabel: 'Elemento de estudio',
         defaultMainTopic: 'Estudio Principal',
@@ -2237,9 +2246,9 @@
         tabHistory: 'Verlauf',
         tabLibrary: 'Themen',
         presetsTitle: 'Schnellwahl',
-        presetShort: 'Kurz 20 min',
-        presetStd: 'Standard 30 min',
-        presetLong: 'Lang 50 min',
+        presetShort: 'Kurz\n20 min',
+        presetStd: 'Standard\n30 min',
+        presetLong: 'Lang\n50 min',
         mainSection: 'Thema 1 (Hauptfokus)',
         selectItemLabel: 'Übe-Eintrag',
         defaultMainTopic: 'Hauptübung',
@@ -2383,9 +2392,9 @@
         tabHistory: 'Évolution',
         tabLibrary: 'Sujets',
         presetsTitle: 'Préréglages Rapides',
-        presetShort: 'Courte 20 min',
-        presetStd: 'Standard 30 min',
-        presetLong: 'Longue 50 min',
+        presetShort: 'Courte\n20 min',
+        presetStd: 'Standard\n30 min',
+        presetLong: 'Longue\n50 min',
         mainSection: 'Sujet 1 (Focus Principal)',
         selectItemLabel: 'Élément étudié',
         defaultMainTopic: 'Pratique Principale',
@@ -2529,9 +2538,9 @@
         tabHistory: 'Evoluzione',
         tabLibrary: 'Brani',
         presetsTitle: 'Preset Rapidi',
-        presetShort: 'Breve 20 min',
-        presetStd: 'Standard 30 min',
-        presetLong: 'Lunga 50 min',
+        presetShort: 'Breve\n20 min',
+        presetStd: 'Standard\n30 min',
+        presetLong: 'Lunga\n50 min',
         mainSection: 'Argomento 1 (Focus Principale)',
         selectItemLabel: 'Elemento di studio',
         defaultMainTopic: 'Studio Principale',
@@ -2783,49 +2792,55 @@
         "presetSave": "+ Salvar configuração atual",
         "presetNameLabel": "Nome do preset",
         "presetNamePh": "Ex.: Manhã 40 min",
-        "presetNote": "Guarda duração, modo, tempos e pausas. Não guarda os itens de estudo nem o metrônomo.",
+        "presetNote": "Guarda duração, modo, tempos e pausas. Não guarda os itens de estudo.",
         "presetConfirm": "Salvar",
-        "presetDelete": "Apagar “{name}”"
+        "presetDelete": "Apagar “{name}”",
+        "presetMetro": "Salvar também o metrônomo dos dois assuntos"
       },
       "en": {
         "presetSave": "+ Save current settings",
         "presetNameLabel": "Preset name",
         "presetNamePh": "E.g.: Morning 40 min",
-        "presetNote": "Saves duration, mode, times and breaks. Study items and metronome are not saved.",
+        "presetNote": "Saves duration, mode, times and breaks. Study items are not saved.",
         "presetConfirm": "Save",
-        "presetDelete": "Delete “{name}”"
+        "presetDelete": "Delete “{name}”",
+        "presetMetro": "Also save the metronome for both topics"
       },
       "es": {
         "presetSave": "+ Guardar configuración actual",
         "presetNameLabel": "Nombre del ajuste",
         "presetNamePh": "Ej.: Mañana 40 min",
-        "presetNote": "Guarda duración, modo, tiempos y pausas. No guarda los elementos de estudio ni el metrónomo.",
+        "presetNote": "Guarda duración, modo, tiempos y pausas. No guarda los elementos de estudio.",
         "presetConfirm": "Guardar",
-        "presetDelete": "Borrar “{name}”"
+        "presetDelete": "Borrar “{name}”",
+        "presetMetro": "Guardar también el metrónomo de los dos temas"
       },
       "de": {
         "presetSave": "+ Aktuelle Einstellungen speichern",
         "presetNameLabel": "Name der Voreinstellung",
         "presetNamePh": "Z. B.: Morgens 40 min",
-        "presetNote": "Speichert Dauer, Modus, Zeiten und Pausen. Übe-Einträge und Metronom werden nicht gespeichert.",
+        "presetNote": "Speichert Dauer, Modus, Zeiten und Pausen. Übe-Einträge werden nicht gespeichert.",
         "presetConfirm": "Speichern",
-        "presetDelete": "„{name}“ löschen"
+        "presetDelete": "„{name}“ löschen",
+        "presetMetro": "Auch das Metronom beider Themen speichern"
       },
       "fr": {
         "presetSave": "+ Enregistrer les réglages actuels",
         "presetNameLabel": "Nom du préréglage",
         "presetNamePh": "Ex. : Matin 40 min",
-        "presetNote": "Enregistre la durée, le mode, les temps et les pauses, mais pas les éléments étudiés ni le métronome.",
+        "presetNote": "Enregistre la durée, le mode, les temps et les pauses, mais pas les éléments étudiés.",
         "presetConfirm": "Enregistrer",
-        "presetDelete": "Supprimer « {name} »"
+        "presetDelete": "Supprimer « {name} »",
+        "presetMetro": "Enregistrer aussi le métronome des deux sujets"
       },
       "it": {
         "presetSave": "+ Salva impostazioni attuali",
         "presetNameLabel": "Nome del preset",
         "presetNamePh": "Es.: Mattina 40 min",
-        "presetNote": "Salva durata, modalità, tempi e pause. Non salva gli elementi di studio né il metronomo.",
+        "presetNote": "Salva durata, modalità, tempi e pause. Non salva gli elementi di studio.",
         "presetConfirm": "Salva",
-        "presetDelete": "Elimina “{name}”"
+        "presetDelete": "Elimina “{name}”",
+        "presetMetro": "Salva anche il metronomo dei due argomenti"
       }
     };
     Object.keys(PRESET_TEXTS).forEach(l => Object.assign(translations[l], PRESET_TEXTS[l]));
@@ -4579,6 +4594,39 @@
     let activePresetId = null;
     let presetDeleteTimer = null;
 
+    // Metrônomo do preset (opcional): os dois assuntos e o som do clique, sem o volume
+    function normalizePresetMetro(raw) {
+      if (!raw || !raw.main || !raw.challenge) return null;
+      const topic = (m, bpm) => {
+        const beats = clampNumber(parseInt(m.beats, 10), 1, 32, 4);
+        const accents = Array.isArray(m.accents) ? m.accents : [];
+        return {
+          on: !!m.on,
+          bpm: clampNumber(parseInt(m.bpm, 10), 20, 400, bpm),
+          beats,
+          sub: clampNumber(parseInt(m.sub, 10), 1, 4, 1),
+          accents: Array.from({ length: beats }, (_, i) =>
+            [-1, 0, 1, 2].includes(accents[i]) ? accents[i] : (i === 0 ? 2 : 0)),
+          rhythm: typeof m.rhythm === 'string' ? m.rhythm : ''
+        };
+      };
+      return {
+        main: topic(raw.main, 80),
+        challenge: topic(raw.challenge, 100),
+        sound: ['wood', 'click', 'beep'].includes(raw.sound) ? raw.sound : 'wood'
+      };
+    }
+
+    function findPresetByName(name) {
+      return customPresets.find(p => p.name.toLowerCase() === name.trim().toLowerCase());
+    }
+
+    // Ao digitar o nome de um preset que já existe, mostra se ele tem metrônomo
+    function syncPresetMetroCheck() {
+      const existing = findPresetByName(document.getElementById('presetNameInput').value);
+      if (existing) document.getElementById('presetMetroCheck').checked = !!existing.metro;
+    }
+
     function normalizePreset(raw) {
       const name = raw && typeof raw.name === 'string' ? raw.name.trim().slice(0, 24) : '';
       if (!name || !raw.id) return null;
@@ -4587,6 +4635,8 @@
         const [, min, max, fallback] = PRESET_FIELDS[k];
         preset[k] = clampNumber(parseInt(raw[k], 10), min, max, fallback);
       });
+      const metro = normalizePresetMetro(raw.metro);
+      if (metro) preset.metro = metro;
       return preset;
     }
 
@@ -4640,7 +4690,13 @@
         document.getElementById(PRESET_FIELDS[k][0]).value = preset[k];
       });
       setPracticeMode(preset.mode);
+      if (preset.metro) {
+        writeMetroSetup('main', preset.metro.main);
+        writeMetroSetup('challenge', preset.metro.challenge);
+        document.getElementById('metroSound').value = preset.metro.sound;
+      }
       markActivePreset(btn);
+      renderFoldSummaries();
     }
 
     function togglePresetForm(open) {
@@ -4648,6 +4704,7 @@
       document.getElementById('presetSaveBtn').classList.toggle('hidden', open);
       const input = document.getElementById('presetNameInput');
       input.value = '';
+      document.getElementById('presetMetroCheck').checked = false;
       if (open) input.focus();
     }
 
@@ -4664,6 +4721,13 @@
       Object.keys(PRESET_FIELDS).forEach(k => {
         raw[k] = document.getElementById(PRESET_FIELDS[k][0]).value;
       });
+      if (document.getElementById('presetMetroCheck').checked) {
+        raw.metro = {
+          main: readMetroSetup('main'),
+          challenge: readMetroSetup('challenge'),
+          sound: document.getElementById('metroSound').value
+        };
+      }
       const preset = normalizePreset(raw);
       if (index >= 0) customPresets[index] = preset;
       else customPresets.push(preset);
@@ -4690,6 +4754,14 @@
     // Mudou um valor à mão: a tela não corresponde mais ao preset marcado
     document.getElementById('setupView').addEventListener('input', e => {
       if (Object.values(PRESET_FIELDS).some(f => f[0] === e.target.id)) markActivePreset(null);
+    });
+    ['input', 'change', 'click'].forEach(evt => {
+      document.getElementById('setupView').addEventListener(evt, e => {
+        const inMetro = e.target.id === 'metroSound' || e.target.closest('.metro-topic-card');
+        if (!inMetro || (evt === 'click' && !e.target.closest('button'))) return;
+        const active = customPresets.find(p => p.id === activePresetId);
+        if (active && active.metro) markActivePreset(null);
+      });
     });
 
     // --- STATE ---
@@ -8219,6 +8291,44 @@
       })(i);
     }
   }
+
+  // Usadas pelos presets personalizados para guardar e devolver o metrônomo de um assunto
+  function metroIds(topic) {
+    return topic === 'challenge'
+      ? { on: 'metroOnChallenge', bpm: 'metroBpmChallenge', slider: 'mtaBpmSliderChal', beats: 'mtaBeatsChal', sub: 'mtaSubChal', rhythm: 'mtaPresetChal' }
+      : { on: 'metroOnMain', bpm: 'metroBpmMain', slider: 'mtaBpmSliderMain', beats: 'mtaBeatsMain', sub: 'mtaSubMain', rhythm: 'mtaPresetMain' };
+  }
+
+  window.readMetroSetup = function (topic) {
+    var ids = metroIds(topic);
+    var rhythm = document.getElementById(ids.rhythm);
+    return {
+      on: document.getElementById(ids.on).checked,
+      bpm: document.getElementById(ids.bpm).value,
+      beats: setupMetro[topic].beats,
+      sub: setupMetro[topic].sub,
+      accents: setupMetro[topic].accents.slice(),
+      rhythm: rhythm ? rhythm.value : ''
+    };
+  };
+
+  window.writeMetroSetup = function (topic, cfg) {
+    var ids = metroIds(topic);
+    setupMetro[topic].beats = cfg.beats;
+    setupMetro[topic].sub = cfg.sub;
+    setupMetro[topic].accents = cfg.accents.slice();
+    document.getElementById(ids.on).checked = cfg.on;
+    document.getElementById(ids.bpm).value = cfg.bpm;
+    document.getElementById(ids.slider).value = String(cfg.bpm);
+    document.getElementById(ids.beats).value = String(cfg.beats);
+    document.getElementById(ids.sub).value = String(cfg.sub);
+    renderSetupAccents(topic);
+    var rhythm = document.getElementById(ids.rhythm);
+    if (rhythm) {
+      rhythm.value = cfg.rhythm;
+      if (rhythm.selectedIndex < 0) rhythm.value = '';
+    }
+  };
 
   function enhanceSetupCard(topic) {
     var selector = topic === 'challenge' ? '.metro-topic-card.topic-chal' : '.metro-topic-card.topic-main';
