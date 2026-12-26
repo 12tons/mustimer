@@ -4430,7 +4430,8 @@
         exportedAt: new Date().toISOString(),
         items: studyItems,
         sessions: sessionHistory,
-        presets: customPresets
+        presets: customPresets,
+        rhythms: getUserRhythms()
       };
 
       const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
@@ -4498,6 +4499,8 @@
             storeCustomPresets();
             renderCustomPresets();
           }
+
+          if (Array.isArray(data.rhythms)) mergeUserRhythms(data.rhythms);
 
           saveStudyItems();
           saveSessionHistory();
@@ -4758,7 +4761,7 @@
     ['input', 'change', 'click'].forEach(evt => {
       document.getElementById('setupView').addEventListener(evt, e => {
         const inMetro = e.target.id === 'metroSound' || e.target.closest('.metro-topic-card');
-        if (!inMetro || (evt === 'click' && !e.target.closest('button'))) return;
+        if (!inMetro || e.target.closest('.rhythm-tools') || (evt === 'click' && !e.target.closest('button'))) return;
         const active = customPresets.find(p => p.id === activePresetId);
         if (active && active.metro) markActivePreset(null);
       });
@@ -8328,6 +8331,7 @@
       rhythm.value = cfg.rhythm;
       if (rhythm.selectedIndex < 0) rhythm.value = '';
     }
+    if (window.refreshRhythmTools) window.refreshRhythmTools();
   };
 
   function enhanceSetupCard(topic) {
@@ -8774,6 +8778,21 @@
   .mta-preset-wrap {
     margin-bottom: 2px;
   }
+  .rhythm-form {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    border-top: 1px solid var(--card-light);
+    padding-top: 10px;
+  }
+  .rhythm-form label,
+  .rhythm-form .hint {
+    margin: 0;
+    text-align: left;
+  }
+  .rhythm-delete {
+    color: #fca5a5;
+  }
   .mta-preset-wrap label {
     font-size: 0.74rem;
     margin-bottom: 3px;
@@ -8789,6 +8808,12 @@
   var PRESET_I18N = {
     pt: {
       label: 'Preset de compasso / ritmo',
+      grpUser: "Meus ritmos",
+      saveRhythm: "+ Salvar este ritmo",
+      rhythmName: "Nome do ritmo",
+      rhythmNote: "Guarda tempos, subdivisão e acentos. O andamento não é guardado.",
+      deleteRhythm: "Apagar “{name}”",
+      rhythmPh: "Ex.: 21/16 (5+5+5+6)",
       custom: 'Personalizado',
       grpOdd: 'Compassos Irregulares',
       grpBr: 'Ritmos Brasileiros',
@@ -8797,6 +8822,12 @@
     },
     en: {
       label: 'Meter / rhythm preset',
+      grpUser: "My rhythms",
+      saveRhythm: "+ Save this rhythm",
+      rhythmName: "Rhythm name",
+      rhythmNote: "Saves beats, subdivision and accents. The tempo is not saved.",
+      deleteRhythm: "Delete “{name}”",
+      rhythmPh: "E.g.: 21/16 (5+5+5+6)",
       custom: 'Custom',
       grpOdd: 'Odd Meters',
       grpBr: 'Brazilian Rhythms',
@@ -8805,6 +8836,12 @@
     },
     es: {
       label: 'Preset de compás / ritmo',
+      grpUser: "Mis ritmos",
+      saveRhythm: "+ Guardar este ritmo",
+      rhythmName: "Nombre del ritmo",
+      rhythmNote: "Guarda tiempos, subdivisión y acentos. El tempo no se guarda.",
+      deleteRhythm: "Borrar “{name}”",
+      rhythmPh: "Ej.: 21/16 (5+5+5+6)",
       custom: 'Personalizado',
       grpOdd: 'Compases Irregulares',
       grpBr: 'Ritmos Brasileños',
@@ -8813,6 +8850,12 @@
     },
     de: {
       label: 'Takt- / Rhythmus-Preset',
+      grpUser: "Meine Rhythmen",
+      saveRhythm: "+ Diesen Rhythmus speichern",
+      rhythmName: "Name des Rhythmus",
+      rhythmNote: "Speichert Schläge, Unterteilung und Akzente. Das Tempo wird nicht gespeichert.",
+      deleteRhythm: "„{name}“ löschen",
+      rhythmPh: "Z. B.: 21/16 (5+5+5+6)",
       custom: 'Benutzerdefiniert',
       grpOdd: 'Ungerade Taktarten',
       grpBr: 'Brasilianische Rhythmen',
@@ -8821,6 +8864,12 @@
     },
     fr: {
       label: 'Préréglage mesure / rythme',
+      grpUser: "Mes rythmes",
+      saveRhythm: "+ Enregistrer ce rythme",
+      rhythmName: "Nom du rythme",
+      rhythmNote: "Enregistre les temps, la subdivision et les accents. Le tempo n'est pas enregistré.",
+      deleteRhythm: "Supprimer « {name} »",
+      rhythmPh: "Ex. : 21/16 (5+5+5+6)",
       custom: 'Personnalisé',
       grpOdd: 'Mesures Composées / Impaires',
       grpBr: 'Rythmes Brésiliens',
@@ -8829,6 +8878,12 @@
     },
     it: {
       label: 'Preset tempo / ritmo',
+      grpUser: "I miei ritmi",
+      saveRhythm: "+ Salva questo ritmo",
+      rhythmName: "Nome del ritmo",
+      rhythmNote: "Salva tempi, suddivisione e accenti. Il tempo in BPM non viene salvato.",
+      deleteRhythm: "Elimina “{name}”",
+      rhythmPh: "Es.: 21/16 (5+5+5+6)",
       custom: 'Personalizzato',
       grpOdd: 'Tempi Irregolari',
       grpBr: 'Ritmi Brasiliani',
@@ -8868,7 +8923,56 @@
     { id: 'afro_son23', group: 'grpAfro', name: 'Son Clave 2-3 (16t)', beats: 16, sub: 1, accents: [0, 0, 1, 0, 1, 0, 0, 0, 2, 0, 0, 1, 0, 0, 1, 0] }
   ];
 
-  var GROUP_ORDER = ['grpOdd', 'grpBr', 'grpInd', 'grpAfro'];
+  var GROUP_ORDER = ['grpUser', 'grpOdd', 'grpBr', 'grpInd', 'grpAfro'];
+
+  // --- RITMOS DO USUÁRIO: valem para os dois assuntos e vão no backup ---
+  var USER_RHYTHMS_KEY = 'mustimer_rhythms_v1';
+  var userRhythms = [];
+
+  function normalizeRhythm(raw) {
+    var name = raw && typeof raw.name === 'string' ? raw.name.trim().slice(0, 40) : '';
+    if (!name || !raw.id || !Array.isArray(raw.accents)) return null;
+    var beats = clampNumber(parseInt(raw.beats, 10), 1, 32, 4);
+    var accents = [];
+    for (var i = 0; i < beats; i++) {
+      accents.push([-1, 0, 1, 2].indexOf(raw.accents[i]) >= 0 ? raw.accents[i] : 0);
+    }
+    return {
+      id: String(raw.id),
+      group: 'grpUser',
+      name: name,
+      beats: beats,
+      sub: clampNumber(parseInt(raw.sub, 10), 1, 4, 1),
+      accents: accents
+    };
+  }
+
+  try {
+    var savedRhythms = JSON.parse(localStorage.getItem(USER_RHYTHMS_KEY));
+    if (Array.isArray(savedRhythms)) userRhythms = savedRhythms.map(normalizeRhythm).filter(Boolean);
+  } catch (e) {}
+
+  function storeUserRhythms() {
+    try { localStorage.setItem(USER_RHYTHMS_KEY, JSON.stringify(userRhythms)); } catch (e) {}
+    updatePresetTranslations();
+  }
+
+  function allRhythms() {
+    return userRhythms.concat(PRESETS);
+  }
+
+  window.getUserRhythms = function () {
+    return userRhythms;
+  };
+
+  window.mergeUserRhythms = function (list) {
+    list.map(normalizeRhythm).filter(Boolean).forEach(function (r) {
+      var at = userRhythms.findIndex(function (u) { return u.id === r.id; });
+      if (at >= 0) userRhythms[at] = r;
+      else userRhythms.push(r);
+    });
+    storeUserRhythms();
+  };
 
   function pT(key) {
     var lang = (typeof currentLang !== 'undefined' && PRESET_I18N[currentLang]) ? currentLang : 'pt';
@@ -8878,10 +8982,11 @@
   function buildPresetOptionsHtml(selectedId) {
     var html = '<option value="">' + pT('custom') + '</option>';
     GROUP_ORDER.forEach(function (gKey) {
+      if (gKey === 'grpUser' && !userRhythms.length) return;
       html += '<optgroup label="' + pT(gKey) + '">';
-      PRESETS.forEach(function (p) {
+      allRhythms().forEach(function (p) {
         if (p.group !== gKey) return;
-        html += '<option value="' + p.id + '"' + (p.id === selectedId ? ' selected' : '') + '>' + p.name + '</option>';
+        html += '<option value="' + escapeHtml(p.id) + '"' + (p.id === selectedId ? ' selected' : '') + '>' + escapeHtml(p.name) + '</option>';
       });
       html += '</optgroup>';
     });
@@ -8891,7 +8996,7 @@
   var applyingPreset = false;
 
   function applyPreset(topic, presetId) {
-    var preset = PRESETS.find(function (p) { return p.id === presetId; });
+    var preset = allRhythms().find(function (p) { return p.id === presetId; });
     if (!preset) return;
 
     var beatsSel = document.getElementById(topic === 'challenge' ? 'mtaBeatsChal' : 'mtaBeatsMain');
@@ -8956,6 +9061,110 @@
     });
   }
 
+  // Salvar e apagar ritmos, no fim do quadro do metrônomo de cada assunto
+  function mountRhythmTools(topic) {
+    var card = document.querySelector(topic === 'challenge' ? '.metro-topic-card.topic-chal' : '.metro-topic-card.topic-main');
+    var sel = document.getElementById(topic === 'challenge' ? 'mtaPresetChal' : 'mtaPresetMain');
+    if (!card || !sel || card.querySelector('.rhythm-tools')) return;
+
+    var box = document.createElement('div');
+    box.className = 'rhythm-tools';
+    var inputId = topic === 'challenge' ? 'rhythmNameChal' : 'rhythmNameMain';
+    box.innerHTML =
+      '<button type="button" class="preset-link rhythm-save" data-mtp-i18n="saveRhythm"></button>' +
+      '<button type="button" class="preset-link rhythm-delete hidden"></button>' +
+      '<div class="rhythm-form hidden">' +
+        '<label for="' + inputId + '" data-mtp-i18n="rhythmName"></label>' +
+        '<input type="text" id="' + inputId + '" maxlength="40" />' +
+        '<p class="hint" data-mtp-i18n="rhythmNote"></p>' +
+        '<div class="quick-add-actions">' +
+          '<button type="button" class="rep-mini-btn rhythm-cancel"></button>' +
+          '<button type="button" class="rep-mini-btn rep-mini-btn-primary rhythm-ok"></button>' +
+        '</div>' +
+      '</div>';
+    card.appendChild(box);
+
+    var saveBtn = box.querySelector('.rhythm-save');
+    var delBtn = box.querySelector('.rhythm-delete');
+    var form = box.querySelector('.rhythm-form');
+    var input = form.querySelector('input');
+    var timer = null;
+
+    function refresh() {
+      clearTimeout(timer);
+      var mine = userRhythms.find(function (r) { return r.id === sel.value; });
+      var open = !form.classList.contains('hidden');
+      saveBtn.classList.toggle('hidden', open || sel.value !== '');
+      delBtn.classList.toggle('hidden', open || !mine);
+      delBtn.dataset.confirm = '';
+      delBtn.textContent = mine ? pT('deleteRhythm').replace('{name}', function () { return mine.name; }) : '';
+      input.placeholder = pT('rhythmPh');
+      form.querySelector('.rhythm-cancel').textContent = t('btnCancel');
+      form.querySelector('.rhythm-ok').textContent = t('presetConfirm');
+    }
+
+    function toggleForm(open) {
+      form.classList.toggle('hidden', !open);
+      input.value = '';
+      refresh();
+      if (open) input.focus();
+    }
+
+    // Salvar com um nome que já existe atualiza aquele ritmo
+    function save() {
+      var name = input.value.trim();
+      if (!name) {
+        input.focus();
+        return;
+      }
+      var same = userRhythms.find(function (r) { return r.name.toLowerCase() === name.toLowerCase(); });
+      var cfg = readMetroSetup(topic);
+      var rhythm = normalizeRhythm({
+        id: same ? same.id : genId('rhythm'), name: name, beats: cfg.beats, sub: cfg.sub, accents: cfg.accents
+      });
+      if (same) {
+        userRhythms[userRhythms.indexOf(same)] = rhythm;
+        // O outro assunto ainda está com a versão antiga deste ritmo
+        var other = document.getElementById(topic === 'challenge' ? 'mtaPresetMain' : 'mtaPresetChal');
+        if (other && other.value === rhythm.id) other.value = '';
+      } else {
+        userRhythms.push(rhythm);
+      }
+      storeUserRhythms();
+      sel.value = rhythm.id;
+      toggleForm(false);
+    }
+
+    saveBtn.addEventListener('click', function () { toggleForm(true); });
+    form.querySelector('.rhythm-cancel').addEventListener('click', function () { toggleForm(false); });
+    form.querySelector('.rhythm-ok').addEventListener('click', save);
+    input.addEventListener('keydown', function (e) { if (e.key === 'Enter') save(); });
+    delBtn.addEventListener('click', function () {
+      if (delBtn.dataset.confirm !== '1') {
+        delBtn.dataset.confirm = '1';
+        delBtn.textContent = t('btnConfirmDelete');
+        timer = setTimeout(refresh, 3000);
+        return;
+      }
+      var id = sel.value;
+      userRhythms = userRhythms.filter(function (r) { return r.id !== id; });
+      storeUserRhythms();
+    });
+
+    // O seletor volta para "Personalizado" quando a pessoa mexe nos tempos ou acentos
+    ['change', 'click'].forEach(function (evt) {
+      card.addEventListener(evt, function (e) {
+        if (!box.contains(e.target)) setTimeout(refresh, 0);
+      });
+    });
+    rhythmRefreshers.push(refresh);
+  }
+
+  var rhythmRefreshers = [];
+  window.refreshRhythmTools = function () {
+    rhythmRefreshers.forEach(function (fn) { fn(); });
+  };
+
   function updatePresetTranslations() {
     document.querySelectorAll('[data-mtp-i18n]').forEach(function (el) {
       el.textContent = pT(el.dataset.mtpI18n);
@@ -8966,11 +9175,15 @@
       var cur = sel.value;
       sel.innerHTML = buildPresetOptionsHtml(cur);
     });
+    window.refreshRhythmTools();
   }
 
   function initPresets() {
     mountPresetForTopic('main');
     mountPresetForTopic('challenge');
+    mountRhythmTools('main');
+    mountRhythmTools('challenge');
+    updatePresetTranslations();
   }
 
   var origSetLanguage = window.setLanguage;

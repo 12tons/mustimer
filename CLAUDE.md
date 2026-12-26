@@ -60,6 +60,9 @@ No ar em https://12tons.github.io/mustimer/ (GitHub Pages, branch `main`).
   apagam. Vão no backup; backups antigos, sem presets, continuam válidos.
 - 2026-12-25: usar os símbolos "h", "min" e "s" com espaço ("1 h 15 min"), nunca "m" para minutos.
 - 2026-12-25: na Evolução, os assuntos se chamam "Assunto 1" e "Assunto 2", não "Foco" e "Desafio".
+- 2026-12-25: ritmos do usuário (`mustimer_rhythms_v1`): grupo "Meus ritmos" na lista do metrônomo, comum
+  aos dois assuntos. Guardam tempos, subdivisão e acentos, sem o andamento, como os ritmos de fábrica.
+  Salvar com o mesmo nome atualiza. Vão no backup.
 
 ## Ideias para depois
 - Organizar o código, juntando os blocos que se sobrepõem.
