@@ -69,6 +69,13 @@ No ar em https://12tons.github.io/mustimer/ (GitHub Pages, branch `main`).
   backup, que só completa o que falta no aparelho. Sons e volume também são lembrados
   (`mustimer_last_sounds_v1`), fora do backup.
 - 2026-12-26: campos fora do limite são corrigidos ao iniciar a sessão (máximo de 240 min).
+- 2026-12-26: abertura de cerca de 2 s no começo do `index.html` (só CSS): o pêndulo do ícone vai à direita
+  e volta, enquanto um ponteiro laranja dá uma volta. Um toque pula. As imagens saíram do
+  `icon-512.png`: se o ícone mudar, refazer a abertura.
+- 2026-12-26: o `sw.js` só apaga caches antigos que começam com `mustimer-`, porque o sorteador do dono
+  fica no mesmo endereço (12tons.github.io).
 
 ## Ideias para depois
+- Vídeos tutoriais curtos (piloto: "Turnos alternados", vertical, 40 s, com legenda). O dono narra em
+  português e inglês; nos outros idiomas, só legenda. Hospedar no YouTube, com link no guia.
 - Organizar o código, juntando os blocos que se sobrepõem.
