@@ -63,6 +63,12 @@ No ar em https://12tons.github.io/mustimer/ (GitHub Pages, branch `main`).
 - 2026-12-25: ritmos do usuário (`mustimer_rhythms_v1`): grupo "Meus ritmos" na lista do metrônomo, comum
   aos dois assuntos. Guardam tempos, subdivisão e acentos, sem o andamento, como os ritmos de fábrica.
   Salvar com o mesmo nome atualiza. Vão no backup.
+- 2026-12-26: cada item de estudo lembra o último metrônomo usado (`mustimer_item_metro_v1`): andamento,
+  ritmo, acentos e se estava ligado. Vale o último andamento da sessão, não o mais rápido, em qualquer um
+  dos dois assuntos. Item novo começa do zero, a não ser que a pessoa já tenha ajustado à mão. Vai no
+  backup, que só completa o que falta no aparelho. Sons e volume também são lembrados
+  (`mustimer_last_sounds_v1`), fora do backup.
+- 2026-12-26: campos fora do limite são corrigidos ao iniciar a sessão (máximo de 240 min).
 
 ## Ideias para depois
 - Organizar o código, juntando os blocos que se sobrepõem.

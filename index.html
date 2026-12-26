@@ -1416,7 +1416,7 @@
         <div class="form-group">
           <label for="mainItemSelect" data-i18n="selectItemLabel">Item de estudo</label>
           <div class="sound-row">
-            <select id="mainItemSelect" onchange="saveLastSelectedItems()"></select>
+            <select id="mainItemSelect" onchange="saveLastSelectedItems(); syncItemMetro()"></select>
             <button type="button" class="btn-add-inline" onclick="toggleQuickAdd('main')" aria-label="Add study item">+</button>
           </div>
           <div id="quickAddMain" class="quick-add-box hidden">
@@ -1450,7 +1450,7 @@
                 <input type="number" id="metroBpmMain" value="80" min="20" max="300" />
               </div>
             </div>
-        <p class="hint" data-i18n="metroBpmHint">Você também pode ligar/desligar e ajustar o BPM de cada assunto durante a sessão.</p>
+        <p class="hint" data-i18n="metroBpmHint">O app lembra o último metrônomo de cada item de estudo. Também dá para ajustar durante a sessão.</p>
         </div>
         </details>
       </div>
@@ -1460,7 +1460,7 @@
         <div class="form-group">
           <label for="challengeItemSelect" data-i18n="selectItemLabel">Item de estudo</label>
           <div class="sound-row">
-            <select id="challengeItemSelect" onchange="saveLastSelectedItems()"></select>
+            <select id="challengeItemSelect" onchange="saveLastSelectedItems(); syncItemMetro()"></select>
             <button type="button" class="btn-add-inline" onclick="toggleQuickAdd('challenge')" aria-label="Add challenge item">+</button>
           </div>
           <div id="quickAddChallenge" class="quick-add-box hidden">
@@ -1510,7 +1510,7 @@
                 <input type="number" id="metroBpmChallenge" value="100" min="20" max="300" />
               </div>
             </div>
-        <p class="hint" data-i18n="metroBpmHint">Você também pode ligar/desligar e ajustar o BPM de cada assunto durante a sessão.</p>
+        <p class="hint" data-i18n="metroBpmHint">O app lembra o último metrônomo de cada item de estudo. Também dá para ajustar durante a sessão.</p>
         </div>
         </details>
       </div>
@@ -1846,7 +1846,7 @@
         metroClick: 'Clique seco',
         metroBeep: 'Bipe',
         metroVolLabel: 'Volume do metrônomo',
-        metroBpmHint: 'Você também pode ligar/desligar e ajustar o BPM de cada assunto durante a sessão.',
+        metroBpmHint: "O app lembra o último metrônomo de cada item de estudo. Também dá para ajustar durante a sessão.",
         metroLabelShort: 'Metrônomo',
         metroBreakNote: 'Metrônomo pausado durante o descanso',
         repTitle: 'Repetições',
@@ -1992,7 +1992,7 @@
         metroClick: 'Crisp Click',
         metroBeep: 'Beep',
         metroVolLabel: 'Metronome volume',
-        metroBpmHint: 'You can also toggle it and adjust each topic’s BPM during the session.',
+        metroBpmHint: "The app remembers the last metronome used for each study item. You can also adjust it during the session.",
         metroLabelShort: 'Metronome',
         metroBreakNote: 'Metronome paused during break',
         repTitle: 'Repetitions',
@@ -2138,7 +2138,7 @@
         metroClick: 'Clic seco',
         metroBeep: 'Pitido',
         metroVolLabel: 'Volumen del metrónomo',
-        metroBpmHint: 'También puedes activarlo/desactivarlo y ajustar el BPM de cada tema en la sesión.',
+        metroBpmHint: "La app recuerda el último metrónomo de cada elemento de estudio. También puedes ajustarlo durante la sesión.",
         metroLabelShort: 'Metrónomo',
         metroBreakNote: 'Metrónomo en pausa durante el descanso',
         repTitle: 'Repeticiones',
@@ -2284,7 +2284,7 @@
         metroClick: 'Kurzer Klick',
         metroBeep: 'Piepton',
         metroVolLabel: 'Metronom-Lautstärke',
-        metroBpmHint: 'Ein-/Ausschalten und BPM pro Thema sind auch während der Sitzung anpassbar.',
+        metroBpmHint: "Die App merkt sich das letzte Metronom jedes Übe-Eintrags. Du kannst es auch während der Sitzung anpassen.",
         metroLabelShort: 'Metronom',
         metroBreakNote: 'Metronom während der Pause gestoppt',
         repTitle: 'Wiederholungen',
@@ -2430,7 +2430,7 @@
         metroClick: 'Clic sec',
         metroBeep: 'Bip',
         metroVolLabel: 'Volume du métronome',
-        metroBpmHint: 'Vous pouvez aussi activer/couper et régler le BPM de chaque sujet en séance.',
+        metroBpmHint: "L'app retient le dernier métronome de chaque élément étudié. Vous pouvez aussi le régler pendant la séance.",
         metroLabelShort: 'Métronome',
         metroBreakNote: 'Métronome en pause pendant le repos',
         repTitle: 'Répétitions',
@@ -2576,7 +2576,7 @@
         metroClick: 'Clic secco',
         metroBeep: 'Bip',
         metroVolLabel: 'Volume del metronomo',
-        metroBpmHint: 'Puoi anche attivarlo/disattivarlo e regolare i BPM di ogni argomento in sessione.',
+        metroBpmHint: "L'app ricorda l'ultimo metronomo di ogni elemento di studio. Puoi regolarlo anche durante la sessione.",
         metroLabelShort: 'Metronomo',
         metroBreakNote: 'Metronomo in pausa durante il riposo',
         repTitle: 'Ripetizioni',
@@ -2848,6 +2848,8 @@
     Object.keys(PRESET_TEXTS).forEach(l => Object.assign(translations[l], PRESET_TEXTS[l]));
 
     const STORAGE_KEYS = {
+      itemMetro: 'mustimer_item_metro_v1',
+      lastSounds: 'mustimer_last_sounds_v1',
       presets: 'mustimer_presets_v1',
       practiceMode: 'mustimer_practice_mode_v1',
       activeSession: 'mustimer_active_session_v1',
@@ -3014,6 +3016,7 @@
       chalSel.innerHTML = optionsHtml;
       mainSel.value = selectedItemIds.main;
       chalSel.value = selectedItemIds.challenge;
+      syncItemMetro();
     }
 
     function toggleQuickAdd(target, forceState = null) {
@@ -3899,6 +3902,7 @@
     // --- SALVAR SESSÃO NO HISTÓRICO ---
     function persistFinishedSession() {
       if (state.sessionSaved) return false;
+      rememberItemMetro();
       if (state.elapsedSec < 10 && state.repLog.length === 0) return false;
 
       const record = {
@@ -4434,7 +4438,8 @@
         items: studyItems,
         sessions: sessionHistory,
         presets: customPresets,
-        rhythms: getUserRhythms()
+        rhythms: getUserRhythms(),
+        itemMetro
       };
 
       const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
@@ -4505,6 +4510,12 @@
           }
 
           if (Array.isArray(data.rhythms)) mergeUserRhythms(data.rhythms);
+          // Só completa o que falta: o metrônomo deste aparelho pode ser mais recente
+          mergeItemMetro(data.itemMetro);
+          try {
+            localStorage.setItem(STORAGE_KEYS.itemMetro, JSON.stringify(itemMetro));
+          } catch (e) {}
+          shownItem.main = shownItem.challenge = null;
 
           saveStudyItems();
           saveSessionHistory();
@@ -4585,6 +4596,96 @@
       markActivePreset(btn || null);
     }
 
+    // --- METRÔNOMO DE CADA ITEM: a próxima sessão continua de onde a última parou ---
+    let itemMetro = {};               // id do item -> último metrônomo usado
+    let itemMetroReady = false;
+    const shownItem = { main: null, challenge: null };
+    // true: o que está na tela veio de um item; false: a pessoa ajustou à mão
+    const metroFromItem = { main: false, challenge: false };
+    const SOUND_FIELDS = ['soundChallenge', 'soundBreak', 'metroSound', 'metroVol'];
+
+    function readStored(key) {
+      try {
+        return JSON.parse(localStorage.getItem(key)) || {};
+      } catch (e) {
+        return {};
+      }
+    }
+
+    function mergeItemMetro(data) {
+      if (!data || typeof data !== 'object') return;
+      studyItems.forEach(item => {
+        if (!itemMetro[item.id] && data[item.id]) itemMetro[item.id] = normalizeTopicMetro(data[item.id], 80);
+      });
+    }
+
+    // Chamada quando os dois quadros do metrônomo já estão montados
+    function initItemMetro() {
+      const sounds = readStored(STORAGE_KEYS.lastSounds);
+      SOUND_FIELDS.forEach(id => {
+        const input = document.getElementById(id);
+        const before = input.value;
+        if (sounds[id] === undefined) return;
+        input.value = sounds[id];
+        if (input.selectedIndex === -1) input.value = before;
+        input.dispatchEvent(new Event('input', { bubbles: true }));
+      });
+      mergeItemMetro(readStored(STORAGE_KEYS.itemMetro));
+      itemMetroReady = true;
+      syncItemMetro();
+    }
+
+    function saveLastSounds() {
+      const data = {};
+      SOUND_FIELDS.forEach(id => { data[id] = document.getElementById(id).value; });
+      try {
+        localStorage.setItem(STORAGE_KEYS.lastSounds, JSON.stringify(data));
+      } catch (e) {}
+    }
+
+    // Escolheu outro item: traz o metrônomo dele
+    function syncItemMetro() {
+      if (!itemMetroReady || state.running) return;
+      ['main', 'challenge'].forEach(topic => {
+        const id = document.getElementById(topic === 'main' ? 'mainItemSelect' : 'challengeItemSelect').value;
+        if (id === shownItem[topic]) return;
+        shownItem[topic] = id;
+        const saved = itemMetro[id];
+        // Item novo: não herda o metrônomo de outra música, mas respeita o que foi ajustado à mão
+        if (!saved && !metroFromItem[topic]) return;
+        writeMetroSetup(topic, saved || normalizeTopicMetro({}, topic === 'main' ? 80 : 100));
+        metroFromItem[topic] = true;
+      });
+      unmarkChangedPreset();
+      renderFoldSummaries();
+    }
+
+    function rememberItemMetro() {
+      if (!itemMetroReady || !state.metroBeatsMain) return;
+      // Se os dois assuntos usam o mesmo item, vale o Assunto 1, gravado por último
+      [['challenge', 'Challenge', 100], ['main', 'Main', 80]].forEach(([topic, key, bpm]) => {
+        const cfg = {
+          on: state['metroOn' + key],
+          bpm: state['metroBpm' + key],
+          beats: state['metroBeats' + key],
+          sub: state['metroSub' + key],
+          accents: state['metroAccents' + key]
+        };
+        const shown = readMetroSetup(topic);
+        if (JSON.stringify(shown.accents) === JSON.stringify(cfg.accents)) cfg.rhythm = shown.rhythm;
+        itemMetro[state[topic + 'ItemId']] = normalizeTopicMetro(cfg, bpm);
+        metroFromItem[topic] = true;
+      });
+      const valid = {};
+      studyItems.forEach(item => {
+        if (itemMetro[item.id]) valid[item.id] = itemMetro[item.id];
+      });
+      itemMetro = valid;
+      try {
+        localStorage.setItem(STORAGE_KEYS.itemMetro, JSON.stringify(itemMetro));
+      } catch (e) {}
+    }
+
     // --- PRESETS PERSONALIZADOS ---
     // campo salvo -> [id na tela, mínimo, máximo, padrão]
     const PRESET_FIELDS = {
@@ -4601,25 +4702,26 @@
     let activePresetId = null;
     let presetDeleteTimer = null;
 
+    function normalizeTopicMetro(m, bpm) {
+      const beats = clampNumber(parseInt(m.beats, 10), 1, 32, 4);
+      const accents = Array.isArray(m.accents) ? m.accents : [];
+      return {
+        on: !!m.on,
+        bpm: clampNumber(parseInt(m.bpm, 10), 20, 400, bpm),
+        beats,
+        sub: clampNumber(parseInt(m.sub, 10), 1, 4, 1),
+        accents: Array.from({ length: beats }, (_, i) =>
+          [-1, 0, 1, 2].includes(accents[i]) ? accents[i] : (i === 0 ? 2 : 0)),
+        rhythm: typeof m.rhythm === 'string' ? m.rhythm : ''
+      };
+    }
+
     // Metrônomo do preset (opcional): os dois assuntos e o som do clique, sem o volume
     function normalizePresetMetro(raw) {
       if (!raw || !raw.main || !raw.challenge) return null;
-      const topic = (m, bpm) => {
-        const beats = clampNumber(parseInt(m.beats, 10), 1, 32, 4);
-        const accents = Array.isArray(m.accents) ? m.accents : [];
-        return {
-          on: !!m.on,
-          bpm: clampNumber(parseInt(m.bpm, 10), 20, 400, bpm),
-          beats,
-          sub: clampNumber(parseInt(m.sub, 10), 1, 4, 1),
-          accents: Array.from({ length: beats }, (_, i) =>
-            [-1, 0, 1, 2].includes(accents[i]) ? accents[i] : (i === 0 ? 2 : 0)),
-          rhythm: typeof m.rhythm === 'string' ? m.rhythm : ''
-        };
-      };
       return {
-        main: topic(raw.main, 80),
-        challenge: topic(raw.challenge, 100),
+        main: normalizeTopicMetro(raw.main, 80),
+        challenge: normalizeTopicMetro(raw.challenge, 100),
         sound: ['wood', 'click', 'beep'].includes(raw.sound) ? raw.sound : 'wood'
       };
     }
@@ -4701,6 +4803,8 @@
         writeMetroSetup('main', preset.metro.main);
         writeMetroSetup('challenge', preset.metro.challenge);
         document.getElementById('metroSound').value = preset.metro.sound;
+        metroFromItem.main = metroFromItem.challenge = false;
+        saveLastSounds();
       }
       markActivePreset(btn);
       renderFoldSummaries();
@@ -4775,10 +4879,15 @@
     document.getElementById('setupView').addEventListener('input', e => {
       if (Object.values(PRESET_FIELDS).some(f => f[0] === e.target.id)) markActivePreset(null);
     });
+    document.getElementById('setupView').addEventListener('change', e => {
+      if (SOUND_FIELDS.includes(e.target.id)) saveLastSounds();
+    });
     ['input', 'change', 'click'].forEach(evt => {
       document.getElementById('setupView').addEventListener(evt, e => {
         const inMetro = e.target.id === 'metroSound' || e.target.closest('.metro-topic-card');
         if (!inMetro || e.target.closest('.rhythm-tools') || (evt === 'click' && !e.target.closest('button'))) return;
+        const card = e.target.closest('.metro-topic-card');
+        if (card) metroFromItem[card.classList.contains('topic-chal') ? 'challenge' : 'main'] = false;
         const active = customPresets.find(p => p.id === activePresetId);
         if (active && active.metro) markActivePreset(null);
       });
@@ -4852,6 +4961,7 @@
 
     function saveActiveSession() {
       if (!state.running) return;
+      rememberItemMetro();
       try {
         localStorage.setItem(STORAGE_KEYS.activeSession, JSON.stringify({ savedAt: Date.now(), state }));
       } catch (e) {}
@@ -4958,6 +5068,7 @@
       initAudio();
       requestWakeLock();
       saveLastSelectedItems();
+      saveLastSounds();
 
       const mainItemId = document.getElementById('mainItemSelect').value;
       const challengeItemId = document.getElementById('challengeItemSelect').value;
@@ -5218,6 +5329,8 @@
 
     function returnToSetup() {
       clearInterval(timerInterval);
+      // Sessão curta demais para o histórico também conta para o metrônomo do item
+      if (state.running) rememberItemMetro();
       clearActiveSession();
       state.running = false;
       state.paused = false;
@@ -9214,6 +9327,7 @@
     mountRhythmTools('main');
     mountRhythmTools('challenge');
     updatePresetTranslations();
+    initItemMetro();
   }
 
   var origSetLanguage = window.setLanguage;
