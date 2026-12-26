@@ -728,6 +728,7 @@
 
     .rep-box-header {
       display: flex;
+      flex-wrap: wrap;
       justify-content: space-between;
       align-items: center;
       gap: 8px;
@@ -856,6 +857,7 @@
 
     .summary-header {
       display: flex;
+      flex-wrap: wrap;
       justify-content: space-between;
       align-items: center;
       margin-bottom: 12px;
@@ -3048,6 +3050,7 @@
     function switchTab(tab) {
       renderFoldSummaries();
       if (state.running || state.mode === 'finished') return;
+      unmarkChangedPreset();
       currentTab = tab;
 
       document.querySelectorAll('.nav-tab').forEach(btn => {
@@ -4443,7 +4446,8 @@
       document.body.appendChild(a);
       a.click();
       document.body.removeChild(a);
-      URL.revokeObjectURL(url);
+      // Alguns navegadores ainda estão lendo o arquivo neste momento
+      setTimeout(() => URL.revokeObjectURL(url), 10000);
       setBackupStatus(t('backupExported'));
     }
 
@@ -4702,6 +4706,19 @@
       renderFoldSummaries();
     }
 
+    // O metrônomo pode ter mudado durante a sessão: aí o preset marcado não corresponde mais
+    function unmarkChangedPreset() {
+      const active = customPresets.find(p => p.id === activePresetId);
+      if (!active || !active.metro) return;
+      const now = normalizePresetMetro({
+        main: readMetroSetup('main'),
+        challenge: readMetroSetup('challenge'),
+        sound: document.getElementById('metroSound').value
+      });
+      const essence = m => JSON.stringify([m.main, m.challenge].map(x => [x.on, x.bpm, x.beats, x.sub, x.accents]).concat(m.sound));
+      if (essence(now) !== essence(active.metro)) markActivePreset(null);
+    }
+
     function togglePresetForm(open) {
       document.getElementById('presetForm').classList.toggle('hidden', !open);
       document.getElementById('presetSaveBtn').classList.toggle('hidden', open);
@@ -4947,12 +4964,22 @@
       const mainItem = getItemById(mainItemId);
       const challengeItem = getItemById(challengeItemId);
 
-      const totalMin = parseInt(document.getElementById('totalMinutes').value, 10) || 30;
-      const minS = parseInt(document.getElementById('minSec').value, 10) || 30;
-      const maxS = parseInt(document.getElementById('maxSec').value, 10) || 180;
-      const count = parseInt(document.getElementById('challengeCount').value, 10) || 0;
-      const brkInt = parseInt(document.getElementById('breakInterval').value, 10) || 0;
-      const brkDur = parseInt(document.getElementById('breakDuration').value, 10) || 0;
+      // Valores fora do limite são corrigidos, e a tela mostra o que foi usado
+      const field = (key, whenEmpty) => {
+        const [id, min, max, fallback] = PRESET_FIELDS[key];
+        const input = document.getElementById(id);
+        const val = clampNumber(parseInt(input.value, 10), min, max, whenEmpty === undefined ? fallback : whenEmpty);
+        input.value = val;
+        return val;
+      };
+      const totalMin = field('total');
+      const minS = field('min');
+      const maxS = field('max');
+      const count = field('count', 0);
+      const brkInt = field('breakEvery', 0);
+      const brkDur = field('breakDur', 0);
+      field('turnMain');
+      field('turnChal');
 
       const metroBpmMain = clampNumber(parseInt(document.getElementById('metroBpmMain').value, 10), 20, 300, 80);
       const metroBpmChallenge = clampNumber(parseInt(document.getElementById('metroBpmChallenge').value, 10), 20, 300, 100);
@@ -8669,6 +8696,9 @@
           // Mantém sincronizado com o setup também
           setupMetro[cfg.topic].accents[idx] = nextVal;
           renderSetupAccents(cfg.topic);
+          // O ritmo escolhido na lista não corresponde mais aos acentos
+          document.getElementById(metroIds(cfg.topic).rhythm).value = '';
+          window.refreshRhythmTools();
           pad.dataset.level = String(nextVal);
           lastRenderedDotsKey = cfg.topic + ':' + cfg.beats + ':' + cfg.accents.join(',');
         });
