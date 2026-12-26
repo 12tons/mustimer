@@ -38,17 +38,18 @@ No ar em https://12tons.github.io/mustimer/ (GitHub Pages, branch `main`).
 - 2026-12-25: o guia abre sempre que o app abre, até a pessoa tocar em "Não abrir mais ao iniciar"
   (`mustimer_quickstart_off_v1`); aí um destaque mostra o "?". Não abre se houver sessão interrompida.
 - A pausa é única da sessão e nunca interrompe o Assunto 2: espera o "Terminei".
+- 2026-12-25: o Assunto 2 tem dois modos (`practiceMode`): "Sorteio surpresa" (`random`, padrão) e
+  "Turnos alternados" (`turns`). O app lembra o último modo e os minutos (`mustimer_practice_mode_v1`).
+  Nos turnos:
+  - minutos separados por assunto; no fim, toca o aviso e espera o toque (estado `wait`);
+  - na espera, o relógio da sessão continua (a troca de partitura faz parte do estudo) e o metrônomo
+    silencia; o turno seguinte só conta a partir do toque; se a sessão acabar na espera, ela termina;
+  - a espera entra no tempo total da sessão, mas não no tempo de nenhum assunto; repetições marcadas
+    nela vão para o assunto que acabou de terminar;
+  - a pausa programada só entra na troca de turno e, depois dela, o app espera o toque.
 
-## Próximas etapas (nesta ordem)
-1. Modo "Turnos alternados" para o Assunto 2, ao lado do "Sorteio surpresa":
-   - tempos separados por assunto; no fim do turno, toca o aviso e espera o toque do músico;
-   - na espera, o relógio da sessão continua (a troca de partitura faz parte do estudo) e o metrônomo
-     silencia; o turno seguinte só conta a partir do toque; se a sessão acabar na espera, ela termina;
-   - a espera entra no tempo total da sessão, mas não no tempo de nenhum assunto;
-   - pausa programada espera a próxima troca de turno;
-   - abre em sorteio na primeira vez e depois no último modo usado;
-   - atualizar o guia: o cartão 1 diz que o Assunto 2 é "o que você já conhece melhor".
-2. Presets personalizados, incluídos no backup (falta decidir se guardam o metrônomo).
+## Próximas etapas
+1. Presets personalizados, incluídos no backup (falta decidir se guardam o metrônomo).
 
 ## Ideias para depois
 - Organizar o código, juntando os blocos que se sobrepõem.

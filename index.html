@@ -1019,6 +1019,19 @@
       cursor: pointer;
     }
 
+    .mode-switch {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .btn-done.turn-main {
+      background: var(--primary);
+      color: #fff;
+      box-shadow: 0 4px 15px rgba(59, 130, 246, 0.35);
+    }
+
     .period-btn.active {
       background: rgba(59, 130, 246, 0.22);
       border-color: var(--primary);
@@ -1281,7 +1294,7 @@
 
     <header>
       <h1 data-i18n="appTitle">Timer de Estudo</h1>
-      <p data-i18n="appSubtitle">Sessão fixa com sorteios aleatórios e pausas</p>
+      <p data-i18n="appSubtitle">Dois assuntos intercalados na mesma sessão</p>
     </header>
 
     <!-- NAVEGAÇÃO PRINCIPAL -->
@@ -1353,9 +1366,13 @@
       </div>
 
       <div class="card" style="margin-bottom: 14px;">
-        <div class="section-title" data-i18n="challengeSection">Assunto 2 (Desafio Aleatório)</div>
+        <div class="section-title" id="challengeSectionTitle" data-i18n="challengeSection">Assunto 2 (Desafio Aleatório)</div>
+        <div class="mode-switch" role="group" aria-labelledby="challengeSectionTitle">
+          <button type="button" class="period-btn active" data-mode="random" data-i18n="modeRandom" onclick="setPracticeMode('random')">Sorteio surpresa</button>
+          <button type="button" class="period-btn" data-mode="turns" data-i18n="modeTurns" onclick="setPracticeMode('turns')">Turnos alternados</button>
+        </div>
         <div class="form-group">
-          <label for="challengeItemSelect" data-i18n="selectChallengeLabel">Item do desafio</label>
+          <label for="challengeItemSelect" id="challengeItemLabel" data-i18n="selectChallengeLabel">Item do desafio</label>
           <div class="sound-row">
             <select id="challengeItemSelect" onchange="saveLastSelectedItems()"></select>
             <button type="button" class="btn-add-inline" onclick="toggleQuickAdd('challenge')" aria-label="Add challenge item">+</button>
@@ -1368,6 +1385,7 @@
             </div>
           </div>
         </div>
+        <div id="randomFields">
         <div class="row form-group">
           <div>
             <label for="minSec" data-i18n="minSecLabel">Mínimo (segundos)</label>
@@ -1381,6 +1399,20 @@
         <div class="form-group">
           <label for="challengeCount" data-i18n="countLabel">Quantidade de sorteios na sessão</label>
           <input type="number" id="challengeCount" value="4" min="0" max="50" />
+        </div>
+        </div>
+        <div id="turnFields" class="hidden">
+          <div class="row">
+            <div>
+              <label for="turnMain" data-i18n="turnMainLabel">Assunto 1 (minutos)</label>
+              <input type="number" id="turnMain" value="5" min="1" max="120" onchange="savePracticeMode()" />
+            </div>
+            <div>
+              <label for="turnChal" data-i18n="turnChalLabel">Assunto 2 (minutos)</label>
+              <input type="number" id="turnChal" value="5" min="1" max="120" onchange="savePracticeMode()" />
+            </div>
+          </div>
+          <p class="hint" data-i18n="turnHint">No fim de cada turno, o app avisa e espera seu toque para seguir.</p>
         </div>
         <details class="fold fold-inner">
         <summary>
@@ -1442,7 +1474,7 @@
         </summary>
         <div class="fold-body">
         <div class="form-group">
-          <label for="soundChallenge" data-i18n="soundChallengeLabel">Alerta do Assunto 2</label>
+          <label for="soundChallenge" id="soundChallengeLbl" data-i18n="soundChallengeLabel">Alerta do Assunto 2</label>
           <div class="sound-row">
             <select id="soundChallenge">
               <option value="bell" data-i18n="soundBell">Sino Claro</option>
@@ -1596,6 +1628,7 @@
           <button id="doneBtn" class="btn-done hidden" data-i18n="btnDone" onclick="finishChallenge()">
             Terminei
           </button>
+          <button id="turnBtn" class="btn-done hidden" onclick="beginTurn()"></button>
         </div>
 
         <!-- CONTROLE DO METRÔNOMO NA SESSÃO -->
@@ -1667,7 +1700,7 @@
 
         <div class="stats-bar">
           <div class="stat-item">
-            <span data-i18n="statDraws">Sorteios feitos</span>
+            <span id="drawsLabel" data-i18n="statDraws">Sorteios feitos</span>
             <strong id="drawsStat">0 / 4</strong>
           </div>
           <div class="stat-item">
@@ -1695,7 +1728,7 @@
     const translations = {
       pt: {
         appTitle: 'Timer de Estudo',
-        appSubtitle: 'Sessão fixa com sorteios aleatórios e pausas',
+        appSubtitle: 'Dois assuntos intercalados na mesma sessão',
         tabTimer: 'Timer',
         tabHistory: 'Evolução',
         tabLibrary: 'Itens',
@@ -1843,7 +1876,7 @@
       },
       en: {
         appTitle: 'Practice Timer',
-        appSubtitle: 'Fixed session with random prompts & breaks',
+        appSubtitle: 'Two topics interleaved in one session',
         tabTimer: 'Timer',
         tabHistory: 'Progress',
         tabLibrary: 'Items',
@@ -1991,7 +2024,7 @@
       },
       es: {
         appTitle: 'Temporizador de Estudio',
-        appSubtitle: 'Sesión fija con sorteos aleatorios y pausas',
+        appSubtitle: 'Dos temas intercalados en la misma sesión',
         tabTimer: 'Timer',
         tabHistory: 'Evolución',
         tabLibrary: 'Temas',
@@ -2139,7 +2172,7 @@
       },
       de: {
         appTitle: 'Übe-Timer',
-        appSubtitle: 'Feste Sitzung mit Zufallsimpulsen & Pausen',
+        appSubtitle: 'Zwei Themen im Wechsel in einer Sitzung',
         tabTimer: 'Timer',
         tabHistory: 'Verlauf',
         tabLibrary: 'Themen',
@@ -2287,7 +2320,7 @@
       },
       fr: {
         appTitle: 'Minuteur de Pratique',
-        appSubtitle: 'Séance fixe avec tirages aléatoires et pauses',
+        appSubtitle: 'Deux sujets intercalés dans la même séance',
         tabTimer: 'Minuteur',
         tabHistory: 'Évolution',
         tabLibrary: 'Sujets',
@@ -2435,7 +2468,7 @@
       },
       it: {
         appTitle: 'Timer di Studio',
-        appSubtitle: 'Sessione fissa con sorteggi casuali e pause',
+        appSubtitle: 'Due argomenti alternati nella stessa sessione',
         tabTimer: 'Timer',
         tabHistory: 'Evoluzione',
         tabLibrary: 'Brani',
@@ -2609,7 +2642,84 @@
       Object.assign(translations[l], { foldBreaks: x[0], foldBreaksOn: x[1], foldBreaksOff: x[2], foldMetroOff: x[3], foldBreaksNote: x[4], foldMetroEnable: x[5], foldSounds: x[6] });
     });
 
+    const TURN_TEXTS = {
+      "pt": {
+        "modeRandom": "Sorteio surpresa",
+        "modeTurns": "Turnos alternados",
+        "turnMainLabel": "Assunto 1 (minutos)",
+        "turnChalLabel": "Assunto 2 (minutos)",
+        "turnHint": "No fim de cada turno, o app avisa e espera seu toque para seguir.",
+        "turnSoundLabel": "Alerta de troca de turno",
+        "statTurns": "Turnos feitos",
+        "turnBadge": "Hora de trocar",
+        "turnStart": "Começar {topic}",
+        "breakAtTurn": "Na próxima troca"
+      },
+      "en": {
+        "modeRandom": "Surprise prompts",
+        "modeTurns": "Alternating turns",
+        "turnMainLabel": "Topic 1 (minutes)",
+        "turnChalLabel": "Topic 2 (minutes)",
+        "turnHint": "At the end of each turn, the app alerts you and waits for your tap.",
+        "turnSoundLabel": "Turn change alert",
+        "statTurns": "Turns done",
+        "turnBadge": "Time to switch",
+        "turnStart": "Start {topic}",
+        "breakAtTurn": "At next switch"
+      },
+      "es": {
+        "modeRandom": "Sorteo sorpresa",
+        "modeTurns": "Turnos alternados",
+        "turnMainLabel": "Tema 1 (minutos)",
+        "turnChalLabel": "Tema 2 (minutos)",
+        "turnHint": "Al final de cada turno, la app avisa y espera tu toque para seguir.",
+        "turnSoundLabel": "Alerta de cambio de turno",
+        "statTurns": "Turnos hechos",
+        "turnBadge": "Hora de cambiar",
+        "turnStart": "Empezar {topic}",
+        "breakAtTurn": "En el próximo cambio"
+      },
+      "de": {
+        "modeRandom": "Überraschung",
+        "modeTurns": "Im Wechsel",
+        "turnMainLabel": "Thema 1 (Minuten)",
+        "turnChalLabel": "Thema 2 (Minuten)",
+        "turnHint": "Am Ende jeder Runde gibt die App ein Signal und wartet auf dein Tippen.",
+        "turnSoundLabel": "Signal zum Wechsel",
+        "statTurns": "Runden erledigt",
+        "turnBadge": "Zeit zu wechseln",
+        "turnStart": "{topic} starten",
+        "breakAtTurn": "Beim nächsten Wechsel"
+      },
+      "fr": {
+        "modeRandom": "Tirage surprise",
+        "modeTurns": "Tours alternés",
+        "turnMainLabel": "Sujet 1 (minutes)",
+        "turnChalLabel": "Sujet 2 (minutes)",
+        "turnHint": "À la fin de chaque tour, l'app vous prévient et attend que vous touchiez l'écran.",
+        "turnSoundLabel": "Alerte de changement de tour",
+        "statTurns": "Tours effectués",
+        "turnBadge": "Il est temps de changer",
+        "turnStart": "Commencer {topic}",
+        "breakAtTurn": "Au prochain changement"
+      },
+      "it": {
+        "modeRandom": "Sorteggio a sorpresa",
+        "modeTurns": "Turni alternati",
+        "turnMainLabel": "Argomento 1 (minuti)",
+        "turnChalLabel": "Argomento 2 (minuti)",
+        "turnHint": "Alla fine di ogni turno, l'app avvisa e aspetta il tuo tocco.",
+        "turnSoundLabel": "Avviso cambio turno",
+        "statTurns": "Turni fatti",
+        "turnBadge": "È ora di cambiare",
+        "turnStart": "Inizia {topic}",
+        "breakAtTurn": "Al prossimo cambio"
+      }
+    };
+    Object.keys(TURN_TEXTS).forEach(l => Object.assign(translations[l], TURN_TEXTS[l]));
+
     const STORAGE_KEYS = {
+      practiceMode: 'mustimer_practice_mode_v1',
       activeSession: 'mustimer_active_session_v1',
       lang: 'mustimer_lang',
       items: 'mustimer_items_v1',
@@ -2829,6 +2939,55 @@
       }
     }
 
+    // --- MODO DO ASSUNTO 2: 'random' (sorteio surpresa) ou 'turns' (turnos alternados) ---
+    let practiceMode = 'random';
+
+    function setI18nKey(id, key) {
+      const node = document.getElementById(id);
+      node.dataset.i18n = key;
+      node.textContent = t(key);
+    }
+
+    function setPracticeMode(mode, save = true) {
+      practiceMode = mode === 'turns' ? 'turns' : 'random';
+      const turns = practiceMode === 'turns';
+      document.querySelectorAll('.mode-switch button').forEach(btn => {
+        const on = btn.dataset.mode === practiceMode;
+        btn.classList.toggle('active', on);
+        btn.setAttribute('aria-pressed', String(on));
+      });
+      document.getElementById('randomFields').classList.toggle('hidden', turns);
+      document.getElementById('turnFields').classList.toggle('hidden', !turns);
+      setI18nKey('challengeSectionTitle', turns ? 'metroUseChallenge' : 'challengeSection');
+      setI18nKey('challengeItemLabel', turns ? 'selectItemLabel' : 'selectChallengeLabel');
+      setI18nKey('soundChallengeLbl', turns ? 'turnSoundLabel' : 'soundChallengeLabel');
+      if (save) savePracticeMode();
+    }
+
+    function turnMinutes(id) {
+      return clampNumber(parseInt(document.getElementById(id).value, 10), 1, 120, 5);
+    }
+
+    function savePracticeMode() {
+      try {
+        localStorage.setItem(STORAGE_KEYS.practiceMode, JSON.stringify({
+          mode: practiceMode, main: turnMinutes('turnMain'), chal: turnMinutes('turnChal')
+        }));
+      } catch (e) {}
+    }
+
+    function loadPracticeMode() {
+      let saved = null;
+      try {
+        saved = JSON.parse(localStorage.getItem(STORAGE_KEYS.practiceMode));
+      } catch (e) {}
+      if (saved) {
+        document.getElementById('turnMain').value = clampNumber(saved.main, 1, 120, 5);
+        document.getElementById('turnChal').value = clampNumber(saved.chal, 1, 120, 5);
+      }
+      setPracticeMode(saved ? saved.mode : 'random', false);
+    }
+
     // Resumo das seções recolhidas da tela inicial
     function renderFoldSummaries() {
       const el = id => document.getElementById(id);
@@ -2990,7 +3149,8 @@
 
     function getActiveStudyTopic() {
       if (state.mode === 'challenge') return 'challenge';
-      if (state.mode === 'break') return state.lastStudyMode === 'challenge' ? 'challenge' : 'main';
+      // Na pausa e na espera, vale o assunto que acabou de ser estudado
+      if (state.mode === 'break' || state.mode === 'wait') return state.lastStudyMode === 'challenge' ? 'challenge' : 'main';
       return 'main';
     }
 
@@ -3613,6 +3773,8 @@
         challengeItemName: state.challengeTopic,
         challengesDone: state.challengesDone,
         totalChallenges: state.totalChallenges,
+        practiceMode: state.practiceMode,
+        turnsDone: state.turnsDone,
         repLog: state.repLog.map(r => ({
           role: r.role,
           itemId: r.itemId,
@@ -4282,6 +4444,12 @@
       running: false,
       paused: false,
       mode: 'main',
+      practiceMode: 'random',
+      turnMainSec: 300,
+      turnChallengeSec: 300,
+      turnSecLeft: 0,
+      turnsDone: 0,
+      nextTurn: null,
       lastStudyMode: 'main',
       endedEarly: false,
       sessionSaved: false,
@@ -4462,6 +4630,12 @@
         running: true,
         paused: false,
         mode: 'main',
+        practiceMode,
+        turnMainSec: turnMinutes('turnMain') * 60,
+        turnChallengeSec: turnMinutes('turnChal') * 60,
+        turnSecLeft: turnMinutes('turnMain') * 60,
+        turnsDone: 0,
+        nextTurn: null,
         lastStudyMode: 'main',
         endedEarly: false,
         sessionSaved: false,
@@ -4475,7 +4649,7 @@
         totalSecLeft: totalMin * 60,
         minChallengeSec: minS,
         maxChallengeSec: maxS,
-        totalChallenges: count,
+        totalChallenges: practiceMode === 'turns' ? 0 : count,
         challengesDone: 0,
         nextChallengeInSec: null,
         breakIntervalSec: brkInt * 60,
@@ -4547,8 +4721,12 @@
         state.breakTimeLeft--;
         if (state.breakTimeLeft <= 0) {
           playSound(state.soundBreak);
-          state.mode = 'main';
-          state.lastStudyMode = 'main';
+          if (state.practiceMode === 'turns') {
+            state.mode = 'wait';
+          } else {
+            state.mode = 'main';
+            state.lastStudyMode = 'main';
+          }
           state.secUntilBreak = state.breakIntervalSec;
           syncMetronome(true);
         }
@@ -4556,7 +4734,7 @@
         if (state.breakIntervalSec > 0 && state.breakDurationSec > 0) {
           state.secUntilBreak--;
           if (state.secUntilBreak <= 0) {
-            if (state.mode === 'challenge') {
+            if (state.mode === 'challenge' || state.practiceMode === 'turns') {
               state.breakPending = true;
             } else {
               startBreak();
@@ -4570,7 +4748,40 @@
             triggerChallenge();
           }
         }
+
+        if (state.practiceMode === 'turns' && state.mode !== 'wait') {
+          state.turnSecLeft--;
+          if (state.turnSecLeft <= 0) endTurn();
+        }
       }
+    }
+
+    // Fim do turno: avisa e espera o toque. O relógio da sessão continua andando.
+    function endTurn() {
+      state.nextTurn = state.mode === 'main' ? 'challenge' : 'main';
+      state.turnsDone++;
+      if (state.breakPending) {
+        state.breakPending = false;
+        startBreak();
+        return;
+      }
+      state.mode = 'wait';
+      syncMetronome(true);
+      playSound(state.soundChallenge);
+      renderUI();
+    }
+
+    function beginTurn() {
+      tick();
+      if (!state.running || state.paused || state.mode !== 'wait') return;
+      state.mode = state.nextTurn;
+      state.lastStudyMode = state.nextTurn;
+      state.nextTurn = null;
+      if (state.mode === 'challenge') state.challengesDone++;
+      state.turnSecLeft = state.mode === 'challenge' ? state.turnChallengeSec : state.turnMainSec;
+      syncMetronome(true);
+      saveActiveSession();
+      renderUI();
     }
 
     function triggerChallenge() {
@@ -4680,10 +4891,34 @@
       const finishedRow = document.getElementById('finishedActionsRow');
 
       card.classList.remove('mode-main', 'mode-challenge', 'mode-break');
+      const turns = state.practiceMode === 'turns';
+      const turnBtn = document.getElementById('turnBtn');
+      turnBtn.classList.add('hidden');
       doneBtn.classList.add('hidden');
       savedChip.classList.add('hidden');
 
-      if (state.mode === 'main') {
+      if (turns && (state.mode === 'main' || state.mode === 'challenge')) {
+        const chal = state.mode === 'challenge';
+        card.classList.add(chal ? 'mode-challenge' : 'mode-main');
+        badge.textContent = state.paused ? t('badgePaused') : t(chal ? 'metroUseChallenge' : 'metroUseMain');
+        topicEl.textContent = chal ? state.challengeTopic : state.mainTopic;
+        clockEl.textContent = formatTime(state.turnSecLeft);
+        subClockEl.textContent = `${t('subBreakPrefix')} ${formatTime(state.totalSecLeft)}`;
+        controlsRow.classList.remove('hidden');
+        finishedRow.classList.add('hidden');
+      } else if (state.mode === 'wait') {
+        const chal = state.nextTurn === 'challenge';
+        card.classList.add(chal ? 'mode-challenge' : 'mode-main');
+        badge.textContent = state.paused ? t('badgePaused') : t('turnBadge');
+        topicEl.textContent = chal ? state.challengeTopic : state.mainTopic;
+        clockEl.textContent = formatTime(state.totalSecLeft);
+        subClockEl.textContent = t('subMain');
+        turnBtn.textContent = t('turnStart', { topic: t(chal ? 'metroUseChallenge' : 'metroUseMain') });
+        turnBtn.classList.toggle('turn-main', !chal);
+        turnBtn.classList.toggle('hidden', state.paused);
+        controlsRow.classList.remove('hidden');
+        finishedRow.classList.add('hidden');
+      } else if (state.mode === 'main') {
         card.classList.add('mode-main');
         badge.textContent = state.paused ? t('badgePaused') : t('badgeMain');
         topicEl.textContent = state.mainTopic;
@@ -4719,10 +4954,13 @@
         finishedRow.classList.remove('hidden');
       }
 
-      document.getElementById('drawsStat').textContent = `${state.challengesDone} / ${state.totalChallenges}`;
+      setI18nKey('drawsLabel', turns ? 'statTurns' : 'statDraws');
+      document.getElementById('drawsStat').textContent =
+        turns ? state.turnsDone : `${state.challengesDone} / ${state.totalChallenges}`;
       if (state.breakIntervalSec > 0 && state.breakDurationSec > 0) {
         document.getElementById('nextBreakStat').textContent =
-          state.mode === 'break' ? t('statusInBreak') : formatTime(state.secUntilBreak);
+          state.mode === 'break' ? t('statusInBreak')
+            : turns && state.breakPending ? t('breakAtTurn') : formatTime(state.secUntilBreak);
       } else {
         document.getElementById('nextBreakStat').textContent = t('statusDisabled');
       }
@@ -4734,6 +4972,7 @@
 
     // Inicialização
     loadPersistentData();
+    loadPracticeMode();
     setLanguage(currentLang);
     switchTab('timer');
     window.addEventListener('load', () => checkInterruptedSession());
@@ -5062,7 +5301,7 @@
           html: '<p>Organize sua sessão intercalando dois assuntos na mesma prática:</p>' +
                 '<ul>' +
                 '<li><strong>Assunto 1:</strong> o que você ainda está aprendendo (ex.: um trecho difícil de uma música).</li>' +
-                '<li><strong>Assunto 2:</strong> o que você já conhece melhor (ex.: a música inteira em um andamento confortável).</li>' +
+                '<li><strong>Assunto 2:</strong> o que você vai intercalar com ele: algo que já conhece melhor ou que também está aprendendo.</li>' +
                 '</ul>'
         },
         {
@@ -5072,7 +5311,7 @@
         },
         {
           title: 'Timer e Metrônomo',
-          html: '<p>Escolha o <strong>Assunto 1</strong> (foco principal) e o <strong>Assunto 2</strong> (desafio que entra de surpresa). Ajuste tempo, sorteios e pausas — ou use os presets prontos de <strong>20, 30 e 50 min</strong>.</p>' +
+          html: '<p>O <strong>Assunto 2</strong> pode entrar de surpresa (<strong>Sorteio surpresa</strong>) ou revezar com o Assunto 1 em tempos fixos (<strong>Turnos alternados</strong>). Ajuste os tempos ou use os presets prontos de <strong>20, 30 e 50 min</strong>.</p>' +
                 '<p>O <strong>Metrônomo</strong> é opcional e tem BPM, compasso (até 32 tempos), acentos e presets rítmicos independentes para cada assunto.</p>'
         },
         {
@@ -5100,10 +5339,10 @@
       slides: [
         {
           title: 'Mustimer',
-          html: '<p>Structure your session by interleaving two topics in the same practice block:</p>' +
+          html: '<p>Structure your session by interleaving two topics in the same practice session:</p>' +
                 '<ul>' +
                 '<li><strong>Topic 1:</strong> what you are still learning (e.g., a challenging passage).</li>' +
-                '<li><strong>Topic 2:</strong> what you already know better (e.g., playing the whole piece at a comfortable tempo).</li>' +
+                '<li><strong>Topic 2:</strong> what you will interleave with it: something you know better, or something you are also learning.</li>' +
                 '</ul>'
         },
         {
@@ -5113,7 +5352,7 @@
         },
         {
           title: 'Timer & Metronome',
-          html: '<p>Select <strong>Topic 1</strong> (main focus) and <strong>Topic 2</strong> (random challenge). Adjust duration, prompts, and breaks — or use the <strong>20, 30, and 50 min</strong> presets.</p>' +
+          html: '<p><strong>Topic 2</strong> can come in by surprise (<strong>Surprise prompts</strong>) or take fixed turns with Topic 1 (<strong>Alternating turns</strong>). Adjust the times or use the <strong>20, 30, and 50 min</strong> presets.</p>' +
                 '<p>The optional <strong>Metronome</strong> keeps independent BPM, meter (up to 32 beats), custom accents, and rhythm presets for each topic.</p>'
         },
         {
@@ -5144,7 +5383,7 @@
           html: '<p>Organiza tu sesión intercalando dos temas en la misma práctica:</p>' +
                 '<ul>' +
                 '<li><strong>Tema 1:</strong> lo que aún estás aprendiendo (ej.: un pasaje difícil de una obra).</li>' +
-                '<li><strong>Tema 2:</strong> lo que ya dominas mejor (ej.: tocar la pieza completa a un tempo cómodo).</li>' +
+                '<li><strong>Tema 2:</strong> lo que vas a intercalar con él: algo que ya dominas mejor o que también estás aprendiendo.</li>' +
                 '</ul>'
         },
         {
@@ -5154,7 +5393,7 @@
         },
         {
           title: 'Timer y Metrónomo',
-          html: '<p>Elige el <strong>Tema 1</strong> (enfoque principal) y el <strong>Tema 2</strong> (desafío aleatorio). Ajusta duración, sorteos y pausas — o usa los ajustes rápidos de <strong>20, 30 y 50 min</strong>.</p>' +
+          html: '<p>El <strong>Tema 2</strong> puede entrar por sorpresa (<strong>Sorteo sorpresa</strong>) o alternar con el Tema 1 en tiempos fijos (<strong>Turnos alternados</strong>). Ajusta los tiempos o usa los ajustes rápidos de <strong>20, 30 y 50 min</strong>.</p>' +
                 '<p>El <strong>Metrónomo</strong> es opcional y ofrece BPM, compás (hasta 32 tiempos), acentos y presets rítmicos independientes para cada tema.</p>'
         },
         {
@@ -5185,7 +5424,7 @@
           html: '<p>Strukturiere deine Übesitzung, indem du zwei Themen miteinander abwechselst:</p>' +
                 '<ul>' +
                 '<li><strong>Thema 1:</strong> woran du gerade arbeitest (z. B. eine schwierige Stelle).</li>' +
-                '<li><strong>Thema 2:</strong> was du schon besser kennst (z. B. das ganze Stück in einem angenehmen Tempo).</li>' +
+                '<li><strong>Thema 2:</strong> womit du abwechselst: etwas, das du schon besser kennst oder ebenfalls gerade lernst.</li>' +
                 '</ul>'
         },
         {
@@ -5195,7 +5434,7 @@
         },
         {
           title: 'Timer & Metronom',
-          html: '<p>Wähle <strong>Thema 1</strong> (Hauptfokus) und <strong>Thema 2</strong> (Zufallsaufgabe). Stelle Dauer, Impulse und Pausen ein — oder nutze die Presets für <strong>20, 30 und 50 Min</strong>.</p>' +
+          html: '<p><strong>Thema 2</strong> kommt entweder überraschend (<strong>Überraschung</strong>) oder in festen Zeiten abwechselnd mit Thema 1 (<strong>Im Wechsel</strong>). Stelle die Zeiten ein oder nutze die Presets für <strong>20, 30 und 50 Min</strong>.</p>' +
                 '<p>Das optionale <strong>Metronom</strong> speichert BPM, Taktart (bis 32 Schläge), Akzente und Rhythmus-Presets unabhängig für jedes Thema.</p>'
         },
         {
@@ -5226,7 +5465,7 @@
           html: '<p>Organisez votre séance en alternant deux sujets dans la même pratique :</p>' +
                 '<ul>' +
                 '<li><strong>Sujet 1 :</strong> ce que vous apprenez encore (ex. : un passage difficile).</li>' +
-                '<li><strong>Sujet 2 :</strong> ce que vous maîtrisez déjà mieux (ex. : le morceau entier à un tempo confortable).</li>' +
+                '<li><strong>Sujet 2 :</strong> ce que vous allez intercaler : quelque chose que vous maîtrisez mieux ou que vous apprenez aussi.</li>' +
                 '</ul>'
         },
         {
@@ -5236,7 +5475,7 @@
         },
         {
           title: 'Minuteur et Métronome',
-          html: '<p>Choisissez le <strong>Sujet 1</strong> (focus principal) et le <strong>Sujet 2</strong> (défi aléatoire). Réglez durée, tirages et pauses — ou utilisez les préréglages <strong>20, 30 et 50 min</strong>.</p>' +
+          html: '<p>Le <strong>Sujet 2</strong> peut arriver par surprise (<strong>Tirage surprise</strong>) ou alterner avec le Sujet 1 à durée fixe (<strong>Tours alternés</strong>). Réglez les durées ou utilisez les préréglages <strong>20, 30 et 50 min</strong>.</p>' +
                 '<p>Le <strong>Métronome</strong> optionnel offre BPM, mesure (jusqu’à 32 temps), accents et préréglages rythmiques indépendants pour chaque sujet.</p>'
         },
         {
@@ -5267,7 +5506,7 @@
           html: '<p>Organizza la tua sessione alternando due argomenti nella stessa pratica:</p>' +
                 '<ul>' +
                 '<li><strong>Argomento 1:</strong> ciò che stai ancora imparando (es. un passaggio difficile).</li>' +
-                '<li><strong>Argomento 2:</strong> ciò che conosci già meglio (es. il brano intero a un tempo comodo).</li>' +
+                '<li><strong>Argomento 2:</strong> ciò che alternerai: qualcosa che conosci già meglio o che stai ancora imparando.</li>' +
                 '</ul>'
         },
         {
@@ -5277,7 +5516,7 @@
         },
         {
           title: 'Timer e Metronomo',
-          html: '<p>Scegli <strong>Argomento 1</strong> (focus principale) e <strong>Argomento 2</strong> (sfida casuale). Imposta durata, sorteggi e pause — oppure usa i preset da <strong>20, 30 e 50 min</strong>.</p>' +
+          html: '<p><strong>Argomento 2</strong> può arrivare a sorpresa (<strong>Sorteggio a sorpresa</strong>) o alternarsi con Argomento 1 a tempi fissi (<strong>Turni alternati</strong>). Imposta i tempi oppure usa i preset da <strong>20, 30 e 50 min</strong>.</p>' +
                 '<p>Il <strong>Metronomo</strong> opzionale ha BPM, battuta (fino a 32 tempi), accenti e preset ritmici indipendenti per ogni argomento.</p>'
         },
         {
