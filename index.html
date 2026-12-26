@@ -1048,7 +1048,6 @@
       display: grid;
       grid-template-columns: 1fr 1fr;
       gap: 8px;
-      margin-bottom: 14px;
     }
 
     .btn-done.turn-main {
@@ -1347,10 +1346,22 @@
           <button class="preset-btn" data-i18n="presetStd" onclick="applyPreset(30, 30, 300, 3, 15, 2, this)">Padrão 30m</button>
           <button class="preset-btn active" data-i18n="presetLong" onclick="applyPreset(50, 60, 360, 4, 15, 2, this)">Longa 50m</button>
         </div>
+        <div class="form-group" style="margin-top: 14px;">
+          <label for="totalMinutes" data-i18n="totalMinLabel">Duração total da sessão (minutos)</label>
+          <input type="number" id="totalMinutes" value="50" min="1" max="240" />
+        </div>
+        <div class="form-group">
+          <label id="modeLabel" data-i18n="modeLabel">Como intercalar os assuntos</label>
+          <div class="mode-switch" role="group" aria-labelledby="modeLabel">
+            <button type="button" class="period-btn active" data-mode="random" data-i18n="modeRandom" onclick="setPracticeMode('random')">Sorteio surpresa</button>
+            <button type="button" class="period-btn" data-mode="turns" data-i18n="modeTurns" onclick="setPracticeMode('turns')">Turnos alternados</button>
+          </div>
+          <p id="modeHint" class="hint" data-i18n="modeHintRandom">O Assunto 2 entra de surpresa durante o Assunto 1.</p>
+        </div>
       </div>
 
       <div class="card" style="margin-bottom: 14px;">
-        <div class="section-title" data-i18n="mainSection">Assunto 1 (Foco Principal)</div>
+        <div class="section-title" id="mainSectionTitle" data-i18n="mainSection">Assunto 1 (Foco Principal)</div>
         <div class="form-group">
           <label for="mainItemSelect" data-i18n="selectItemLabel">Item de estudo</label>
           <div class="sound-row">
@@ -1365,9 +1376,9 @@
             </div>
           </div>
         </div>
-        <div class="form-group">
-          <label for="totalMinutes" data-i18n="totalMinLabel">Duração total da sessão (minutos)</label>
-          <input type="number" id="totalMinutes" value="50" min="1" max="240" />
+        <div class="form-group turn-field hidden">
+          <label for="turnMain" data-i18n="turnLengthLabel">Duração de cada turno (minutos)</label>
+          <input type="number" id="turnMain" value="5" min="1" max="120" onchange="savePracticeMode()" />
         </div>
         <details class="fold fold-inner">
         <summary>
@@ -1394,13 +1405,9 @@
       </div>
 
       <div class="card" style="margin-bottom: 14px;">
-        <div class="section-title" id="challengeSectionTitle" data-i18n="challengeSection">Assunto 2 (Desafio Aleatório)</div>
-        <div class="mode-switch" role="group" aria-labelledby="challengeSectionTitle">
-          <button type="button" class="period-btn active" data-mode="random" data-i18n="modeRandom" onclick="setPracticeMode('random')">Sorteio surpresa</button>
-          <button type="button" class="period-btn" data-mode="turns" data-i18n="modeTurns" onclick="setPracticeMode('turns')">Turnos alternados</button>
-        </div>
+        <div class="section-title" id="challengeSectionTitle" data-i18n="challengeSection">Assunto 2 (Sorteio Surpresa)</div>
         <div class="form-group">
-          <label for="challengeItemSelect" id="challengeItemLabel" data-i18n="selectChallengeLabel">Item do desafio</label>
+          <label for="challengeItemSelect" data-i18n="selectItemLabel">Item de estudo</label>
           <div class="sound-row">
             <select id="challengeItemSelect" onchange="saveLastSelectedItems()"></select>
             <button type="button" class="btn-add-inline" onclick="toggleQuickAdd('challenge')" aria-label="Add challenge item">+</button>
@@ -1429,18 +1436,9 @@
           <input type="number" id="challengeCount" value="4" min="0" max="50" />
         </div>
         </div>
-        <div id="turnFields" class="hidden">
-          <div class="row">
-            <div>
-              <label for="turnMain" data-i18n="turnMainLabel">Assunto 1 (minutos)</label>
-              <input type="number" id="turnMain" value="5" min="1" max="120" onchange="savePracticeMode()" />
-            </div>
-            <div>
-              <label for="turnChal" data-i18n="turnChalLabel">Assunto 2 (minutos)</label>
-              <input type="number" id="turnChal" value="5" min="1" max="120" onchange="savePracticeMode()" />
-            </div>
-          </div>
-          <p class="hint" data-i18n="turnHint">No fim de cada turno, o app avisa e espera seu toque para seguir.</p>
+        <div class="form-group turn-field hidden">
+          <label for="turnChal" data-i18n="turnLengthLabel">Duração de cada turno (minutos)</label>
+          <input type="number" id="turnChal" value="5" min="1" max="120" onchange="savePracticeMode()" />
         </div>
         <details class="fold fold-inner">
         <summary>
@@ -1769,7 +1767,7 @@
         defaultMainTopic: 'Estudo Principal',
         mainPlaceholder: 'Ex: Bach Prelúdio / Técnica',
         totalMinLabel: 'Duração total da sessão (minutos)',
-        challengeSection: 'Assunto 2 (Desafio Aleatório)',
+        challengeSection: 'Assunto 2 (Sorteio Surpresa)',
         selectChallengeLabel: 'Item do desafio',
         defaultChallengeTopic: 'Tocar a peça inteira',
         challengePlaceholder: 'Ex: Peça inteira / Escala',
@@ -1917,7 +1915,7 @@
         defaultMainTopic: 'Main Practice',
         mainPlaceholder: 'e.g. Bach Prelude / Technique',
         totalMinLabel: 'Total session duration (minutes)',
-        challengeSection: 'Topic 2 (Random Challenge)',
+        challengeSection: 'Topic 2 (Surprise Prompts)',
         selectChallengeLabel: 'Challenge item',
         defaultChallengeTopic: 'Play the whole piece',
         challengePlaceholder: 'e.g. Whole piece / Scale',
@@ -2065,7 +2063,7 @@
         defaultMainTopic: 'Estudio Principal',
         mainPlaceholder: 'Ej: Preludio de Bach / Técnica',
         totalMinLabel: 'Duración total de la sesión (minutos)',
-        challengeSection: 'Tema 2 (Desafío Aleatorio)',
+        challengeSection: 'Tema 2 (Sorteo Sorpresa)',
         selectChallengeLabel: 'Elemento del desafío',
         defaultChallengeTopic: 'Tocar la pieza completa',
         challengePlaceholder: 'Ej: Pieza completa / Escala',
@@ -2213,7 +2211,7 @@
         defaultMainTopic: 'Hauptübung',
         mainPlaceholder: 'z. B. Bach Präludium / Technik',
         totalMinLabel: 'Gesamtdauer der Sitzung (Minuten)',
-        challengeSection: 'Thema 2 (Zufallsaufgabe)',
+        challengeSection: 'Thema 2 (Überraschung)',
         selectChallengeLabel: 'Aufgaben-Eintrag',
         defaultChallengeTopic: 'Ganzes Stück spielen',
         challengePlaceholder: 'z. B. Ganzes Stück / Tonleiter',
@@ -2361,7 +2359,7 @@
         defaultMainTopic: 'Pratique Principale',
         mainPlaceholder: 'Ex : Prélude de Bach / Technique',
         totalMinLabel: 'Durée totale de la séance (minutes)',
-        challengeSection: 'Sujet 2 (Défi Aléatoire)',
+        challengeSection: 'Sujet 2 (Tirage Surprise)',
         selectChallengeLabel: 'Élément du défi',
         defaultChallengeTopic: 'Jouer le morceau en entier',
         challengePlaceholder: 'Ex : Morceau entier / Gamme',
@@ -2509,7 +2507,7 @@
         defaultMainTopic: 'Studio Principale',
         mainPlaceholder: 'Es: Preludio di Bach / Tecnica',
         totalMinLabel: 'Durata totale della sessione (minuti)',
-        challengeSection: 'Argomento 2 (Sfida Casuale)',
+        challengeSection: 'Argomento 2 (Sorteggio a Sorpresa)',
         selectChallengeLabel: 'Elemento della sfida',
         defaultChallengeTopic: 'Suonare il brano intero',
         challengePlaceholder: 'Es: Brano intero / Scala',
@@ -2674,74 +2672,80 @@
       "pt": {
         "modeRandom": "Sorteio surpresa",
         "modeTurns": "Turnos alternados",
-        "turnMainLabel": "Assunto 1 (minutos)",
-        "turnChalLabel": "Assunto 2 (minutos)",
-        "turnHint": "No fim de cada turno, o app avisa e espera seu toque para seguir.",
         "turnSoundLabel": "Alerta de troca de turno",
         "statTurns": "Turnos feitos",
         "turnBadge": "Hora de trocar",
         "turnStart": "Começar {topic}",
-        "breakAtTurn": "Na próxima troca"
+        "breakAtTurn": "Na próxima troca",
+        "modeLabel": "Como intercalar os assuntos",
+        "turnLengthLabel": "Duração de cada turno (minutos)",
+        "modeHintRandom": "O Assunto 2 entra de surpresa durante o Assunto 1.",
+        "modeHintTurns": "Os dois assuntos se revezam. No fim de cada turno, o app avisa e espera seu toque."
       },
       "en": {
         "modeRandom": "Surprise prompts",
         "modeTurns": "Alternating turns",
-        "turnMainLabel": "Topic 1 (minutes)",
-        "turnChalLabel": "Topic 2 (minutes)",
-        "turnHint": "At the end of each turn, the app alerts you and waits for your tap.",
         "turnSoundLabel": "Turn change alert",
         "statTurns": "Turns done",
         "turnBadge": "Time to switch",
         "turnStart": "Start {topic}",
-        "breakAtTurn": "At next switch"
+        "breakAtTurn": "At next switch",
+        "modeLabel": "How to interleave the topics",
+        "turnLengthLabel": "Length of each turn (minutes)",
+        "modeHintRandom": "Topic 2 comes in by surprise during Topic 1.",
+        "modeHintTurns": "The two topics take turns. At the end of each turn, the app alerts you and waits for your tap."
       },
       "es": {
         "modeRandom": "Sorteo sorpresa",
         "modeTurns": "Turnos alternados",
-        "turnMainLabel": "Tema 1 (minutos)",
-        "turnChalLabel": "Tema 2 (minutos)",
-        "turnHint": "Al final de cada turno, la app avisa y espera tu toque para seguir.",
         "turnSoundLabel": "Alerta de cambio de turno",
         "statTurns": "Turnos hechos",
         "turnBadge": "Hora de cambiar",
         "turnStart": "Empezar {topic}",
-        "breakAtTurn": "En el próximo cambio"
+        "breakAtTurn": "En el próximo cambio",
+        "modeLabel": "Cómo intercalar los temas",
+        "turnLengthLabel": "Duración de cada turno (minutos)",
+        "modeHintRandom": "El Tema 2 entra por sorpresa durante el Tema 1.",
+        "modeHintTurns": "Los dos temas se turnan. Al final de cada turno, la app avisa y espera tu toque."
       },
       "de": {
         "modeRandom": "Überraschung",
         "modeTurns": "Im Wechsel",
-        "turnMainLabel": "Thema 1 (Minuten)",
-        "turnChalLabel": "Thema 2 (Minuten)",
-        "turnHint": "Am Ende jeder Runde gibt die App ein Signal und wartet auf dein Tippen.",
         "turnSoundLabel": "Signal zum Wechsel",
         "statTurns": "Runden erledigt",
         "turnBadge": "Zeit zu wechseln",
         "turnStart": "{topic} starten",
-        "breakAtTurn": "Beim nächsten Wechsel"
+        "breakAtTurn": "Beim nächsten Wechsel",
+        "modeLabel": "So wechseln sich die Themen ab",
+        "turnLengthLabel": "Dauer jeder Runde (Minuten)",
+        "modeHintRandom": "Thema 2 kommt überraschend während Thema 1.",
+        "modeHintTurns": "Beide Themen wechseln sich ab. Am Ende jeder Runde gibt die App ein Signal und wartet auf dein Tippen."
       },
       "fr": {
         "modeRandom": "Tirage surprise",
         "modeTurns": "Tours alternés",
-        "turnMainLabel": "Sujet 1 (minutes)",
-        "turnChalLabel": "Sujet 2 (minutes)",
-        "turnHint": "À la fin de chaque tour, l'app vous prévient et attend que vous touchiez l'écran.",
         "turnSoundLabel": "Alerte de changement de tour",
         "statTurns": "Tours effectués",
         "turnBadge": "Il est temps de changer",
         "turnStart": "Commencer {topic}",
-        "breakAtTurn": "Au prochain changement"
+        "breakAtTurn": "Au prochain changement",
+        "modeLabel": "Comment intercaler les sujets",
+        "turnLengthLabel": "Durée de chaque tour (minutes)",
+        "modeHintRandom": "Le Sujet 2 arrive par surprise pendant le Sujet 1.",
+        "modeHintTurns": "Les deux sujets se relaient. À la fin de chaque tour, l'app vous prévient et attend que vous touchiez l'écran."
       },
       "it": {
         "modeRandom": "Sorteggio a sorpresa",
         "modeTurns": "Turni alternati",
-        "turnMainLabel": "Argomento 1 (minuti)",
-        "turnChalLabel": "Argomento 2 (minuti)",
-        "turnHint": "Alla fine di ogni turno, l'app avvisa e aspetta il tuo tocco.",
         "turnSoundLabel": "Avviso cambio turno",
         "statTurns": "Turni fatti",
         "turnBadge": "È ora di cambiare",
         "turnStart": "Inizia {topic}",
-        "breakAtTurn": "Al prossimo cambio"
+        "breakAtTurn": "Al prossimo cambio",
+        "modeLabel": "Come alternare gli argomenti",
+        "turnLengthLabel": "Durata di ogni turno (minuti)",
+        "modeHintRandom": "L'Argomento 2 arriva a sorpresa durante l'Argomento 1.",
+        "modeHintTurns": "I due argomenti si alternano. Alla fine di ogni turno, l'app avvisa e aspetta il tuo tocco."
       }
     };
     Object.keys(TURN_TEXTS).forEach(l => Object.assign(translations[l], TURN_TEXTS[l]));
@@ -2985,9 +2989,10 @@
         btn.setAttribute('aria-pressed', String(on));
       });
       document.getElementById('randomFields').classList.toggle('hidden', turns);
-      document.getElementById('turnFields').classList.toggle('hidden', !turns);
+      document.querySelectorAll('.turn-field').forEach(f => f.classList.toggle('hidden', !turns));
+      setI18nKey('modeHint', turns ? 'modeHintTurns' : 'modeHintRandom');
+      setI18nKey('mainSectionTitle', turns ? 'metroUseMain' : 'mainSection');
       setI18nKey('challengeSectionTitle', turns ? 'metroUseChallenge' : 'challengeSection');
-      setI18nKey('challengeItemLabel', turns ? 'selectItemLabel' : 'selectChallengeLabel');
       setI18nKey('soundChallengeLbl', turns ? 'turnSoundLabel' : 'soundChallengeLabel');
       if (save) savePracticeMode();
     }
