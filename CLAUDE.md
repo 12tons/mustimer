@@ -28,6 +28,12 @@ No ar em https://12tons.github.io/mustimer/ (GitHub Pages, branch `main`).
 - 2026-12-25: a sessão em andamento é salva a cada 5 s (`mustimer_active_session_v1`). Se o app
   fechar, ele oferece continuar ou salvar. O tempo com o app fechado não conta.
 - 2026-12-25: assinatura 12tons (marca do dono) no rodapé do app e na imagem do relatório, sem link.
+- 2026-12-25: não usar "bloco" no app: lembra prática blocada, o oposto da proposta. O preset de
+  50 min virou "Longa" (sessão longa).
 
 ## Ideias para depois
+- Modo "Turnos alternados" para o Assunto 2, ao lado do "Sorteio surpresa": tempos separados por
+  assunto e espera pelo toque do músico a cada troca. Detalhes ainda em conversa com o dono.
+- Presets personalizados, incluídos no backup.
+- Simplificar a tela inicial (um aluno ficou perdido no começo; o dono vai perguntar com o quê).
 - Organizar o código, juntando os blocos que se sobrepõem.
