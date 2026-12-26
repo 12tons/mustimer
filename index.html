@@ -5433,6 +5433,20 @@
         'opacity: 1;' +
         'text-decoration: underline;' +
       '}' +
+      '#mustimer-feedback-footer { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; }' +
+      '#mustimer-brand {' +
+        'order: 99;' +
+        'flex: 0 0 100%;' +
+        'display: flex;' +
+        'flex-direction: column;' +
+        'align-items: center;' +
+        'gap: 5px;' +
+        'margin-top: 20px;' +
+        'font-size: 16px;' +
+        'font-weight: 500;' +
+        'line-height: 1;' +
+        'opacity: 0.85;' +
+      '}' +
       '#mustimer-feedback-link svg {' +
         'flex-shrink: 0;' +
       '}';
@@ -5453,6 +5467,18 @@
       '<span id="mustimer-feedback-text"></span>';
 
     wrapper.appendChild(link);
+
+    // Assinatura 12tons: 12 barras, a sétima em destaque
+    var bars = '';
+    for (var i = 0; i < 12; i++) {
+      bars += i === 6
+        ? '<rect x="' + (i * 5) + '" y="0" width="3" height="20" rx="1.5" fill="#f59e0b"></rect>'
+        : '<rect x="' + (i * 5) + '" y="4" width="3" height="16" rx="1.5" fill="currentColor"></rect>';
+    }
+    var brand = document.createElement('div');
+    brand.id = 'mustimer-brand';
+    brand.innerHTML = '<svg width="58" height="20" viewBox="0 0 58 20" aria-hidden="true">' + bars + '</svg><span>12tons</span>';
+    wrapper.appendChild(brand);
 
     if (existingFooter) {
       existingFooter.appendChild(wrapper);
@@ -6552,7 +6578,7 @@
     ctx.textBaseline = 'top';
     ctx.font = '600 11.5px ' + FONT;
     ctx.fillStyle = '#64748b';
-    ctx.fillText(s('footerGen') + ' ' + fmtDateOnly(new Date()), W / 2, y + 6);
+    ctx.fillText(s('footerGen') + ' ' + fmtDateOnly(new Date()) + '  •  12tons', W / 2, y + 6);
 
     return { canvas: canvas, data: data };
   }

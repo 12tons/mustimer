@@ -27,6 +27,7 @@ No ar em https://12tons.github.io/mustimer/ (GitHub Pages, branch `main`).
   estudo; o tempo em pausa, não. Um sorteio que cairia nesse período espera o aluno voltar.
 - 2026-12-25: a sessão em andamento é salva a cada 5 s (`mustimer_active_session_v1`). Se o app
   fechar, ele oferece continuar ou salvar. O tempo com o app fechado não conta.
+- 2026-12-25: assinatura 12tons (marca do dono) no rodapé do app e na imagem do relatório, sem link.
 
 ## Ideias para depois
 - Organizar o código, juntando os blocos que se sobrepõem.
