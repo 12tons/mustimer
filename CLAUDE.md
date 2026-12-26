@@ -35,11 +35,12 @@ No ar em https://12tons.github.io/mustimer/ (GitHub Pages, branch `main`).
 - 2026-12-25: tela inicial: cada assunto tem o próprio metrônomo, recolhido dentro da sua caixa.
   Pausas e sons (alarmes, clique e volume) valem para a sessão toda e ficam recolhidos no fim.
   Fechadas, as gavetas mostram um resumo. "Iniciar Sessão" fica sempre à vista.
+- 2026-12-25: o guia abre sempre que o app abre, até a pessoa tocar em "Não abrir mais ao iniciar"
+  (`mustimer_quickstart_off_v1`); aí um destaque mostra o "?". Não abre se houver sessão interrompida.
 - A pausa é única da sessão e nunca interrompe o Assunto 2: espera o "Terminei".
 
 ## Próximas etapas (nesta ordem)
-1. Guia abre sempre, até a pessoa pedir para não abrir mais; aí um destaque mostra o botão "?".
-2. Modo "Turnos alternados" para o Assunto 2, ao lado do "Sorteio surpresa":
+1. Modo "Turnos alternados" para o Assunto 2, ao lado do "Sorteio surpresa":
    - tempos separados por assunto; no fim do turno, toca o aviso e espera o toque do músico;
    - na espera, o relógio da sessão continua (a troca de partitura faz parte do estudo) e o metrônomo
      silencia; o turno seguinte só conta a partir do toque; se a sessão acabar na espera, ela termina;
@@ -47,7 +48,7 @@ No ar em https://12tons.github.io/mustimer/ (GitHub Pages, branch `main`).
    - pausa programada espera a próxima troca de turno;
    - abre em sorteio na primeira vez e depois no último modo usado;
    - atualizar o guia: o cartão 1 diz que o Assunto 2 é "o que você já conhece melhor".
-3. Presets personalizados, incluídos no backup (falta decidir se guardam o metrônomo).
+2. Presets personalizados, incluídos no backup (falta decidir se guardam o metrônomo).
 
 ## Ideias para depois
 - Organizar o código, juntando os blocos que se sobrepõem.
