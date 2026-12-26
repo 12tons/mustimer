@@ -148,6 +148,75 @@
       font-weight: 700;
     }
 
+    /* Ajustes recolhidos */
+    .fold-group {
+      padding: 2px 18px;
+    }
+
+    .fold + .fold {
+      border-top: 1px solid rgba(148, 163, 184, 0.18);
+    }
+
+    .fold-inner {
+      border-top: 1px solid rgba(148, 163, 184, 0.18);
+      margin: 16px 0 -12px;
+    }
+
+    .fold > summary {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 13px 0;
+      cursor: pointer;
+      list-style: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .fold > summary::-webkit-details-marker {
+      display: none;
+    }
+
+    .fold-text {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      min-width: 0;
+    }
+
+    .fold-title {
+      font-weight: 600;
+      font-size: 0.95rem;
+    }
+
+    .fold-value {
+      color: var(--muted);
+      font-size: 0.85rem;
+      line-height: 1.35;
+    }
+
+    .fold-arrow {
+      flex-shrink: 0;
+      color: var(--muted);
+      transition: transform 0.15s;
+    }
+
+    .fold[open] > summary .fold-arrow {
+      transform: rotate(180deg);
+    }
+
+    .fold-body {
+      padding: 4px 0 18px;
+    }
+
+    /* Sempre à vista enquanto a pessoa configura a sessão */
+    .btn-start {
+      position: sticky;
+      bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+      z-index: 5;
+      box-shadow: 0 6px 22px rgba(2, 6, 23, 0.65);
+    }
+
     /* Presets */
     .presets {
       display: grid;
@@ -1259,6 +1328,28 @@
           <label for="totalMinutes" data-i18n="totalMinLabel">Duração total da sessão (minutos)</label>
           <input type="number" id="totalMinutes" value="50" min="1" max="240" />
         </div>
+        <details class="fold fold-inner">
+        <summary>
+          <span class="fold-text">
+            <span class="fold-title" data-i18n="metroLabelShort">Metrônomo</span>
+            <span class="fold-value" id="foldMetroMainValue"></span>
+          </span>
+          <svg class="fold-arrow" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg>
+        </summary>
+        <div class="fold-body">
+            <div class="metro-topic-card topic-main">
+              <label class="check-inline">
+                <input type="checkbox" id="metroOnMain" />
+                <span data-i18n="foldMetroEnable">Ligar metrônomo</span>
+              </label>
+              <div class="bpm-inline-wrap">
+                <label for="metroBpmMain" data-i18n="metroBpmShort">Andamento (BPM)</label>
+                <input type="number" id="metroBpmMain" value="80" min="20" max="300" />
+              </div>
+            </div>
+        <p class="hint" data-i18n="metroBpmHint">Você também pode ligar/desligar e ajustar o BPM de cada assunto durante a sessão.</p>
+        </div>
+        </details>
       </div>
 
       <div class="card" style="margin-bottom: 14px;">
@@ -1291,10 +1382,41 @@
           <label for="challengeCount" data-i18n="countLabel">Quantidade de sorteios na sessão</label>
           <input type="number" id="challengeCount" value="4" min="0" max="50" />
         </div>
+        <details class="fold fold-inner">
+        <summary>
+          <span class="fold-text">
+            <span class="fold-title" data-i18n="metroLabelShort">Metrônomo</span>
+            <span class="fold-value" id="foldMetroChalValue"></span>
+          </span>
+          <svg class="fold-arrow" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg>
+        </summary>
+        <div class="fold-body">
+            <div class="metro-topic-card topic-chal">
+              <label class="check-inline">
+                <input type="checkbox" id="metroOnChallenge" />
+                <span data-i18n="foldMetroEnable">Ligar metrônomo</span>
+              </label>
+              <div class="bpm-inline-wrap">
+                <label for="metroBpmChallenge" data-i18n="metroBpmShort">Andamento (BPM)</label>
+                <input type="number" id="metroBpmChallenge" value="100" min="20" max="300" />
+              </div>
+            </div>
+        <p class="hint" data-i18n="metroBpmHint">Você também pode ligar/desligar e ajustar o BPM de cada assunto durante a sessão.</p>
+        </div>
+        </details>
       </div>
 
-      <div class="card" style="margin-bottom: 14px;">
-        <div class="section-title" data-i18n="breaksSection">Pausas Programadas (dentro do tempo total)</div>
+      <!-- AJUSTES RECOLHIDOS: fechados, mostram só um resumo -->
+      <div class="card fold-group" style="margin-bottom: 14px;">
+      <details class="fold">
+        <summary>
+          <span class="fold-text">
+            <span class="fold-title" data-i18n="foldBreaks">Pausas</span>
+            <span class="fold-value" id="foldBreaksValue"></span>
+          </span>
+          <svg class="fold-arrow" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg>
+        </summary>
+        <div class="fold-body">
         <div class="row">
           <div>
             <label for="breakInterval" data-i18n="breakEveryLabel">A cada (minutos)</label>
@@ -1306,38 +1428,64 @@
           </div>
         </div>
         <p class="hint" data-i18n="breakHint">Coloque 0 em "A cada" se não quiser pausas automáticas.</p>
-      </div>
+        <p class="hint" data-i18n="foldBreaksNote">As pausas fazem parte do tempo total da sessão.</p>
+        </div>
+      </details>
 
-      <!-- METRÔNOMO -->
-      <div class="card" style="margin-bottom: 14px;">
-        <div class="section-title" data-i18n="metroSection">Metrônomo (opcional)</div>
+      <details class="fold">
+        <summary>
+          <span class="fold-text">
+            <span class="fold-title" data-i18n="foldSounds">Sons dos alarmes e do metrônomo</span>
+            <span class="fold-value" id="foldSoundsValue"></span>
+          </span>
+          <svg class="fold-arrow" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg>
+        </summary>
+        <div class="fold-body">
         <div class="form-group">
-          <label data-i18n="metroPerTopicTitle">Ativar e definir andamento por assunto:</label>
-          <div class="metro-topic-grid">
-            <div class="metro-topic-card topic-main">
-              <label class="check-inline">
-                <input type="checkbox" id="metroOnMain" />
-                <span data-i18n="metroUseMain">Assunto 1</span>
-              </label>
-              <div class="bpm-inline-wrap">
-                <label for="metroBpmMain" data-i18n="metroBpmShort">Andamento (BPM)</label>
-                <input type="number" id="metroBpmMain" value="80" min="20" max="300" />
-              </div>
-            </div>
-
-            <div class="metro-topic-card topic-chal">
-              <label class="check-inline">
-                <input type="checkbox" id="metroOnChallenge" />
-                <span data-i18n="metroUseChallenge">Assunto 2</span>
-              </label>
-              <div class="bpm-inline-wrap">
-                <label for="metroBpmChallenge" data-i18n="metroBpmShort">Andamento (BPM)</label>
-                <input type="number" id="metroBpmChallenge" value="100" min="20" max="300" />
-              </div>
-            </div>
+          <label for="soundChallenge" data-i18n="soundChallengeLabel">Alerta do Assunto 2</label>
+          <div class="sound-row">
+            <select id="soundChallenge">
+              <option value="bell" data-i18n="soundBell">Sino Claro</option>
+              <option value="doubleBeep" data-i18n="soundDoubleBeep">Duplo Bipe</option>
+              <option value="chord" data-i18n="soundChord">Acorde Maior</option>
+              <option value="pulse" data-i18n="soundPulse">Pulso Digital</option>
+            </select>
+            <button class="btn-test" data-i18n="btnTest" onclick="playSound(document.getElementById('soundChallenge').value)">Testar</button>
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="soundBreak" data-i18n="soundBreakLabel">Pausa e Fim da Sessão</label>
+          <div class="sound-row">
+            <select id="soundBreak">
+              <option value="gong" data-i18n="soundGong">Gong Suave</option>
+              <option value="chord" data-i18n="soundChord">Acorde Maior</option>
+              <option value="bell" data-i18n="soundBell">Sino Claro</option>
+              <option value="doubleBeep" data-i18n="soundDoubleBeep">Duplo Bipe</option>
+            </select>
+            <button class="btn-test" data-i18n="btnTest" onclick="playSound(document.getElementById('soundBreak').value)">Testar</button>
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="metroSound" data-i18n="metroSoundLabel">Som do clique</label>
+          <div class="sound-row">
+            <select id="metroSound">
+              <option value="wood" data-i18n="metroWood">Madeira (Woodblock)</option>
+              <option value="click" data-i18n="metroClick">Clique seco</option>
+              <option value="beep" data-i18n="metroBeep">Bipe</option>
+            </select>
+            <button class="btn-test" data-i18n="btnTest" onclick="previewMetronome()">Testar</button>
           </div>
         </div>
 
+        <div class="form-group">
+          <div class="vol-header">
+            <label for="metroVol" data-i18n="metroVolLabel">Volume do metrônomo</label>
+            <span id="metroVolVal" class="vol-val">70%</span>
+          </div>
+          <input type="range" id="metroVol" min="0.1" max="1" step="0.05" value="0.7" oninput="updateVolDisplay()" />
+        </div>
+
+        <!-- Campos antigos, substituídos pelos de cada assunto; o código ainda os lê -->
         <div class="row form-group">
           <div>
             <label for="metroBeats" data-i18n="metroBeatsLabel">Tempos / compasso</label>
@@ -1373,59 +1521,11 @@
             <span data-i18n="metroAccentLabel">Acentuar 1º tempo</span>
           </label>
         </div>
-
-        <div class="form-group">
-          <label for="metroSound" data-i18n="metroSoundLabel">Som do clique</label>
-          <div class="sound-row">
-            <select id="metroSound">
-              <option value="wood" data-i18n="metroWood">Madeira (Woodblock)</option>
-              <option value="click" data-i18n="metroClick">Clique seco</option>
-              <option value="beep" data-i18n="metroBeep">Bipe</option>
-            </select>
-            <button class="btn-test" data-i18n="btnTest" onclick="previewMetronome()">Testar</button>
-          </div>
         </div>
-
-        <div class="form-group">
-          <div class="vol-header">
-            <label for="metroVol" data-i18n="metroVolLabel">Volume do metrônomo</label>
-            <span id="metroVolVal" class="vol-val">70%</span>
-          </div>
-          <input type="range" id="metroVol" min="0.1" max="1" step="0.05" value="0.7" oninput="updateVolDisplay()" />
-        </div>
-
-        <p class="hint" data-i18n="metroBpmHint">Você também pode ligar/desligar e ajustar o BPM de cada assunto durante a sessão.</p>
+      </details>
       </div>
 
-      <div class="card" style="margin-bottom: 16px;">
-        <div class="section-title" data-i18n="soundsSection">Sons dos Alarmes</div>
-        <div class="form-group">
-          <label for="soundChallenge" data-i18n="soundChallengeLabel">Alerta do Assunto 2</label>
-          <div class="sound-row">
-            <select id="soundChallenge">
-              <option value="bell" data-i18n="soundBell">Sino Claro</option>
-              <option value="doubleBeep" data-i18n="soundDoubleBeep">Duplo Bipe</option>
-              <option value="chord" data-i18n="soundChord">Acorde Maior</option>
-              <option value="pulse" data-i18n="soundPulse">Pulso Digital</option>
-            </select>
-            <button class="btn-test" data-i18n="btnTest" onclick="playSound(document.getElementById('soundChallenge').value)">Testar</button>
-          </div>
-        </div>
-        <div class="form-group">
-          <label for="soundBreak" data-i18n="soundBreakLabel">Pausa e Fim da Sessão</label>
-          <div class="sound-row">
-            <select id="soundBreak">
-              <option value="gong" data-i18n="soundGong">Gong Suave</option>
-              <option value="chord" data-i18n="soundChord">Acorde Maior</option>
-              <option value="bell" data-i18n="soundBell">Sino Claro</option>
-              <option value="doubleBeep" data-i18n="soundDoubleBeep">Duplo Bipe</option>
-            </select>
-            <button class="btn-test" data-i18n="btnTest" onclick="playSound(document.getElementById('soundBreak').value)">Testar</button>
-          </div>
-        </div>
-      </div>
-
-      <button class="btn-primary" data-i18n="btnStart" onclick="startSession()">Iniciar Sessão</button>
+      <button class="btn-primary btn-start" data-i18n="btnStart" onclick="startSession()">Iniciar Sessão</button>
     </div>
 
     <!-- ABA 2: EVOLUÇÃO E HISTÓRICO -->
@@ -2496,6 +2596,19 @@
       Object.assign(translations[l], { recoverTitle: x[0], recoverDesc: x[1], recoverResume: x[2], recoverSave: x[3] });
     });
 
+    const FOLD_TEXTS = {
+      pt: ['Pausas', '{d} min a cada {i} min', 'Sem pausas', 'Desligado', 'As pausas fazem parte do tempo total da sessão.', 'Ligar metrônomo', 'Sons dos alarmes e do metrônomo'],
+      en: ['Breaks', '{d} min every {i} min', 'No breaks', 'Off', 'Breaks are part of the total session time.', 'Turn on metronome', 'Alarm and metronome sounds'],
+      es: ['Pausas', '{d} min cada {i} min', 'Sin pausas', 'Apagado', 'Las pausas forman parte del tiempo total de la sesión.', 'Activar metrónomo', 'Sonidos de alarmas y metrónomo'],
+      de: ['Pausen', '{d} Min. alle {i} Min.', 'Keine Pausen', 'Aus', 'Die Pausen zählen zur Gesamtzeit der Sitzung.', 'Metronom einschalten', 'Alarm- und Metronomtöne'],
+      fr: ['Pauses', '{d} min toutes les {i} min', 'Sans pause', 'Désactivé', 'Les pauses font partie de la durée totale de la séance.', 'Activer le métronome', 'Sons des alarmes et du métronome'],
+      it: ['Pause', '{d} min ogni {i} min', 'Nessuna pausa', 'Spento', 'Le pause fanno parte del tempo totale della sessione.', 'Attiva metronomo', 'Suoni degli allarmi e del metronomo']
+    };
+    Object.keys(FOLD_TEXTS).forEach(l => {
+      const x = FOLD_TEXTS[l];
+      Object.assign(translations[l], { foldBreaks: x[0], foldBreaksOn: x[1], foldBreaksOff: x[2], foldMetroOff: x[3], foldBreaksNote: x[4], foldMetroEnable: x[5], foldSounds: x[6] });
+    });
+
     const STORAGE_KEYS = {
       activeSession: 'mustimer_active_session_v1',
       lang: 'mustimer_lang',
@@ -2695,6 +2808,7 @@
     }
 
     function switchTab(tab) {
+      renderFoldSummaries();
       if (state.running || state.mode === 'finished') return;
       currentTab = tab;
 
@@ -2714,6 +2828,27 @@
         renderLibraryView();
       }
     }
+
+    // Resumo das seções recolhidas da tela inicial
+    function renderFoldSummaries() {
+      const el = id => document.getElementById(id);
+      const num = id => parseInt(el(id).value, 10) || 0;
+      const every = num('breakInterval');
+      const dur = num('breakDuration');
+      el('foldBreaksValue').textContent =
+        every > 0 && dur > 0 ? t('foldBreaksOn', { d: dur, i: every }) : t('foldBreaksOff');
+
+      const metroText = (onId, bpmId, fallback) =>
+        el(onId).checked ? `${clampNumber(num(bpmId), 20, 400, fallback)} BPM` : t('foldMetroOff');
+      el('foldMetroMainValue').textContent = metroText('metroOnMain', 'metroBpmMain', 80);
+      el('foldMetroChalValue').textContent = metroText('metroOnChallenge', 'metroBpmChallenge', 100);
+
+      el('foldSoundsValue').textContent = ['soundChallenge', 'soundBreak', 'metroSound']
+        .map(id => el(id).selectedOptions[0].textContent).join(' • ');
+    }
+    ['input', 'change', 'click'].forEach(evt => {
+      document.getElementById('setupView').addEventListener(evt, () => setTimeout(renderFoldSummaries, 0));
+    });
 
     function setLanguage(lang) {
       if (!translations[lang]) return;
@@ -2757,6 +2892,7 @@
       const qaChal = document.getElementById('quickAddChallengeInput');
       if (qaChal) qaChal.placeholder = t('challengePlaceholder');
 
+      renderFoldSummaries();
       populateSetupItemSelects();
       if (currentTab === 'history') renderHistoryView();
       if (currentTab === 'library') renderLibraryView();
@@ -7527,15 +7663,14 @@
     }
 
     // Legenda das cores dos acentos
-    var grid = document.querySelector('.metro-topic-grid');
-    if (grid && !document.getElementById('mtaSetupLegend')) {
+    document.querySelectorAll('.metro-topic-card').forEach(function (box) {
+      if (box.querySelector('.mta-legend')) return;
       var leg = document.createElement('div');
-      leg.id = 'mtaSetupLegend';
       leg.className = 'mta-legend';
       leg.dataset.mtaI18n = 'legend';
       leg.textContent = mtaT('legend');
-      grid.parentNode.appendChild(leg);
-    }
+      box.appendChild(leg);
+    });
 
     // Slider de BPM na tela da sessão ativa
     var bpmControls = document.querySelector('#sessionMetroBox .bpm-controls');

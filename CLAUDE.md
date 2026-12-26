@@ -32,10 +32,13 @@ No ar em https://12tons.github.io/mustimer/ (GitHub Pages, branch `main`).
   50 min virou "Longa" (sessão longa).
 - 2026-12-25: clicar fora do cartão não fecha o guia rápido (fechava sem querer no computador e
   não abria mais sozinho). Fecha só no Pular, no X, no fim ou com Esc.
+- 2026-12-25: tela inicial: cada assunto tem o próprio metrônomo, recolhido dentro da sua caixa.
+  Pausas e sons (alarmes, clique e volume) valem para a sessão toda e ficam recolhidos no fim.
+  Fechadas, as gavetas mostram um resumo. "Iniciar Sessão" fica sempre à vista.
+- A pausa é única da sessão e nunca interrompe o Assunto 2: espera o "Terminei".
 
 ## Próximas etapas (nesta ordem)
-1. Tela inicial mais curta: metrônomo e alarmes recolhidos, abrindo com um toque; fechados, mostram
-   um resumo (ex.: "Metrônomo: desligado").
+1. Guia abre sempre, até a pessoa pedir para não abrir mais; aí um destaque mostra o botão "?".
 2. Modo "Turnos alternados" para o Assunto 2, ao lado do "Sorteio surpresa":
    - tempos separados por assunto; no fim do turno, toca o aviso e espera o toque do músico;
    - na espera, o relógio da sessão continua (a troca de partitura faz parte do estudo) e o metrônomo
