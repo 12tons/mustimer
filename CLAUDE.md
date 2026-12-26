@@ -82,6 +82,9 @@ No ar em https://12tons.github.io/mustimer/ (GitHub Pages, branch `main`).
 - 2026-12-26: na sessão, se os dois metrônomos começam desligados, o quadro vira uma linha que abre com um
   toque, para as repetições caberem na tela. Desligar no meio da sessão não fecha o quadro.
 - 2026-12-26: revisão geral feita. Combinado sugerido: uma semana sem novidades, ouvindo os alunos.
+- 2026-12-26: ajuda para instalar no Firefox, com os mesmos textos do SorTom (repositório `12tons/12tons`).
+  No Linux e no Mac, ele não instala apps: a janela avisa, oferece "Copiar link" e a faixa do topo diz
+  "Como instalar". No Windows, instala pela barra de endereço (Firefox 143 ou mais novo).
 
 ## Ideias para depois
 - Vídeos tutoriais curtos (piloto: "Turnos alternados", vertical, 40 s, com legenda). O dono narra em
