@@ -30,10 +30,21 @@ No ar em https://12tons.github.io/mustimer/ (GitHub Pages, branch `main`).
 - 2026-12-25: assinatura 12tons (marca do dono) no rodapé do app e na imagem do relatório, sem link.
 - 2026-12-25: não usar "bloco" no app: lembra prática blocada, o oposto da proposta. O preset de
   50 min virou "Longa" (sessão longa).
+- 2026-12-25: clicar fora do cartão não fecha o guia rápido (fechava sem querer no computador e
+  não abria mais sozinho). Fecha só no Pular, no X, no fim ou com Esc.
+
+## Próximas etapas (nesta ordem)
+1. Tela inicial mais curta: metrônomo e alarmes recolhidos, abrindo com um toque; fechados, mostram
+   um resumo (ex.: "Metrônomo: desligado").
+2. Modo "Turnos alternados" para o Assunto 2, ao lado do "Sorteio surpresa":
+   - tempos separados por assunto; no fim do turno, toca o aviso e espera o toque do músico;
+   - na espera, o relógio da sessão continua (a troca de partitura faz parte do estudo) e o metrônomo
+     silencia; o turno seguinte só conta a partir do toque; se a sessão acabar na espera, ela termina;
+   - a espera entra no tempo total da sessão, mas não no tempo de nenhum assunto;
+   - pausa programada espera a próxima troca de turno;
+   - abre em sorteio na primeira vez e depois no último modo usado;
+   - atualizar o guia: o cartão 1 diz que o Assunto 2 é "o que você já conhece melhor".
+3. Presets personalizados, incluídos no backup (falta decidir se guardam o metrônomo).
 
 ## Ideias para depois
-- Modo "Turnos alternados" para o Assunto 2, ao lado do "Sorteio surpresa": tempos separados por
-  assunto e espera pelo toque do músico a cada troca. Detalhes ainda em conversa com o dono.
-- Presets personalizados, incluídos no backup.
-- Simplificar a tela inicial (um aluno ficou perdido no começo; o dono vai perguntar com o quê).
 - Organizar o código, juntando os blocos que se sobrepõem.

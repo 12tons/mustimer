@@ -5200,9 +5200,8 @@
       closeGuide();
     }
   });
-  overlay.addEventListener('click', function (e) {
-    if (e.target === overlay) closeGuide();
-  });
+  // Clicar fora do cartão não fecha o guia: no computador isso acontecia sem querer
+  // e o guia nunca mais abria sozinho.
   document.addEventListener('keydown', function (e) {
     if (!overlay.classList.contains('mtq-open')) return;
     var cfg = GUIDE_I18N[getActiveLang()] || GUIDE_I18N.pt;
