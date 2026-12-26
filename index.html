@@ -261,6 +261,33 @@
       transition: all 0.15s;
     }
 
+    .preset-btn.custom {
+      overflow-wrap: anywhere;
+    }
+
+    .preset-actions {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 4px 16px;
+      margin-top: 6px;
+    }
+
+    .preset-link {
+      background: none;
+      border: none;
+      color: #93c5fd;
+      font: inherit;
+      font-size: 0.85rem;
+      padding: 8px 0;
+      cursor: pointer;
+      text-align: left;
+    }
+
+    #presetDeleteBtn {
+      color: #fca5a5;
+    }
+
     .preset-btn:hover, .preset-btn.active {
       border-color: var(--primary);
       background: rgba(59, 130, 246, 0.2);
@@ -1341,10 +1368,23 @@
       </div>
       <div class="card" style="margin-bottom: 14px;">
         <div class="section-title" data-i18n="presetsTitle">Presets Rápidos</div>
-        <div class="presets">
-          <button class="preset-btn" data-i18n="presetShort" onclick="applyPreset(20, 30, 180, 2, 10, 1, this)">Curta 20m</button>
-          <button class="preset-btn" data-i18n="presetStd" onclick="applyPreset(30, 30, 300, 3, 15, 2, this)">Padrão 30m</button>
-          <button class="preset-btn active" data-i18n="presetLong" onclick="applyPreset(50, 60, 360, 4, 15, 2, this)">Longa 50m</button>
+        <div class="presets" id="presetGrid">
+          <button class="preset-btn" data-i18n="presetShort" onclick="applyPreset(20, 30, 180, 2, 10, 1, this)">Curta 20 min</button>
+          <button class="preset-btn" data-i18n="presetStd" onclick="applyPreset(30, 30, 300, 3, 15, 2, this)">Padrão 30 min</button>
+          <button class="preset-btn active" data-i18n="presetLong" onclick="applyPreset(50, 60, 360, 4, 15, 2, this)">Longa 50 min</button>
+        </div>
+        <div class="preset-actions">
+          <button type="button" id="presetSaveBtn" class="preset-link" data-i18n="presetSave" onclick="togglePresetForm(true)">+ Salvar configuração atual</button>
+          <button type="button" id="presetDeleteBtn" class="preset-link hidden" onclick="deleteActivePreset()"></button>
+        </div>
+        <div id="presetForm" class="quick-add-box hidden">
+          <label for="presetNameInput" data-i18n="presetNameLabel">Nome do preset</label>
+          <input type="text" id="presetNameInput" maxlength="24" onkeydown="if(event.key==='Enter') saveCustomPreset()" />
+          <p class="hint" data-i18n="presetNote" style="margin: 0; text-align: left;"></p>
+          <div class="quick-add-actions">
+            <button type="button" class="rep-mini-btn" data-i18n="btnCancel" onclick="togglePresetForm(false)">Cancelar</button>
+            <button type="button" class="rep-mini-btn rep-mini-btn-primary" data-i18n="presetConfirm" onclick="saveCustomPreset()">Salvar</button>
+          </div>
         </div>
         <div class="form-group" style="margin-top: 14px;">
           <label for="totalMinutes" data-i18n="totalMinLabel">Duração total da sessão (minutos)</label>
@@ -1353,8 +1393,8 @@
         <div class="form-group">
           <label id="modeLabel" data-i18n="modeLabel">Como intercalar os assuntos</label>
           <div class="mode-switch" role="group" aria-labelledby="modeLabel">
-            <button type="button" class="period-btn active" data-mode="random" data-i18n="modeRandom" onclick="setPracticeMode('random')">Sorteio surpresa</button>
-            <button type="button" class="period-btn" data-mode="turns" data-i18n="modeTurns" onclick="setPracticeMode('turns')">Turnos alternados</button>
+            <button type="button" class="period-btn active" data-mode="random" data-i18n="modeRandom" onclick="choosePracticeMode('random')">Sorteio surpresa</button>
+            <button type="button" class="period-btn" data-mode="turns" data-i18n="modeTurns" onclick="choosePracticeMode('turns')">Turnos alternados</button>
           </div>
           <p id="modeHint" class="hint" data-i18n="modeHintRandom">O Assunto 2 entra de surpresa durante o Assunto 1.</p>
         </div>
@@ -1759,9 +1799,9 @@
         tabHistory: 'Evolução',
         tabLibrary: 'Itens',
         presetsTitle: 'Presets Rápidos',
-        presetShort: 'Curta 20m',
-        presetStd: 'Padrão 30m',
-        presetLong: 'Longa 50m',
+        presetShort: 'Curta 20 min',
+        presetStd: 'Padrão 30 min',
+        presetLong: 'Longa 50 min',
         mainSection: 'Assunto 1 (Foco Principal)',
         selectItemLabel: 'Item de estudo',
         defaultMainTopic: 'Estudo Principal',
@@ -1876,8 +1916,6 @@
         evoTimelineTitle: 'Linha do Tempo das Sessões',
         evoRecentSessions: 'Sessões Registradas',
         noRepsInFilter: 'Sem repetições registradas neste recorte.',
-        roleMainShort: 'Foco 1',
-        roleChalShort: 'Desafio 2',
         lastPracticedToday: 'Hoje',
         lastPracticedYesterday: 'Ontem',
         lastPracticedDays: 'há {n} dias',
@@ -1907,9 +1945,9 @@
         tabHistory: 'Progress',
         tabLibrary: 'Items',
         presetsTitle: 'Quick Presets',
-        presetShort: 'Short 20m',
-        presetStd: 'Standard 30m',
-        presetLong: 'Long 50m',
+        presetShort: 'Short 20 min',
+        presetStd: 'Standard 30 min',
+        presetLong: 'Long 50 min',
         mainSection: 'Topic 1 (Main Focus)',
         selectItemLabel: 'Study item',
         defaultMainTopic: 'Main Practice',
@@ -2024,8 +2062,6 @@
         evoTimelineTitle: 'Session Timeline',
         evoRecentSessions: 'Logged Sessions',
         noRepsInFilter: 'No repetitions logged in this view.',
-        roleMainShort: 'Focus 1',
-        roleChalShort: 'Challenge 2',
         lastPracticedToday: 'Today',
         lastPracticedYesterday: 'Yesterday',
         lastPracticedDays: '{n}d ago',
@@ -2055,9 +2091,9 @@
         tabHistory: 'Evolución',
         tabLibrary: 'Temas',
         presetsTitle: 'Ajustes Rápidos',
-        presetShort: 'Corta 20m',
-        presetStd: 'Estándar 30m',
-        presetLong: 'Larga 50m',
+        presetShort: 'Corta 20 min',
+        presetStd: 'Estándar 30 min',
+        presetLong: 'Larga 50 min',
         mainSection: 'Tema 1 (Enfoque Principal)',
         selectItemLabel: 'Elemento de estudio',
         defaultMainTopic: 'Estudio Principal',
@@ -2172,8 +2208,6 @@
         evoTimelineTitle: 'Línea de Tiempo',
         evoRecentSessions: 'Sesiones Registradas',
         noRepsInFilter: 'Sin repeticiones en este filtro.',
-        roleMainShort: 'Foco 1',
-        roleChalShort: 'Desafío 2',
         lastPracticedToday: 'Hoy',
         lastPracticedYesterday: 'Ayer',
         lastPracticedDays: 'hace {n} días',
@@ -2203,9 +2237,9 @@
         tabHistory: 'Verlauf',
         tabLibrary: 'Themen',
         presetsTitle: 'Schnellwahl',
-        presetShort: 'Kurz 20m',
-        presetStd: 'Standard 30m',
-        presetLong: 'Lang 50m',
+        presetShort: 'Kurz 20 min',
+        presetStd: 'Standard 30 min',
+        presetLong: 'Lang 50 min',
         mainSection: 'Thema 1 (Hauptfokus)',
         selectItemLabel: 'Übe-Eintrag',
         defaultMainTopic: 'Hauptübung',
@@ -2320,8 +2354,6 @@
         evoTimelineTitle: 'Zeitverlauf der Sitzungen',
         evoRecentSessions: 'Gespeicherte Sitzungen',
         noRepsInFilter: 'Keine Wiederholungen in dieser Auswahl.',
-        roleMainShort: 'Fokus 1',
-        roleChalShort: 'Aufgabe 2',
         lastPracticedToday: 'Heute',
         lastPracticedYesterday: 'Gestern',
         lastPracticedDays: 'vor {n} Tagen',
@@ -2351,9 +2383,9 @@
         tabHistory: 'Évolution',
         tabLibrary: 'Sujets',
         presetsTitle: 'Préréglages Rapides',
-        presetShort: 'Courte 20m',
-        presetStd: 'Standard 30m',
-        presetLong: 'Longue 50m',
+        presetShort: 'Courte 20 min',
+        presetStd: 'Standard 30 min',
+        presetLong: 'Longue 50 min',
         mainSection: 'Sujet 1 (Focus Principal)',
         selectItemLabel: 'Élément étudié',
         defaultMainTopic: 'Pratique Principale',
@@ -2468,8 +2500,6 @@
         evoTimelineTitle: 'Chronologie des Séances',
         evoRecentSessions: 'Séances Enregistrées',
         noRepsInFilter: 'Aucune répétition dans cette sélection.',
-        roleMainShort: 'Focus 1',
-        roleChalShort: 'Défi 2',
         lastPracticedToday: 'Aujourd’hui',
         lastPracticedYesterday: 'Hier',
         lastPracticedDays: 'il y a {n} j',
@@ -2499,9 +2529,9 @@
         tabHistory: 'Evoluzione',
         tabLibrary: 'Brani',
         presetsTitle: 'Preset Rapidi',
-        presetShort: 'Breve 20m',
-        presetStd: 'Standard 30m',
-        presetLong: 'Lunga 50m',
+        presetShort: 'Breve 20 min',
+        presetStd: 'Standard 30 min',
+        presetLong: 'Lunga 50 min',
         mainSection: 'Argomento 1 (Focus Principale)',
         selectItemLabel: 'Elemento di studio',
         defaultMainTopic: 'Studio Principale',
@@ -2616,8 +2646,6 @@
         evoTimelineTitle: 'Cronologia delle Sessioni',
         evoRecentSessions: 'Sessioni Registrate',
         noRepsInFilter: 'Nessuna ripetizione in questa selezione.',
-        roleMainShort: 'Focus 1',
-        roleChalShort: 'Sfida 2',
         lastPracticedToday: 'Oggi',
         lastPracticedYesterday: 'Ieri',
         lastPracticedDays: '{n}g fa',
@@ -2659,7 +2687,7 @@
       pt: ['Pausas', '{d} min a cada {i} min', 'Sem pausas', 'Desligado', 'As pausas fazem parte do tempo total da sessão.', 'Ligar metrônomo', 'Sons dos alarmes e do metrônomo'],
       en: ['Breaks', '{d} min every {i} min', 'No breaks', 'Off', 'Breaks are part of the total session time.', 'Turn on metronome', 'Alarm and metronome sounds'],
       es: ['Pausas', '{d} min cada {i} min', 'Sin pausas', 'Apagado', 'Las pausas forman parte del tiempo total de la sesión.', 'Activar metrónomo', 'Sonidos de alarmas y metrónomo'],
-      de: ['Pausen', '{d} Min. alle {i} Min.', 'Keine Pausen', 'Aus', 'Die Pausen zählen zur Gesamtzeit der Sitzung.', 'Metronom einschalten', 'Alarm- und Metronomtöne'],
+      de: ['Pausen', '{d} min alle {i} min', 'Keine Pausen', 'Aus', 'Die Pausen zählen zur Gesamtzeit der Sitzung.', 'Metronom einschalten', 'Alarm- und Metronomtöne'],
       fr: ['Pauses', '{d} min toutes les {i} min', 'Sans pause', 'Désactivé', 'Les pauses font partie de la durée totale de la séance.', 'Activer le métronome', 'Sons des alarmes et du métronome'],
       it: ['Pause', '{d} min ogni {i} min', 'Nessuna pausa', 'Spento', 'Le pause fanno parte del tempo totale della sessione.', 'Attiva metronomo', 'Suoni degli allarmi e del metronomo']
     };
@@ -2750,7 +2778,60 @@
     };
     Object.keys(TURN_TEXTS).forEach(l => Object.assign(translations[l], TURN_TEXTS[l]));
 
+    const PRESET_TEXTS = {
+      "pt": {
+        "presetSave": "+ Salvar configuração atual",
+        "presetNameLabel": "Nome do preset",
+        "presetNamePh": "Ex.: Manhã 40 min",
+        "presetNote": "Guarda duração, modo, tempos e pausas. Não guarda os itens de estudo nem o metrônomo.",
+        "presetConfirm": "Salvar",
+        "presetDelete": "Apagar “{name}”"
+      },
+      "en": {
+        "presetSave": "+ Save current settings",
+        "presetNameLabel": "Preset name",
+        "presetNamePh": "E.g.: Morning 40 min",
+        "presetNote": "Saves duration, mode, times and breaks. Study items and metronome are not saved.",
+        "presetConfirm": "Save",
+        "presetDelete": "Delete “{name}”"
+      },
+      "es": {
+        "presetSave": "+ Guardar configuración actual",
+        "presetNameLabel": "Nombre del ajuste",
+        "presetNamePh": "Ej.: Mañana 40 min",
+        "presetNote": "Guarda duración, modo, tiempos y pausas. No guarda los elementos de estudio ni el metrónomo.",
+        "presetConfirm": "Guardar",
+        "presetDelete": "Borrar “{name}”"
+      },
+      "de": {
+        "presetSave": "+ Aktuelle Einstellungen speichern",
+        "presetNameLabel": "Name der Voreinstellung",
+        "presetNamePh": "Z. B.: Morgens 40 min",
+        "presetNote": "Speichert Dauer, Modus, Zeiten und Pausen. Übe-Einträge und Metronom werden nicht gespeichert.",
+        "presetConfirm": "Speichern",
+        "presetDelete": "„{name}“ löschen"
+      },
+      "fr": {
+        "presetSave": "+ Enregistrer les réglages actuels",
+        "presetNameLabel": "Nom du préréglage",
+        "presetNamePh": "Ex. : Matin 40 min",
+        "presetNote": "Enregistre la durée, le mode, les temps et les pauses, mais pas les éléments étudiés ni le métronome.",
+        "presetConfirm": "Enregistrer",
+        "presetDelete": "Supprimer « {name} »"
+      },
+      "it": {
+        "presetSave": "+ Salva impostazioni attuali",
+        "presetNameLabel": "Nome del preset",
+        "presetNamePh": "Es.: Mattina 40 min",
+        "presetNote": "Salva durata, modalità, tempi e pause. Non salva gli elementi di studio né il metronomo.",
+        "presetConfirm": "Salva",
+        "presetDelete": "Elimina “{name}”"
+      }
+    };
+    Object.keys(PRESET_TEXTS).forEach(l => Object.assign(translations[l], PRESET_TEXTS[l]));
+
     const STORAGE_KEYS = {
+      presets: 'mustimer_presets_v1',
       practiceMode: 'mustimer_practice_mode_v1',
       activeSession: 'mustimer_active_session_v1',
       lang: 'mustimer_lang',
@@ -2997,6 +3078,12 @@
       if (save) savePracticeMode();
     }
 
+    // Toque no seletor: os presets de fábrica servem aos dois modos; os personalizados, só ao seu
+    function choosePracticeMode(mode) {
+      if (mode !== practiceMode && activePresetId) markActivePreset(null);
+      setPracticeMode(mode);
+    }
+
     function turnMinutes(id) {
       return clampNumber(parseInt(document.getElementById(id).value, 10), 1, 120, 5);
     }
@@ -3084,6 +3171,7 @@
       const qaChal = document.getElementById('quickAddChallengeInput');
       if (qaChal) qaChal.placeholder = t('challengePlaceholder');
 
+      renderCustomPresets();
       renderFoldSummaries();
       populateSetupItemSelects();
       if (currentTab === 'history') renderHistoryView();
@@ -3465,14 +3553,15 @@
       return `${String(m).padStart(2, '0')}:${String(r).padStart(2, '0')}`;
     }
 
+    // Símbolos corretos (h, min, s), com espaço que não quebra a linha
     function formatDurationShort(sec) {
       const s = Math.max(0, Math.round(sec || 0));
-      if (s < 60) return `${s}s`;
+      if (s < 60) return `${s}\u00a0s`;
       const mins = Math.round(s / 60);
-      if (mins < 60) return `${mins}m`;
+      if (mins < 60) return `${mins}\u00a0min`;
       const h = Math.floor(mins / 60);
       const rem = mins % 60;
-      return rem > 0 ? `${h}h ${rem}m` : `${h}h`;
+      return rem > 0 ? `${h}\u00a0h\u00a0${rem}\u00a0min` : `${h}\u00a0h`;
     }
 
     function formatDateShort(isoStr) {
@@ -4066,10 +4155,10 @@
         const roleTags = [];
         if (historyItemFilter !== 'all') {
           if (s.mainItemId === historyItemFilter) {
-            roleTags.push(`<span class="role-tag role-tag-main">${escapeHtml(t('roleMainShort'))}</span>`);
+            roleTags.push(`<span class="role-tag role-tag-main">${escapeHtml(t('metroUseMain'))}</span>`);
           }
           if (s.challengeItemId === historyItemFilter && ((s.challengeSec || 0) > 0 || (s.challengesDone || 0) > 0 || reps.some(r => r.role === 'challenge'))) {
-            roleTags.push(`<span class="role-tag role-tag-chal">${escapeHtml(t('roleChalShort'))}</span>`);
+            roleTags.push(`<span class="role-tag role-tag-chal">${escapeHtml(t('metroUseChallenge'))}</span>`);
           }
         }
 
@@ -4077,7 +4166,7 @@
         const bpmSummary = bpms.length > 0 ? bpms.map(b => `${b} BPM`).join(', ') : (reps.length > 0 ? t('repNoMetro') : '');
 
         const subtitle = historyItemFilter === 'all'
-          ? `${t('roleMainShort')}: ${mainName}${(s.challengesDone > 0 || (s.challengeSec || 0) > 0) ? ` • ${t('roleChalShort')}: ${chalName}` : ''}`
+          ? `${t('metroUseMain')}: ${mainName}${(s.challengesDone > 0 || (s.challengeSec || 0) > 0) ? ` • ${t('metroUseChallenge')}: ${chalName}` : ''}`
           : bpmSummary;
 
         return `
@@ -4325,7 +4414,8 @@
         version: 1,
         exportedAt: new Date().toISOString(),
         items: studyItems,
-        sessions: sessionHistory
+        sessions: sessionHistory,
+        presets: customPresets
       };
 
       const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
@@ -4384,6 +4474,15 @@
           sessionHistory = Array.from(sessMap.values()).sort(
             (a, b) => new Date(b.dateISO).getTime() - new Date(a.dateISO).getTime()
           );
+
+          // Backups antigos não têm presets
+          if (Array.isArray(data.presets)) {
+            const presetMap = new Map(customPresets.map(p => [p.id, p]));
+            data.presets.map(normalizePreset).filter(Boolean).forEach(p => presetMap.set(p.id, p));
+            customPresets = Array.from(presetMap.values());
+            storeCustomPresets();
+            renderCustomPresets();
+          }
 
           saveStudyItems();
           saveSessionHistory();
@@ -4461,9 +4560,137 @@
       document.getElementById('breakInterval').value = brkInt;
       document.getElementById('breakDuration').value = brkDur;
 
-      document.querySelectorAll('.preset-btn').forEach(b => b.classList.remove('active'));
-      if (btn) btn.classList.add('active');
+      markActivePreset(btn || null);
     }
+
+    // --- PRESETS PERSONALIZADOS ---
+    // campo salvo -> [id na tela, mínimo, máximo, padrão]
+    const PRESET_FIELDS = {
+      total: ['totalMinutes', 1, 240, 50],
+      min: ['minSec', 5, 3600, 60],
+      max: ['maxSec', 10, 3600, 360],
+      count: ['challengeCount', 0, 50, 4],
+      turnMain: ['turnMain', 1, 120, 5],
+      turnChal: ['turnChal', 1, 120, 5],
+      breakEvery: ['breakInterval', 0, 120, 15],
+      breakDur: ['breakDuration', 0, 30, 2]
+    };
+    let customPresets = [];
+    let activePresetId = null;
+    let presetDeleteTimer = null;
+
+    function normalizePreset(raw) {
+      const name = raw && typeof raw.name === 'string' ? raw.name.trim().slice(0, 24) : '';
+      if (!name || !raw.id) return null;
+      const preset = { id: String(raw.id), name, mode: raw.mode === 'turns' ? 'turns' : 'random' };
+      Object.keys(PRESET_FIELDS).forEach(k => {
+        const [, min, max, fallback] = PRESET_FIELDS[k];
+        preset[k] = clampNumber(parseInt(raw[k], 10), min, max, fallback);
+      });
+      return preset;
+    }
+
+    function loadCustomPresets() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(STORAGE_KEYS.presets));
+        if (Array.isArray(saved)) customPresets = saved.map(normalizePreset).filter(Boolean);
+      } catch (e) {}
+    }
+
+    function storeCustomPresets() {
+      try {
+        localStorage.setItem(STORAGE_KEYS.presets, JSON.stringify(customPresets));
+      } catch (e) {}
+    }
+
+    function markActivePreset(btn) {
+      activePresetId = (btn && btn.dataset.presetId) || null;
+      document.querySelectorAll('.preset-btn').forEach(b => b.classList.toggle('active', b === btn));
+      renderPresetDelete();
+    }
+
+    function renderPresetDelete() {
+      clearTimeout(presetDeleteTimer);
+      const btn = document.getElementById('presetDeleteBtn');
+      const preset = customPresets.find(p => p.id === activePresetId);
+      btn.dataset.confirm = '';
+      btn.classList.toggle('hidden', !preset);
+      btn.textContent = preset ? t('presetDelete', { name: preset.name }) : '';
+    }
+
+    function renderCustomPresets() {
+      const grid = document.getElementById('presetGrid');
+      grid.querySelectorAll('.custom').forEach(b => b.remove());
+      customPresets.forEach(preset => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'preset-btn custom';
+        btn.dataset.presetId = preset.id;
+        btn.textContent = preset.name;
+        btn.classList.toggle('active', preset.id === activePresetId);
+        btn.addEventListener('click', () => applyCustomPreset(preset, btn));
+        grid.appendChild(btn);
+      });
+      document.getElementById('presetNameInput').placeholder = t('presetNamePh');
+      renderPresetDelete();
+    }
+
+    function applyCustomPreset(preset, btn) {
+      Object.keys(PRESET_FIELDS).forEach(k => {
+        document.getElementById(PRESET_FIELDS[k][0]).value = preset[k];
+      });
+      setPracticeMode(preset.mode);
+      markActivePreset(btn);
+    }
+
+    function togglePresetForm(open) {
+      document.getElementById('presetForm').classList.toggle('hidden', !open);
+      document.getElementById('presetSaveBtn').classList.toggle('hidden', open);
+      const input = document.getElementById('presetNameInput');
+      input.value = '';
+      if (open) input.focus();
+    }
+
+    // Salvar com um nome que já existe atualiza aquele preset
+    function saveCustomPreset() {
+      const input = document.getElementById('presetNameInput');
+      const name = input.value.trim();
+      if (!name) {
+        input.focus();
+        return;
+      }
+      const index = customPresets.findIndex(p => p.name.toLowerCase() === name.toLowerCase());
+      const raw = { id: index >= 0 ? customPresets[index].id : genId('preset'), name, mode: practiceMode };
+      Object.keys(PRESET_FIELDS).forEach(k => {
+        raw[k] = document.getElementById(PRESET_FIELDS[k][0]).value;
+      });
+      const preset = normalizePreset(raw);
+      if (index >= 0) customPresets[index] = preset;
+      else customPresets.push(preset);
+      storeCustomPresets();
+      renderCustomPresets();
+      applyCustomPreset(preset, document.querySelector(`[data-preset-id="${preset.id}"]`));
+      togglePresetForm(false);
+    }
+
+    function deleteActivePreset() {
+      const btn = document.getElementById('presetDeleteBtn');
+      if (btn.dataset.confirm !== '1') {
+        btn.dataset.confirm = '1';
+        btn.textContent = t('btnConfirmDelete');
+        presetDeleteTimer = setTimeout(renderPresetDelete, 3000);
+        return;
+      }
+      customPresets = customPresets.filter(p => p.id !== activePresetId);
+      activePresetId = null;
+      storeCustomPresets();
+      renderCustomPresets();
+    }
+
+    // Mudou um valor à mão: a tela não corresponde mais ao preset marcado
+    document.getElementById('setupView').addEventListener('input', e => {
+      if (Object.values(PRESET_FIELDS).some(f => f[0] === e.target.id)) markActivePreset(null);
+    });
 
     // --- STATE ---
     let timerInterval = null;
@@ -5006,6 +5233,7 @@
     // Inicialização
     loadPersistentData();
     loadPracticeMode();
+    loadCustomPresets();
     setLanguage(currentLang);
     switchTab('timer');
     window.addEventListener('load', () => checkInterruptedSession());
@@ -5467,7 +5695,7 @@
         },
         {
           title: 'Timer & Metronom',
-          html: '<p><strong>Thema 2</strong> kommt entweder überraschend (<strong>Überraschung</strong>) oder in festen Zeiten abwechselnd mit Thema 1 (<strong>Im Wechsel</strong>). Stelle die Zeiten ein oder nutze die Presets für <strong>20, 30 und 50 Min</strong>.</p>' +
+          html: '<p><strong>Thema 2</strong> kommt entweder überraschend (<strong>Überraschung</strong>) oder in festen Zeiten abwechselnd mit Thema 1 (<strong>Im Wechsel</strong>). Stelle die Zeiten ein oder nutze die Presets für <strong>20, 30 und 50 min</strong>.</p>' +
                 '<p>Das optionale <strong>Metronom</strong> speichert BPM, Taktart (bis 32 Schläge), Akzente und Rhythmus-Presets unabhängig für jedes Thema.</p>'
         },
         {
