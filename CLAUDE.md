@@ -100,8 +100,11 @@ No ar em https://12tons.github.io/mustimer/ (GitHub Pages, branch `main`).
   partir de 900 px: tempo e assunto à esquerda; metrônomo, repetições e Pausar/Encerrar à direita, sem
   rolar. "Terminei" e "Começar Assunto" ficam sob o relógio. A tela inicial e o resumo continuam na
   coluna de 480 px. No celular, nada muda. O app instalado pode girar (`orientation: any`).
+- 2026-12-26: ícones comprimidos para 256 cores, sem diferença visível. O app todo tem cerca de 0,6 MB
+  (0,28 MB para baixar). O tamanho pequeno é argumento de divulgação: não incluir arquivos pesados.
 
 ## Ideias para depois
+- Refazer o ícone com desenho mais nítido (o dono não acha o atual grande coisa).
 - Vídeos tutoriais curtos (piloto: "Turnos alternados", vertical, 40 s, com legenda). O dono narra em
   português e inglês; nos outros idiomas, só legenda. Hospedar no YouTube, com link no guia.
 - Organizar o código, juntando os blocos que se sobrepõem.
