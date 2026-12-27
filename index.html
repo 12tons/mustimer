@@ -5524,6 +5524,7 @@
       state.mode = 'main';
       stopMetronome();
       releaseWakeLock();
+      document.body.classList.remove('in-session');
       document.getElementById('sessionView').classList.add('hidden');
       document.getElementById('mainNav').classList.remove('hidden');
       switchTab('timer');
@@ -5536,6 +5537,7 @@
       state.mode = 'main';
       stopMetronome();
       releaseWakeLock();
+      document.body.classList.remove('in-session');
       document.getElementById('sessionView').classList.add('hidden');
       document.getElementById('mainNav').classList.remove('hidden');
       switchTab('history');
@@ -5551,6 +5553,9 @@
       const doneBtn = document.getElementById('doneBtn');
       const controlsRow = document.getElementById('sessionControlsRow');
       const finishedRow = document.getElementById('finishedActionsRow');
+
+      // Só a sessão em andamento cresce no tablet; o resumo final fica na coluna de sempre
+      document.body.classList.toggle('in-session', state.running);
 
       card.classList.remove('mode-main', 'mode-challenge', 'mode-break');
       const turns = state.practiceMode === 'turns';
@@ -10853,5 +10858,130 @@
 </script>
 <!-- === FIM TAP TEMPO NOS METRÔNOMOS (MUSTIMER) === -->
   
+
+<!-- TABLET: fica no fim para vencer os estilos dos blocos anteriores -->
+<style>
+  /* Tablet (e computador): sessão em andamento maior, para ler da estante. No celular, nada muda */
+  @media (min-width: 700px) and (min-height: 600px) {
+    .in-session { padding-top: 10px; }
+    .in-session .container { max-width: 760px; display: grid; grid-template-columns: auto minmax(0, 1fr); align-content: start; gap: 10px 14px; padding-bottom: 12px; }
+    /* Nome e bandeiras numa linha só, para sobrar altura */
+    .in-session .container > * { grid-column: 1 / -1; }
+    .in-session .container > header { grid-column: 1; grid-row: 1; align-self: center; padding: 0; }
+    .in-session .container > header p { display: none; }
+    .in-session .container > header .brand-name svg { margin: 0; }
+    /* o recuo deixa livre o botão "?" */
+    .in-session .container > .lang-bar { grid-column: 2; grid-row: 1; justify-content: flex-end; padding: 0 40px 0 0; }
+    .in-session #sessionCard { padding: 18px 26px; }
+    .in-session .timer-display { padding: 0; }
+    .in-session .metro-box, .in-session .rep-box, .in-session .stats-bar, .in-session #sessionControlsRow { margin: 12px 0 0; }
+    .in-session .status-badge { font-size: 1.1rem; padding: 7px 20px; margin-bottom: 8px; }
+    .in-session .current-topic { font-size: 2.3rem; margin-bottom: 2px; text-wrap: balance; }
+    .in-session .big-clock { font-size: 9rem; line-height: 1; margin: 6px 0; }
+    .in-session .sub-clock { font-size: 1.35rem; margin-bottom: 0; }
+    .in-session .btn-done { font-size: 1.6rem; padding: 18px; margin-top: 12px; }
+    .in-session .metro-box, .in-session .rep-box { padding: 12px 18px; }
+    .in-session .metro-box-title { font-size: 0.95rem; }
+    .in-session #sessionMetroFold .fold-title { font-size: 1.15rem; }
+    .in-session #sessionMetroFold .fold-value { font-size: 1rem; }
+    .in-session #beatDots { gap: 7px !important; }
+    .in-session .mta-beat-pad { min-width: 40px; height: 40px; font-size: 1.05rem; }
+    .in-session .bpm-controls { gap: 10px; }
+    .in-session .bpm-step-btn { min-width: 58px; height: 50px; font-size: 1.2rem; }
+    .in-session .bpm-value { min-width: 150px; font-size: 1.9rem; }
+    .in-session #sessionMetroMainBtn, .in-session #sessionMetroChalBtn { font-size: 1rem; }
+    .in-session .metro-break-note { font-size: 1rem; }
+    .in-session .mt-tap-btn { font-size: 1rem !important; }
+    .in-session .rep-mini-btn { font-size: 1rem; padding: 9px 14px; }
+    .in-session .rep-btn { min-height: 88px; padding: 6px; }
+    .in-session .rep-btn-label { font-size: 1.15rem; }
+    .in-session .rep-btn-count { font-size: 2.5rem; }
+    .in-session .rep-meta-line { font-size: 1rem; }
+    .in-session .stat-item span { font-size: 1rem; }
+    .in-session .stat-item strong { font-size: 1.4rem; }
+    .in-session #sessionControlsRow button { font-size: 1.2rem; min-height: 56px; }
+    .in-session .stats-bar { padding: 8px 12px; }
+    /* Muitos tempos no compasso: quadradinhos menores */
+    .in-session .mta-beat-pad:nth-last-child(n + 17),
+    .in-session .mta-beat-pad:nth-last-child(n + 17) ~ .mta-beat-pad { min-width: 32px; height: 32px; font-size: 0.85rem; }
+  }
+
+  /* Em pé, em tablet comum: aperta os espaços para a sessão inteira caber na tela */
+  @media (min-width: 700px) and (min-height: 600px) and (max-height: 1180px) and (orientation: portrait) {
+    .in-session #sessionCard { padding-top: 12px; padding-bottom: 12px; }
+    .in-session .bpm-value { line-height: 1.1; }
+    .in-session .big-clock { font-size: 8.4rem; }
+    .in-session .btn-done { padding: 14px; margin-top: 8px; }
+    .in-session .metro-box, .in-session .rep-box, .in-session .stats-bar, .in-session #sessionControlsRow { margin-top: 9px; }
+    .in-session .metro-off:not(.metro-folded) #sessionMetroFold { margin-bottom: 8px; }
+    .in-session #beatDots { margin-bottom: 8px !important; }
+    .in-session .bpm-controls { margin-bottom: 8px; }
+    .in-session .mta-session-slider-wrap { margin-bottom: 6px; }
+    .in-session #sessionMetroMainBtn, .in-session #sessionMetroChalBtn { padding-top: 5px; padding-bottom: 5px; line-height: 1.2; }
+    .in-session .rep-meta-line { margin-top: 5px; }
+    .in-session .bpm-step-btn { height: 46px; }
+    .in-session .rep-btn { min-height: 80px; }
+  }
+
+  /* Deitado: tempo e assunto de um lado; metrônomo, repetições e botões do outro, sem rolar */
+  @media (min-width: 900px) and (min-height: 600px) and (orientation: landscape) {
+    .in-session .container { max-width: 1180px; }
+    .in-session #sessionCard {
+      display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr) auto;
+      gap: 12px 28px; padding: 16px 22px; min-height: calc(100vh - 86px);
+    }
+    .in-session #sessionCard > * { margin: 0; }
+    .in-session .timer-display { grid-column: 1; grid-row: 1 / 3; align-self: center; padding: 0; }
+    .in-session .stats-bar { grid-column: 1; grid-row: 3; align-items: center; padding: 6px 12px; }
+    .in-session .stat-item span { font-size: 0.9rem; }
+    .in-session .stat-item strong { font-size: 1.2rem; }
+    .in-session .metro-box { grid-column: 2; grid-row: 1; padding: 12px 16px; }
+    .in-session .rep-box { grid-column: 2; grid-row: 2; padding: 12px 16px; display: flex; flex-direction: column; }
+    .in-session .rep-grid { flex: 1; max-height: 230px; }
+    .in-session .rep-btn { min-height: 84px; }
+    .in-session #sessionControlsRow { grid-column: 2; grid-row: 3; }
+    .in-session .big-clock { font-size: 7.6rem; }
+    .in-session .bpm-controls { margin-bottom: 8px; }
+  }
+
+  /* Deitado e mais baixo: aperta o que não atrapalha a leitura */
+  @media (min-width: 900px) and (min-height: 600px) and (max-height: 800px) and (orientation: landscape) {
+    .in-session #sessionCard { gap: 10px 24px; padding: 12px 18px; }
+    .in-session .bpm-step-btn { height: 46px; }
+    .in-session .mta-beat-pad { min-width: 36px; height: 36px; }
+    .in-session .mta-beat-pad:nth-last-child(n + 17),
+    .in-session .mta-beat-pad:nth-last-child(n + 17) ~ .mta-beat-pad { min-width: 27px; height: 26px; padding: 0 2px; font-size: 0.78rem; }
+    .in-session #beatDots { gap: 5px !important; margin-bottom: 8px !important; }
+    .in-session .mta-session-slider-wrap { margin-bottom: 6px; }
+    .in-session #sessionMetroMainBtn, .in-session #sessionMetroChalBtn { font-size: 0.9rem; padding-top: 6px; padding-bottom: 6px; }
+    .in-session .rep-mini-btn { font-size: 0.9rem; padding: 6px 12px; }
+    .in-session .rep-btn { min-height: 72px; padding: 6px; }
+    .in-session .rep-btn-count { font-size: 2rem; }
+    .in-session .rep-box-header { margin-bottom: 8px; }
+    .in-session .rep-meta-line { font-size: 0.9rem; margin-top: 6px; }
+    .in-session #sessionControlsRow button { min-height: 50px; padding: 8px; }
+  }
+  @media (min-width: 900px) and (min-height: 600px) and (max-height: 700px) and (orientation: landscape) {
+    .in-session #sessionCard { gap: 8px 24px; padding: 8px 18px; }
+    .in-session .mta-beat-pad { height: 32px; }
+    .in-session #sessionMetroMainBtn, .in-session #sessionMetroChalBtn { white-space: normal; }
+    .in-session .bpm-step-btn { height: 38px; }
+    .in-session .metro-box, .in-session .rep-box { padding: 8px 14px; }
+    .in-session .metro-box-header { margin-bottom: 6px; }
+    .in-session .bpm-controls { margin-bottom: 4px; }
+    .in-session .rep-btn { min-height: 58px; }
+    .in-session .rep-btn-count { font-size: 1.6rem; }
+    .in-session .metro-off:not(.metro-folded) #sessionMetroFold { margin-bottom: 4px; }
+    .in-session #sessionControlsRow button { min-height: 46px; }
+  }
+
+  /* Tablet grande deitado: há espaço para um relógio maior */
+  @media (min-width: 1180px) and (min-height: 850px) and (orientation: landscape) {
+    .in-session .container { max-width: 1280px; }
+    .in-session .big-clock { font-size: 10rem; }
+    .in-session .current-topic { font-size: 2.8rem; }
+  }
+</style>
+<!-- FIM DO TABLET -->
 </body>
 </html>

@@ -16,6 +16,8 @@ No ar em https://12tons.github.io/mustimer/ (GitHub Pages, branch `main`).
   mudar o próprio `sw.js` ou a lista de arquivos, não a cada alteração do `index.html`.
 - `testes/teste_arranque.py`: internet lenta, sem internet, celular lento e vinda da versão antiga.
   Rodar ao mexer no `sw.js` ou na abertura.
+- `testes/teste_tablet.py`: tela da sessão no tablet e no celular, em pé e deitado, nos 6 idiomas.
+  Rodar ao mexer na tela da sessão. `MUSTIMER_FOTOS=pasta` guarda fotos.
 - `manifest.json` e ícones: app instalado.
 
 ## Cuidados
@@ -93,6 +95,11 @@ No ar em https://12tons.github.io/mustimer/ (GitHub Pages, branch `main`).
 - 2026-12-26: ajuda para instalar no Firefox, com os mesmos textos do SorTom (repositório `12tons/12tons`).
   No Linux e no Mac, ele não instala apps: a janela avisa, oferece "Copiar link" e a faixa do topo diz
   "Como instalar". No Windows, instala pela barra de endereço (Firefox 143 ou mais novo).
+- 2026-12-26: tablet e computador (a partir de 700 x 600 px): só a sessão em andamento cresce, para ler da
+  estante (classe `in-session` no `body`; estilos no bloco TABLET, no fim do `index.html`). Deitado, a
+  partir de 900 px: tempo e assunto à esquerda; metrônomo, repetições e Pausar/Encerrar à direita, sem
+  rolar. "Terminei" e "Começar Assunto" ficam sob o relógio. A tela inicial e o resumo continuam na
+  coluna de 480 px. No celular, nada muda. O app instalado pode girar (`orientation: any`).
 
 ## Ideias para depois
 - Vídeos tutoriais curtos (piloto: "Turnos alternados", vertical, 40 s, com legenda). O dono narra em
