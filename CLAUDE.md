@@ -102,6 +102,8 @@ No ar em https://12tons.github.io/mustimer/ (GitHub Pages, branch `main`).
   coluna de 480 px. No celular, nada muda. O app instalado pode girar (`orientation: any`).
 - 2026-12-26: ícones comprimidos para 256 cores, sem diferença visível. O app todo tem cerca de 0,6 MB
   (0,28 MB para baixar). O tamanho pequeno é argumento de divulgação: não incluir arquivos pesados.
+- 2026-12-26: licença GPL versão 3, em nome de Pedro Sollero, 2026: texto oficial no `LICENSE` (não editar) e
+  aviso no começo do `index.html`. Só incluir código, sons ou imagens de terceiros compatíveis com ela.
 
 ## Ideias para depois
 - Refazer o ícone com desenho mais nítido (o dono não acha o atual grande coisa).
