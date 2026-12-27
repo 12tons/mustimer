@@ -1490,7 +1490,16 @@
         if (e.target === opening) opening.remove();
       });
 
-      function go() { opening.classList.add('go'); }
+      // Endereço terminado em #instalar: a janela de instalação abre no lugar da abertura e do guia.
+      // No app já instalado, não faz nada. O #instalar sai do endereço para não valer ao recarregar.
+      if (/^#instalar$/i.test(location.hash)) {
+        window.mustimerInstallLink =
+          !(window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) &&
+          window.navigator.standalone !== true;
+        try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {}
+      }
+
+      function go() { if (!window.mustimerInstallLink) opening.classList.add('go'); }
 
       // Carregou: espera o celular respirar (8 quadros seguidos sem engasgo) e solta.
       // Se ele não acalmar em 1,5 s, solta assim mesmo.
@@ -6423,7 +6432,7 @@
   syncHelpButtonLabels();
 
   // Abre sempre, até a pessoa pedir para não abrir mais
-  if (!hasOptedOut() && !hasPendingSession()) {
+  if (!hasOptedOut() && !hasPendingSession() && !window.mustimerInstallLink) {
     openGuide(0);
   }
 })();
@@ -6637,14 +6646,23 @@
         'order: 99;' +
         'flex: 0 0 100%;' +
         'display: flex;' +
-        'flex-direction: column;' +
-        'align-items: center;' +
-        'gap: 5px;' +
+        'justify-content: center;' +
         'margin-top: 20px;' +
         'font-size: 16px;' +
         'font-weight: 500;' +
         'line-height: 1;' +
         'opacity: 0.85;' +
+      '}' +
+      // A área de toque é maior que o desenho, sem mudar a posição dele
+      '#mustimer-brand a {' +
+        'display: flex;' +
+        'flex-direction: column;' +
+        'align-items: center;' +
+        'gap: 5px;' +
+        'padding: 10px 24px;' +
+        'margin: -10px 0;' +
+        'color: inherit;' +
+        'text-decoration: none;' +
       '}' +
       '#mustimer-feedback-link svg {' +
         'flex-shrink: 0;' +
@@ -6676,7 +6694,8 @@
     }
     var brand = document.createElement('div');
     brand.id = 'mustimer-brand';
-    brand.innerHTML = '<svg width="58" height="20" viewBox="0 0 58 20" aria-hidden="true">' + bars + '</svg><span>12tons</span>';
+    brand.innerHTML = '<a href="https://12tons.github.io" target="_blank" rel="noopener">' +
+      '<svg width="58" height="20" viewBox="0 0 58 20" aria-hidden="true">' + bars + '</svg><span>12tons</span></a>';
     wrapper.appendChild(brand);
 
     if (existingFooter) {
@@ -8369,6 +8388,26 @@
     document.body.appendChild(backdrop);
   }
 
+  // Chegou por um link com #instalar (página da 12tons, por exemplo). Nunca chama o convite do navegador
+  // sozinho: ele exige um toque da pessoa, no botão "Instalar agora".
+  function openFromLink() {
+    ['mtq-overlay', 'mtq-spot'].forEach(function (id) {
+      var el = document.getElementById(id);
+      if (el) el.classList.remove('mtq-open');
+    });
+    openHelpModal();
+    showInstallNow();
+    var opening = document.getElementById('opening');
+    if (opening) opening.remove();
+  }
+
+  // O app já estava aberto nesta aba. No meio de uma sessão, não atrapalha
+  window.addEventListener('hashchange', function () {
+    if (!/^#instalar$/i.test(location.hash)) return;
+    try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {}
+    if (!document.body.classList.contains('in-session')) openFromLink();
+  });
+
   function handleInstallClick() {
     if (deferredPrompt) {
       openBrowserPrompt();
@@ -8601,6 +8640,7 @@
 
     updateInstallLabel();
     setTimeout(updateInstallLabel, 400);
+    if (window.mustimerInstallLink) openFromLink();
 
     document.addEventListener('click', scheduleUpdate, true);
     document.addEventListener('change', scheduleUpdate, true);

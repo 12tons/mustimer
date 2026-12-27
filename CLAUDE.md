@@ -18,6 +18,7 @@ No ar em https://12tons.github.io/mustimer/ (GitHub Pages, branch `main`).
   Rodar ao mexer no `sw.js` ou na abertura.
 - `testes/teste_tablet.py`: tela da sessão no tablet e no celular, em pé e deitado, nos 6 idiomas.
   Rodar ao mexer na tela da sessão. `MUSTIMER_FOTOS=pasta` guarda fotos.
+- `testes/teste_instalar.py`: link `#instalar` e logo do rodapé. Rodar ao mexer na instalação ou no guia.
 - `manifest.json` e ícones: app instalado.
 
 ## Cuidados
@@ -32,7 +33,8 @@ No ar em https://12tons.github.io/mustimer/ (GitHub Pages, branch `main`).
   estudo; o tempo em pausa, não. Um sorteio que cairia nesse período espera o aluno voltar.
 - 2026-12-25: a sessão em andamento é salva a cada 5 s (`mustimer_active_session_v1`). Se o app
   fechar, ele oferece continuar ou salvar. O tempo com o app fechado não conta.
-- 2026-12-25: assinatura 12tons (marca do dono) no rodapé do app e na imagem do relatório, sem link.
+- 2026-12-25: assinatura 12tons (marca do dono) no rodapé do app e na imagem do relatório. Desde
+  2026-12-27, a do rodapé leva a https://12tons.github.io (página da marca), em outra aba.
 - 2026-12-25: não usar "bloco" no app: lembra prática blocada, o oposto da proposta. O preset de
   50 min virou "Longa" (sessão longa).
 - 2026-12-25: clicar fora do cartão não fecha o guia rápido (fechava sem querer no computador e
@@ -104,6 +106,9 @@ No ar em https://12tons.github.io/mustimer/ (GitHub Pages, branch `main`).
   (0,28 MB para baixar). O tamanho pequeno é argumento de divulgação: não incluir arquivos pesados.
 - 2026-12-26: licença GPL versão 3, em nome de Pedro Azevedo Sollero, 2026: texto oficial no `LICENSE` (não editar) e
   aviso no começo do `index.html`. Só incluir código, sons ou imagens de terceiros compatíveis com ela.
+- 2026-12-27: endereço terminado em `#instalar` (usado na página da marca) abre direto a janela de instalação,
+  sem abertura nem guia. O app instalado ignora, e uma sessão em andamento não é interrompida. O `#instalar`
+  sai do endereço logo depois: ao recarregar, tudo volta ao normal, inclusive o guia.
 
 ## Ideias para depois
 - Refazer o ícone com desenho mais nítido (o dono não acha o atual grande coisa).
