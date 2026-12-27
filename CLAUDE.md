@@ -109,6 +109,10 @@ No ar em https://12tons.github.io/mustimer/ (GitHub Pages, branch `main`).
 - 2026-12-27: endereço terminado em `#instalar` (usado na página da marca) abre direto a janela de instalação,
   sem abertura nem guia. O app instalado ignora, e uma sessão em andamento não é interrompida. O `#instalar`
   sai do endereço logo depois: ao recarregar, tudo volta ao normal, inclusive o guia.
+- 2026-12-27: dentro do Instagram, Facebook, TikTok e outros aplicativos com navegador próprio, a janela de
+  instalação explica como abrir no Chrome ou no Safari e oferece "Copiar link" (já com `#instalar`). O nome da
+  opção no menu varia com a versão do aplicativo, por isso o texto não promete um nome exato. Só nesse caso o
+  `#instalar` fica no endereço, para a janela reaparecer no navegador de verdade.
 
 ## Ideias para depois
 - Refazer o ícone com desenho mais nítido (o dono não acha o atual grande coisa).

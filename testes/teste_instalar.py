@@ -96,6 +96,48 @@ with sync_playwright() as p:
     g = novo(user_agent=FIREFOX, w=1366, h=768)
     ok('Firefox no Linux: copiar link', g.is_visible('.mustimer-install-copy'))
 
+    # Navegadores embutidos em outros aplicativos
+    AND = 'Mozilla/5.0 (Linux; Android 15; SM-S921B Build/X; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/143.0 Mobile Safari/537.36'
+    IOS = 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148'
+    CLIP = "Object.defineProperty(navigator, 'clipboard', {value: {writeText: t => { window.COPIADO = t; return Promise.resolve(); }}});"
+    for nome, ua, app, real in (
+            ('Instagram Android', AND + ' Instagram 444.0.0.46.85 Android (35/15)', 'do Instagram', 'Chrome'),
+            ('Instagram iPhone', IOS + ' Instagram 444.0.0.31.65 (iPhone18,3) Safari/604.1', 'do Instagram', 'Safari'),
+            ('Facebook iPhone', IOS + ' Safari/604.1 [FBAN/FBIOS;FBAV/575.0.0.30.70]', 'do Facebook', 'Safari'),
+            ('Facebook Android', AND + ' [FB_IAB/FB4A;FBAV/575.0]', 'do Facebook', 'Chrome'),
+            ('TikTok iPhone', IOS + ' musical_ly_40.1 BytedanceWebview/abc', 'do TikTok', 'Safari'),
+            ('desconhecido Android', AND, 'de outro aplicativo', 'Chrome'),
+            ('desconhecido iPhone', IOS, 'de outro aplicativo', 'Safari')):
+        g = novo(user_agent=ua, init=CLIP)
+        tx = g.inner_text(M)
+        outro = 'Safari' if real == 'Chrome' else 'Chrome'
+        ok(nome, f'dentro {app},' in tx and real in tx and outro not in tx and '{' not in tx
+           and not g.locator('.mustimer-install-wait').count() and g.inner_text('.mib-install') == 'Como instalar')
+        ok('  "abrir no navegador" leva à instalação', g.url == U + '#instalar', g.url)
+        g.click('.mustimer-install-copy')
+        g.wait_for_timeout(50)
+        ok('  link copiado leva à instalação', g.evaluate('COPIADO') == U + '#instalar'
+           and g.inner_text('.mustimer-install-copy') == 'Link copiado')
+    for loc in TITULOS:
+        g = novo(user_agent=AND + ' Instagram 444.0.0.46.85 Android (35/15)', locale=loc, w=320, h=568)
+        r = g.evaluate("""() => { const c = document.querySelector('.mustimer-install-card').getBoundingClientRect();
+            return [c.top, c.bottom, c.left, c.right] }""")
+        ok(f'{loc}: cabe em celular pequeno', r[0] >= 0 and r[1] <= 568 and r[2] >= 0 and r[3] <= 320, [round(v) for v in r])
+        foto(g, 'instagram-' + loc[:2])
+    CHROME = AND.replace('; wv', '').replace('Version/4.0 ', '')
+    for nome, ua in (('Chrome Android', CHROME), ('Safari iPhone', IPHONE), ('Chrome iPhone', IPHONE.replace('Version/18.0', 'CriOS/143.0')),
+                     ('Firefox iPhone', IPHONE.replace('Version/18.0', 'FxiOS/143.0')), ('Samsung', CHROME.replace('Chrome/', 'SamsungBrowser/28.0 Chrome/'))):
+        g = novo(user_agent=ua)
+        ok(nome + ': navegador de verdade, sem o aviso', 'dentro' not in g.inner_text(M) and not g.locator('.mustimer-install-copy').count())
+    g = novo('', user_agent=AND + ' Instagram 444.0.0.46.85 Android (35/15)', espera=2600)
+    ok('Instagram, endereço comum: guia como sempre', not g.locator(M).count() and g.locator(GUIA).count() == 1)
+    g.click('#mtq-close'); g.click('.mib-install')
+    ok('  e a faixa do topo mostra o aviso', 'do Instagram' in g.inner_text(M) and g.url == U + '#instalar')
+    g = novo(user_agent=AND + ' Instagram 444.0.0.46.85 Android (35/15)')
+    foto(g, 'instagram-android')
+    g = novo(user_agent=IOS + ' Instagram 444.0.0.31.65 (iPhone18,3) Safari/604.1')
+    foto(g, 'instagram-iphone')
+
     g = novo('', espera=2600)
     ok('endereço normal: guia, sem janela', not g.locator(M).count() and g.locator(GUIA).count() == 1)
     g.click('#mtq-close')
