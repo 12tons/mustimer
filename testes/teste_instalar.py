@@ -96,6 +96,40 @@ with sync_playwright() as p:
     g = novo(user_agent=FIREFOX, w=1366, h=768)
     ok('Firefox no Linux: copiar link', g.is_visible('.mustimer-install-copy'))
 
+    # Idioma pelo link: escolhido no app, link, aparelho
+    def lingua(g):
+        return g.evaluate("[currentLang, document.documentElement.lang, localStorage.mustimer_lang, document.querySelector('.lang-btn.active').dataset.lang]")
+
+    for loc, titulo in TITULOS.items():
+        l = loc[:2]
+        g = novo(f'?lang={l}#instalar', locale='de-DE' if l != 'de' else 'pt-BR')
+        ok(f'?lang={l}#instalar: janela no idioma do link', lingua(g) == [l] * 4 and g.inner_text(M + ' h3') == titulo
+           and not g.locator(GUIA).count() and g.url == U, g.url)
+    g = novo('?lang=es', espera=2600)
+    ok('?lang=es sem #instalar: guia em espanhol', lingua(g)[0] == 'es' and g.locator(GUIA).count() == 1 and g.url == U)
+    g.goto(U); g.wait_for_timeout(300)
+    ok('  o idioma do link fica guardado', lingua(g)[0] == 'es')
+    g.goto(U + '?lang=fr'); g.wait_for_timeout(300)
+    ok('  outro link depois não troca (igual ao SorTom)', lingua(g)[0] == 'es')
+
+    g = novo('', espera=2600); g.click('#mtq-close'); g.click('.lang-btn[data-lang=it]')
+    g.goto(U + '?lang=es#instalar'); g.wait_for_timeout(500)
+    ok('escolha na bandeira vale mais que o link', lingua(g)[0] == 'it' and g.inner_text(M + ' h3') == TITULOS['it-IT'])
+    g = novo('', espera=2600); g.click('.mtq-lang-btn[data-mtq-lang=pt]')
+    g.goto(U + '?lang=es'); g.wait_for_timeout(500)
+    ok('escolha no guia também, mesmo igual à do aparelho', lingua(g)[0] == 'pt')
+    g = novo('', espera=2600); g.goto(U + '?lang=es'); g.wait_for_timeout(500)
+    ok('já abriu o app, mas nunca escolheu: vale o link', lingua(g)[0] == 'es')
+    g = novo('?lang=es', init="if (!localStorage.mustimer_lang) { localStorage.mustimer_lang = 'fr'; localStorage.mustimer_quickstart_seen_v1 = '1'; }")
+    ok('aluno antigo com idioma diferente do aparelho: mantém', lingua(g)[0] == 'fr')
+    for ruim in ('xx', '', 'constructor', 'ES', '%3Cb%3E'):
+        g = novo('?lang=' + ruim, locale='de-DE')
+        ok(f'link com idioma inválido ({ruim or "vazio"}): vale o do aparelho', lingua(g)[0] == 'de' and g.url == U)
+    g = novo('?x=1&lang=es#instalar')
+    ok('o resto do endereço fica', g.url == U + '?x=1' and lingua(g)[0] == 'es', g.url)
+    g = novo('?lang=es', init="Object.defineProperty(window, 'localStorage', {get() { throw new Error('x') }});")
+    ok('sem armazenamento: o link vale', g.evaluate('currentLang') == 'es')
+
     # Navegadores embutidos em outros aplicativos
     AND = 'Mozilla/5.0 (Linux; Android 15; SM-S921B Build/X; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/143.0 Mobile Safari/537.36'
     IOS = 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148'
@@ -113,10 +147,10 @@ with sync_playwright() as p:
         outro = 'Safari' if real == 'Chrome' else 'Chrome'
         ok(nome, f'dentro {app},' in tx and real in tx and outro not in tx and '{' not in tx
            and not g.locator('.mustimer-install-wait').count() and g.inner_text('.mib-install') == 'Como instalar')
-        ok('  "abrir no navegador" leva à instalação', g.url == U + '#instalar', g.url)
+        ok('  "abrir no navegador" leva à instalação', g.url == U + '?lang=pt#instalar', g.url)
         g.click('.mustimer-install-copy')
         g.wait_for_timeout(50)
-        ok('  link copiado leva à instalação', g.evaluate('COPIADO') == U + '#instalar'
+        ok('  link copiado leva à instalação', g.evaluate('COPIADO') == U + '?lang=pt#instalar'
            and g.inner_text('.mustimer-install-copy') == 'Link copiado')
     for loc in TITULOS:
         g = novo(user_agent=AND + ' Instagram 444.0.0.46.85 Android (35/15)', locale=loc, w=320, h=568)
@@ -124,6 +158,9 @@ with sync_playwright() as p:
             return [c.top, c.bottom, c.left, c.right] }""")
         ok(f'{loc}: cabe em celular pequeno', r[0] >= 0 and r[1] <= 568 and r[2] >= 0 and r[3] <= 320, [round(v) for v in r])
         foto(g, 'instagram-' + loc[:2])
+    g = novo('?lang=es#instalar', user_agent=AND + ' Instagram 444.0.0.46.85 Android (35/15)', init=CLIP)
+    g.click('.mustimer-install-copy')
+    ok('Instagram em espanhol: o idioma segue no link', g.evaluate('COPIADO') == U + '?lang=es#instalar' == g.url)
     CHROME = AND.replace('; wv', '').replace('Version/4.0 ', '')
     for nome, ua in (('Chrome Android', CHROME), ('Safari iPhone', IPHONE), ('Chrome iPhone', IPHONE.replace('Version/18.0', 'CriOS/143.0')),
                      ('Firefox iPhone', IPHONE.replace('Version/18.0', 'FxiOS/143.0')), ('Samsung', CHROME.replace('Chrome/', 'SamsungBrowser/28.0 Chrome/'))):
@@ -132,7 +169,7 @@ with sync_playwright() as p:
     g = novo('', user_agent=AND + ' Instagram 444.0.0.46.85 Android (35/15)', espera=2600)
     ok('Instagram, endereço comum: guia como sempre', not g.locator(M).count() and g.locator(GUIA).count() == 1)
     g.click('#mtq-close'); g.click('.mib-install')
-    ok('  e a faixa do topo mostra o aviso', 'do Instagram' in g.inner_text(M) and g.url == U + '#instalar')
+    ok('  e a faixa do topo mostra o aviso', 'do Instagram' in g.inner_text(M) and g.url == U + '?lang=pt#instalar')
     g = novo(user_agent=AND + ' Instagram 444.0.0.46.85 Android (35/15)')
     foto(g, 'instagram-android')
     g = novo(user_agent=IOS + ' Instagram 444.0.0.31.65 (iPhone18,3) Safari/604.1')
@@ -156,7 +193,7 @@ with sync_playwright() as p:
     g.evaluate('navigator.serviceWorker.ready.then(() => 1)')
     g.reload(); g.wait_for_timeout(500)
     g.context.set_offline(True)
-    g2 = g.context.new_page(); g2.goto(U + '#instalar'); g2.wait_for_timeout(700)
+    g2 = g.context.new_page(); g2.goto(U + '?lang=pt#instalar'); g2.wait_for_timeout(700)
     ok('pela cópia guardada, sem internet', g2.is_visible(M) and not g2.locator(GUIA).count())
 
     ok('sem erros na página', not erros, erros or '')

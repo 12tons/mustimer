@@ -3061,6 +3061,40 @@
     try {
       savedLang = localStorage.getItem(STORAGE_KEYS.lang) || 'pt';
     } catch (e) {}
+
+    // Idioma pelo link: ?lang=es (antes do #), usado na página da marca, como no SorTom.
+    // Ordem: escolhido no app, link, aparelho. O do link fica guardado como escolha.
+    (function () {
+      const CHOSEN_KEY = 'mustimer_lang_chosen_v1';
+      function markChosen() {
+        try { localStorage.setItem(CHOSEN_KEY, '1'); } catch (e) {}
+      }
+      document.addEventListener('click', e => {
+        if (e.target.closest && e.target.closest('.lang-btn, .mtq-lang-btn')) markChosen();
+      }, true);
+
+      const linkLang = new URLSearchParams(location.search).get('lang');
+      if (linkLang === null) return;
+      try {
+        const url = new URL(location.href);
+        url.searchParams.delete('lang');
+        history.replaceState(null, '', url.pathname + url.search + url.hash);
+      } catch (e) {}
+      if (!Object.prototype.hasOwnProperty.call(translations, linkLang)) return;
+
+      // O app grava o idioma mesmo sem ninguém escolher. Em quem já usava antes desta marca existir,
+      // um idioma diferente do aparelho só pode ter sido escolhido
+      const device = ((navigator.language || '').toLowerCase().match(/^(pt|en|es|de|fr|it)/) || ['pt'])[0];
+      let chosen = false;
+      try {
+        const stored = localStorage.getItem(STORAGE_KEYS.lang);
+        chosen = localStorage.getItem(CHOSEN_KEY) === '1' || (!!stored && stored !== device);
+      } catch (e) {}
+      if (chosen) return;
+      savedLang = linkLang;
+      markChosen();
+      try { localStorage.setItem('mustimer_lang_auto_v1', '1'); } catch (e) {} // dispensa a detecção do aparelho
+    })();
     let currentLang = translations[savedLang] ? savedLang : 'pt';
     let currentTab = 'timer';
     let historyPeriod = '30';
@@ -8374,7 +8408,7 @@
   function copyAppLink(button, doneText) {
     var url = location.href.split(/[?#]/)[0];
     // Colado no navegador de verdade, já abre a janela de instalação
-    if (inAppBrowser()) url += '#instalar';
+    if (inAppBrowser()) url += '?lang=' + detectLang() + '#instalar';
     function done() { button.textContent = doneText; }
     function copyOldWay() {
       var field = document.createElement('textarea');
@@ -8400,9 +8434,9 @@
     var cfg = INSTALL_I18N[lang] || INSTALL_I18N.pt;
     var key = getInstructionKey();
 
-    // "Abrir no navegador" leva o endereço atual: com #instalar, a janela reaparece no navegador de verdade
+    // "Abrir no navegador" leva o endereço atual: assim a janela reaparece no navegador de verdade, no mesmo idioma
     if (key === 'inApp') {
-      try { history.replaceState(null, '', location.pathname + location.search + '#instalar'); } catch (e) {}
+      try { history.replaceState(null, '', location.pathname + '?lang=' + lang + '#instalar'); } catch (e) {}
     }
 
     var existing = document.getElementById('mustimer-install-modal');

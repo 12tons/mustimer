@@ -18,7 +18,8 @@ No ar em https://12tons.github.io/mustimer/ (GitHub Pages, branch `main`).
   Rodar ao mexer no `sw.js` ou na abertura.
 - `testes/teste_tablet.py`: tela da sessão no tablet e no celular, em pé e deitado, nos 6 idiomas.
   Rodar ao mexer na tela da sessão. `MUSTIMER_FOTOS=pasta` guarda fotos.
-- `testes/teste_instalar.py`: link `#instalar` e logo do rodapé. Rodar ao mexer na instalação ou no guia.
+- `testes/teste_instalar.py`: link `#instalar`, idioma pelo link e logo do rodapé. Rodar ao mexer na
+  instalação, no guia ou no idioma.
 - `manifest.json` e ícones: app instalado.
 
 ## Cuidados
@@ -113,6 +114,9 @@ No ar em https://12tons.github.io/mustimer/ (GitHub Pages, branch `main`).
   instalação explica como abrir no Chrome ou no Safari e oferece "Copiar link" (já com `#instalar`). O nome da
   opção no menu varia com a versão do aplicativo, por isso o texto não promete um nome exato. Só nesse caso o
   `#instalar` fica no endereço, para a janela reaparecer no navegador de verdade.
+- 2026-12-27: idioma pelo link, no formato do SorTom: `?lang=es#instalar` (`?lang` antes do `#`; não mudar).
+  Ordem: escolhido no app, link, aparelho. O do link fica guardado como escolha (`mustimer_lang_chosen_v1`), e
+  outro link depois não o troca. `mustimer_lang` é gravado a cada abertura, mesmo sem escolha: não serve de prova.
 
 ## Ideias para depois
 - Refazer o ícone com desenho mais nítido (o dono não acha o atual grande coisa).
