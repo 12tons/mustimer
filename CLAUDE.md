@@ -24,6 +24,7 @@ Este arquivo é público: não copiar para cá planos, datas nem assuntos pessoa
   Rodar ao mexer na tela da sessão. `MUSTIMER_FOTOS=pasta` guarda fotos.
 - `testes/teste_instalar.py`: link `#instalar`, idioma pelo link e logo do rodapé. Rodar ao mexer na
   instalação, no guia ou no idioma.
+- `testes/teste_metronomo.py`: ligar e desligar o metrônomo no meio da sessão. Rodar ao mexer no quadro dele.
 - `manifest.json` e ícones: app instalado.
 
 ## Cuidados
@@ -121,6 +122,9 @@ Este arquivo é público: não copiar para cá planos, datas nem assuntos pessoa
 - 2026-12-27: idioma pelo link, no formato do SorTom: `?lang=es#instalar` (`?lang` antes do `#`; não mudar).
   Ordem: escolhido no app, link, aparelho. O do link fica guardado como escolha (`mustimer_lang_chosen_v1`), e
   outro link depois não o troca. `mustimer_lang` é gravado a cada abertura, mesmo sem escolha: não serve de prova.
+- 2026-12-30: na sessão, a linha do metrônomo desligado tem o botão "Ligar", que liga o do assunto da vez e abre
+  o quadro. No quadro, cada assunto tem "Ligar" ou "Desligar" (a ação, não o estado). Na espera e na pausa dos
+  turnos, o quadro vale para o próximo assunto (`getMetroTopic`); as repetições continuam no que terminou.
 
 ## Ideias para depois
 - Refazer o ícone com desenho mais nítido (o dono não acha o atual grande coisa).

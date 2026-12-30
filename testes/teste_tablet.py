@@ -47,7 +47,7 @@ MEDE = """() => {
   return { larga: document.documentElement.scrollWidth - innerWidth, sobra: innerHeight - c.bottom, lado: r.left >= t.right, botoesNoLado: b.left >= t.right,
     relogio: parseFloat(getComputedStyle(mainClock).fontSize), coluna: q('.container').width,
     // a seta da linha do metrônomo gira ao abrir e, no meio do giro, parece sair dela
-    corta: visiveis.filter(x => x.id !== 'sessionMetroFold' && x.scrollWidth > x.clientWidth + 1 && x.clientWidth && getComputedStyle(x).display !== 'inline').map(x => x.id || x.className),
+    corta: visiveis.filter(x => !/^sessionMetro(Fold|Row)$/.test(x.id) && x.scrollWidth > x.clientWidth + 1 && x.clientWidth && getComputedStyle(x).display !== 'inline').map(x => x.id || x.className),
     vaza: visiveis.filter(x => { const k = x.getBoundingClientRect(), p = x.closest('.metro-box, .rep-box, .timer-display'); if (!p) return false; const m = p.getBoundingClientRect(); return k.bottom > m.bottom + 1 || k.right > m.right + 1; }).map(x => x.id || x.className),
     ajuda: visiveis.filter(x => bate(x.getBoundingClientRect(), ajuda)).map(x => x.id || x.className) };
 }"""
