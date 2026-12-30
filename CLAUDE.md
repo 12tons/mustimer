@@ -83,8 +83,9 @@ Este arquivo é público: não copiar para cá planos, datas nem assuntos pessoa
   (`mustimer_last_sounds_v1`), fora do backup.
 - 2026-12-26: campos fora do limite são corrigidos ao iniciar a sessão (máximo de 240 min).
 - 2026-12-30: ícone novo, do dono: cronômetro com aro em três partes (uma laranja, duas azuis) e uma colcheia. É
-  vetorial: o desenho está no SVG da abertura, no começo do `index.html`. A abertura, também dele, tem três tempos
-  em 1,2 s: um bipe em cada um, e o aro avança um terço de volta no segundo e no terceiro. O som só sai onde o
+  vetorial: o desenho está no SVG da abertura, no começo do `index.html`. A abertura, também dele, é um
+  compasso de 3/4 em 1,2 s: bipe só no primeiro tempo; no segundo e no terceiro, o aro avança um terço de volta,
+  sem som. O som só sai onde o
   navegador deixa tocar sem um toque antes; senão, ela fica muda. Um toque pula. O ícone fica parado até o app
   carregar, e só então a classe `go` solta o movimento, para não encurtar em celular lento. Se nenhum script
   rodar, ela some em 8 s.

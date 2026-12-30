@@ -1447,7 +1447,7 @@
 </head>
 <body>
   <!-- ABERTURA: três tempos, um a cada 0,4 s. No segundo e no terceiro, o aro avança um terço de volta.
-       Três bipes acompanham, se o navegador deixar tocar sem um toque antes. O ícone fica parado até o app
+       Só o primeiro tempo tem bipe, se o navegador deixar tocar sem um toque antes. O ícone fica parado até o app
        terminar de carregar; só então a classe "go" solta o movimento, para ele não encurtar em celular lento -->
   <style>
     #opening {
@@ -1509,20 +1509,18 @@
         sound = null;
       }
 
-      // Três bipes, o primeiro mais agudo. Fica pronto antes, para sair junto com o movimento
+      // Um bipe, só no primeiro tempo do compasso de 3/4. Fica pronto antes, para sair junto com o movimento
       function prepareSound() {
         if (window.mustimerInstallLink || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
         try {
           var ctx = new (window.AudioContext || window.webkitAudioContext)();
-          var buffer = ctx.createBuffer(1, 57600, 48000);
+          var buffer = ctx.createBuffer(1, 4800, 48000);
           var data = buffer.getChannelData(0);
-          for (var k = 0; k < 3; k++) {
-            for (var i = 0; i < 4800; i++) {
-              var t = i / 48000;
-              var p = 2 * Math.PI * (k ? 880 : 1320) * t;
-              data[k * 19200 + i] = 0.29 * (1 - Math.exp(-t * 1300)) * Math.exp(-t * 46) *
-                (Math.sin(p) + 0.17 * Math.sin(2 * p) + 0.06 * Math.sin(3 * p)) * Math.min(1, (4800 - i) / 800);
-            }
+          for (var i = 0; i < 4800; i++) {
+            var t = i / 48000;
+            var p = 2 * Math.PI * 1320 * t;
+            data[i] = 0.29 * (1 - Math.exp(-t * 1300)) * Math.exp(-t * 46) *
+              (Math.sin(p) + 0.17 * Math.sin(2 * p) + 0.06 * Math.sin(3 * p)) * Math.min(1, (4800 - i) / 800);
           }
           sound = { ctx: ctx, buffer: buffer };
         } catch (e) {}
