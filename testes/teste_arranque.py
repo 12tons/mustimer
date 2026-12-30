@@ -9,7 +9,7 @@ from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from playwright.sync_api import sync_playwright
 
 PASTA = os.environ.get('MUSTIMER_PASTA') or os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-ATUAL = 'mustimer-v8'
+ATUAL = 'mustimer-v9'
 estado = {'atraso': 0, 'versao': 'A', 'sw_antigo': False}
 
 # O sw.js de antes: internet primeiro
@@ -154,10 +154,10 @@ def testa_internet(b):
 
 MEDE = """window.Q = []; requestAnimationFrame(function f() {
   const o = document.getElementById('opening');
-  const pendulo = o && o.querySelector('.op-pendulum'); // pode ainda não ter chegado
-  if (pendulo) {
-    const m = new DOMMatrix(getComputedStyle(pendulo).transform);
-    Q.push([performance.now(), Math.atan2(m.b, m.a) * 180 / Math.PI, +getComputedStyle(o).opacity, document.readyState]);
+  const aro = o && o.querySelector('.op-ring'); // pode ainda não ter chegado
+  if (aro) {
+    const m = new DOMMatrix(getComputedStyle(aro).transform);
+    Q.push([performance.now(), (Math.atan2(m.b, m.a) * 180 / Math.PI + 360.001) % 360 - .001, +getComputedStyle(o).opacity, document.readyState]);
   } else if (!o && document.readyState === 'complete') { window.FIM = performance.now(); return; }
   requestAnimationFrame(f); });"""
 
@@ -172,9 +172,9 @@ def testa_abertura(b):
         q, fim = pg.evaluate("[Q, FIM]")
         parado = [x for x in q if x[3] == 'loading']
         assert all(abs(x[1]) < .01 and x[2] == 1 for x in parado), 'o ícone fica parado enquanto carrega'
-        mexe = [x[0] for x in q if x[1] > .5]; dura = (mexe[-1] - mexe[0]) / 1000; pico = max(x[1] for x in q)
-        print(f'  processador {freio}x mais lento: movimento de {dura:.2f} s, pêndulo até {pico:.0f} graus, {len(mexe)} quadros, some em {fim / 1000:.1f} s')
-        assert dura > .95 and pico > 55, (freio, dura, pico); cx.close()
+        mexe = [x[0] for x in q if .5 < x[1] < 359.5]; dura = (mexe[-1] - mexe[0]) / 1000; pico = max(x[1] for x in q)
+        print(f'  processador {freio}x mais lento: movimento de {dura:.2f} s, aro até {pico:.0f} graus, {len(mexe)} quadros, some em {fim / 1000:.1f} s')
+        assert dura > 1.2 and pico > 330, (freio, dura, pico); cx.close()
 
     # Saídas de segurança: script que quebra, página que não termina de chegar e toque para pular
     cx = b.new_context(java_script_enabled=False, service_workers='block'); pg = cx.new_page(); pg.goto(U)

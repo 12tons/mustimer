@@ -82,11 +82,14 @@ Este arquivo é público: não copiar para cá planos, datas nem assuntos pessoa
   backup, que só completa o que falta no aparelho. Sons e volume também são lembrados
   (`mustimer_last_sounds_v1`), fora do backup.
 - 2026-12-26: campos fora do limite são corrigidos ao iniciar a sessão (máximo de 240 min).
-- 2026-12-26: abertura de cerca de 2 s no começo do `index.html`: o pêndulo do ícone vai à direita
-  e volta, enquanto um ponteiro laranja dá uma volta. Um toque pula. O ícone fica parado até o app
-  carregar, e só então a classe `go` solta o movimento, para não encurtar em celular lento. Se nenhum
-  script rodar, ela some em 8 s. As imagens saíram do
-  `icon-512.png`: se o ícone mudar, refazer a abertura.
+- 2026-12-30: ícone novo, do dono: cronômetro com aro azul e laranja e uma colcheia. É vetorial: o desenho está no
+  SVG da abertura, no começo do `index.html`. Na abertura, de cerca de 2 s, o aro dá uma volta. Um toque pula. O
+  ícone fica parado até o app carregar, e só então a classe `go` solta o movimento, para não encurtar em celular
+  lento. Se nenhum script rodar, ela some em 8 s.
+- 2026-12-30: ao mudar o ícone, dar nome novo aos arquivos (hoje, `icon2-*`): o Chrome 144 em diante não percebe
+  imagem trocada com o mesmo nome. `icon2-maskable-512.png` tem margem maior, para o recorte do Android, e
+  `icon2-apple-180.png` não tem cantos transparentes, para o iPhone. `icon-192.png` e `icon-512.png` ficam, com o
+  desenho novo, para quem os usa de fora.
 - 2026-12-26: o `sw.js` só apaga caches antigos que começam com `mustimer-`, a cada abertura, porque o
   SorTom do dono fica no mesmo endereço (12tons.github.io).
 - 2026-12-26: o `sw.js` não usa `skipWaiting` nem `clients.claim`, de propósito: uma versão nova dele assume
@@ -108,8 +111,7 @@ Este arquivo é público: não copiar para cá planos, datas nem assuntos pessoa
   partir de 900 px: tempo e assunto à esquerda; metrônomo, repetições e Pausar/Encerrar à direita, sem
   rolar. "Terminei" e "Começar Assunto" ficam sob o relógio. A tela inicial e o resumo continuam na
   coluna de 480 px. No celular, nada muda. O app instalado pode girar (`orientation: any`).
-- 2026-12-26: ícones comprimidos para 256 cores, sem diferença visível. O app todo tem cerca de 0,6 MB
-  (0,28 MB para baixar). O tamanho pequeno é argumento de divulgação: não incluir arquivos pesados.
+- 2026-12-26: o tamanho pequeno é argumento de divulgação: não incluir arquivos pesados.
 - 2026-12-26: licença GPL versão 3, em nome de Pedro Azevedo Sollero, 2026: texto oficial no `LICENSE` (não editar) e
   aviso no começo do `index.html`. Só incluir código, sons ou imagens de terceiros compatíveis com ela.
 - 2026-12-27: endereço terminado em `#instalar` (usado na página da marca) abre direto a janela de instalação,
@@ -127,5 +129,4 @@ Este arquivo é público: não copiar para cá planos, datas nem assuntos pessoa
   turnos, o quadro vale para o próximo assunto (`getMetroTopic`); as repetições continuam no que terminou.
 
 ## Ideias para depois
-- Refazer o ícone com desenho mais nítido (o dono não acha o atual grande coisa).
 - Organizar o código, juntando os blocos que se sobrepõem.
