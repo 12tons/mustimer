@@ -82,13 +82,15 @@ Este arquivo é público: não copiar para cá planos, datas nem assuntos pessoa
   backup, que só completa o que falta no aparelho. Sons e volume também são lembrados
   (`mustimer_last_sounds_v1`), fora do backup.
 - 2026-12-26: campos fora do limite são corrigidos ao iniciar a sessão (máximo de 240 min).
-- 2026-12-30: ícone novo, do dono: cronômetro com aro azul e laranja e uma colcheia. É vetorial: o desenho está no
-  SVG da abertura, no começo do `index.html`. Na abertura, de cerca de 2 s, o aro dá uma volta. Um toque pula. O
-  ícone fica parado até o app carregar, e só então a classe `go` solta o movimento, para não encurtar em celular
-  lento. Se nenhum script rodar, ela some em 8 s.
-- 2026-12-30: ao mudar o ícone, dar nome novo aos arquivos (hoje, `icon2-*`): o Chrome 144 em diante não percebe
-  imagem trocada com o mesmo nome. `icon2-maskable-512.png` tem margem maior, para o recorte do Android, e
-  `icon2-apple-180.png` não tem cantos transparentes, para o iPhone. `icon-192.png` e `icon-512.png` ficam, com o
+- 2026-12-30: ícone novo, do dono: cronômetro com aro em três partes (uma laranja, duas azuis) e uma colcheia. É
+  vetorial: o desenho está no SVG da abertura, no começo do `index.html`. A abertura, também dele, tem três tempos
+  em 1,2 s: um bipe em cada um, e o aro avança um terço de volta no segundo e no terceiro. O som só sai onde o
+  navegador deixa tocar sem um toque antes; senão, ela fica muda. Um toque pula. O ícone fica parado até o app
+  carregar, e só então a classe `go` solta o movimento, para não encurtar em celular lento. Se nenhum script
+  rodar, ela some em 8 s.
+- 2026-12-30: ao mudar o ícone, dar nome novo aos arquivos (hoje, `icon3-*`): o Chrome 144 em diante não percebe
+  imagem trocada com o mesmo nome. `icon3-maskable-512.png` tem margem maior, para o recorte do Android, e
+  `icon3-apple-180.png` não tem cantos transparentes, para o iPhone. `icon-192.png` e `icon-512.png` ficam, com o
   desenho novo, para quem os usa de fora.
 - 2026-12-26: o `sw.js` só apaga caches antigos que começam com `mustimer-`, a cada abertura, porque o
   SorTom do dono fica no mesmo endereço (12tons.github.io).

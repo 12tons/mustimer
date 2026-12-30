@@ -9,7 +9,7 @@ from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from playwright.sync_api import sync_playwright
 
 PASTA = os.environ.get('MUSTIMER_PASTA') or os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-ATUAL = 'mustimer-v9'
+ATUAL = 'mustimer-v10'
 estado = {'atraso': 0, 'versao': 'A', 'sw_antigo': False}
 
 # O sw.js de antes: internet primeiro
@@ -172,9 +172,22 @@ def testa_abertura(b):
         q, fim = pg.evaluate("[Q, FIM]")
         parado = [x for x in q if x[3] == 'loading']
         assert all(abs(x[1]) < .01 and x[2] == 1 for x in parado), 'o ícone fica parado enquanto carrega'
-        mexe = [x[0] for x in q if .5 < x[1] < 359.5]; dura = (mexe[-1] - mexe[0]) / 1000; pico = max(x[1] for x in q)
+        mexe = [x[0] for x in q if .5 < x[1] < 239.5]; dura = (mexe[-1] - mexe[0]) / 1000; pico = max(x[1] for x in q)
         print(f'  processador {freio}x mais lento: movimento de {dura:.2f} s, aro até {pico:.0f} graus, {len(mexe)} quadros, some em {fim / 1000:.1f} s')
-        assert dura > 1.2 and pico > 330, (freio, dura, pico); cx.close()
+        assert dura > .55 and 239 < pico < 241, (freio, dura, pico); cx.close()
+
+    # Som: três bipes junto com o movimento onde o navegador deixa; onde não deixa, nada, nem atrasado
+    espia = """window.S = []; const st = AudioBufferSourceNode.prototype.start;
+      AudioBufferSourceNode.prototype.start = function (...a) { S.push([this.buffer.duration, !!document.querySelector('#opening.go')]); return st.apply(this, a); };
+      const cl = AudioContext.prototype.close; window.F = 0; AudioContext.prototype.close = function () { F++; return cl.call(this); };"""
+    for nome, livre, extra, espera in (('liberado', True, {}, 1), ('bloqueado', False, {}, 0), ('movimento reduzido', True, {'reduced_motion': 'reduce'}, 0)):
+        n = b.browser_type.launch(args=['--autoplay-policy=' + ('no-user-gesture-required' if livre else 'document-user-activation-required')])
+        pg = n.new_context(service_workers='block', **extra).new_page(); pg.add_init_script(espia); pg.goto(U); pg.wait_for_timeout(4000)
+        s, f = pg.evaluate('[S, F]'); assert len(s) == espera and all(abs(x[0] - 1.2) < .01 and x[1] for x in s), (nome, s)
+        assert f == (0 if extra else 1), (nome, 'fecha o som', f)
+        if not livre: pg.mouse.click(200, 300); pg.wait_for_timeout(300); assert pg.evaluate('S.length') == 0, 'som atrasado'
+        n.close()
+    print('  som: toca onde pode, cala onde não pode')
 
     # Saídas de segurança: script que quebra, página que não termina de chegar e toque para pular
     cx = b.new_context(java_script_enabled=False, service_workers='block'); pg = cx.new_page(); pg.goto(U)

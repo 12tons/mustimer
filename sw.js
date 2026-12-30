@@ -3,9 +3,9 @@
 // O SorTom mora no mesmo endereço (12tons.github.io) e divide o espaço de cache:
 // aqui só se apagam caches que começam com PREFIX.
 const PREFIX = 'mustimer-';
-const CACHE_NAME = PREFIX + 'v9';
+const CACHE_NAME = PREFIX + 'v10';
 const PAGE = './';
-const APP_SHELL = [PAGE, './manifest.json', './icon2-192.png', './icon2-512.png'];
+const APP_SHELL = [PAGE, './manifest.json', './icon3-192.png', './icon3-512.png'];
 const urlOf = (path) => new URL(path, self.registration.scope).href;
 
 const cleanOldCaches = () =>

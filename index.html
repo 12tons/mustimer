@@ -19,8 +19,8 @@
   <meta name="apple-mobile-web-app-title" content="Mustimer" />
   <meta name="theme-color" content="#0f172a" />
   <link rel="manifest" href="./manifest.json" />
-  <link rel="icon" type="image/png" sizes="192x192" href="./icon2-192.png" />
-  <link rel="apple-touch-icon" href="./icon2-apple-180.png" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon3-192.png" />
+  <link rel="apple-touch-icon" href="./icon3-apple-180.png" />
   <style>
     :root {
       --bg: #0f172a;
@@ -1446,8 +1446,9 @@
   </style>
 </head>
 <body>
-  <!-- ABERTURA: o aro do ícone dá uma volta e para no lugar. O ícone fica parado até o app terminar de
-       carregar; só então a classe "go" solta o movimento, para ele não encurtar em celular lento -->
+  <!-- ABERTURA: três tempos, um a cada 0,4 s. No segundo e no terceiro, o aro avança um terço de volta.
+       Três bipes acompanham, se o navegador deixar tocar sem um toque antes. O ícone fica parado até o app
+       terminar de carregar; só então a classe "go" solta o movimento, para ele não encurtar em celular lento -->
   <style>
     #opening {
       position: fixed;
@@ -1461,7 +1462,7 @@
       animation: opening-safety 0.3s ease-in 8s forwards;
     }
     #opening.go {
-      animation: opening-out 0.3s ease-in 1.8s forwards;
+      animation: opening-out 0.3s ease-in 1.2s forwards;
     }
     #opening svg {
       width: min(46vw, 200px);
@@ -1469,13 +1470,16 @@
     }
     #opening .op-ring {
       transform-origin: 328px 380px;
-      animation: opening-turn 1.6s cubic-bezier(0.35, 0, 0.65, 1) 0.1s both;
+      animation: opening-turn 0.8s 0.4s both;
     }
     #opening:not(.go) .op-ring {
       animation-play-state: paused;
     }
     @keyframes opening-turn {
-      to { transform: rotate(360deg); }
+      0% { transform: rotate(0deg); animation-timing-function: cubic-bezier(0.3333, 0, 0.6667, 1); }
+      33.5% { transform: rotate(120deg); animation-timing-function: linear; }
+      50% { transform: rotate(120deg); animation-timing-function: cubic-bezier(0.3333, 0, 0.6667, 1); }
+      83.5%, 100% { transform: rotate(240deg); }
     }
     @keyframes opening-out {
       to { opacity: 0; visibility: hidden; }
@@ -1491,22 +1495,51 @@
   <div id="opening" aria-hidden="true">
     <svg viewBox="0 0 656 656">
       <rect width="656" height="656" rx="130" fill="#fafbff"/>
-      <g fill="#0b1738">
-      <path d="M289 100h78v55h-78z"/>
-      <rect x="245" y="58" width="166" height="55" rx="27.5"/>
-      <path d="M319 408V287Q319 269 335 278L380 304Q421 329 411 365Q407 382 395 366Q390 348 343 326V436C343 483 289 509 251 493C213 475 229 425 270 409Q294 399 319 408Z"/>
-      </g>
-      <g class="op-ring" fill="none" stroke-width="45" stroke-linecap="round">
-      <path stroke="#1551e5" d="M540.03 409.78A214 214 0 1 1 298.22 167.97"/>
-      <path stroke="#ffb400" d="M357.78 167.97A214 214 0 0 1 540.03 350.22"/>
-      </g>
+      <g fill="#0b1738"><path d="M289 100h78v55h-78z"/><rect x="245" y="58" width="166" height="55" rx="27.5"/>
+      <path d="M319 408V287Q319 269 335 278L380 304Q421 329 411 365Q407 382 395 366Q390 348 343 326V436C343 483 289 509 251 493C213 475 229 425 270 409Q294 399 319 408Z"/></g>
+      <g class="op-ring" fill="none" stroke-width="45" stroke-linecap="round"><path stroke="#ffb400" d="M357.783 168.083A214 214 0 0 1 526.417 460.166"/><path stroke="#1551e5" d="M496.634 511.752A214 214 0 0 1 159.366 511.752"/><path stroke="#1551e5" d="M129.583 460.166A214 214 0 0 1 298.217 168.083"/></g>
     </svg>
   </div>
   <script>
     (function () {
       var opening = document.getElementById('opening');
-      // Um toque pula a abertura
-      opening.addEventListener('click', function () { opening.remove(); });
+      var sound = null;
+      function closeSound() {
+        if (sound) sound.ctx.close().catch(function () {});
+        sound = null;
+      }
+
+      // Três bipes, o primeiro mais agudo. Fica pronto antes, para sair junto com o movimento
+      function prepareSound() {
+        if (window.mustimerInstallLink || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+        try {
+          var ctx = new (window.AudioContext || window.webkitAudioContext)();
+          var buffer = ctx.createBuffer(1, 57600, 48000);
+          var data = buffer.getChannelData(0);
+          for (var k = 0; k < 3; k++) {
+            for (var i = 0; i < 4800; i++) {
+              var t = i / 48000;
+              var p = 2 * Math.PI * (k ? 880 : 1320) * t;
+              data[k * 19200 + i] = 0.29 * (1 - Math.exp(-t * 1300)) * Math.exp(-t * 46) *
+                (Math.sin(p) + 0.17 * Math.sin(2 * p) + 0.06 * Math.sin(3 * p)) * Math.min(1, (4800 - i) / 800);
+            }
+          }
+          sound = { ctx: ctx, buffer: buffer };
+        } catch (e) {}
+      }
+
+      function playSound() {
+        // Bloqueado pelo navegador: a abertura segue muda, e o som não sai atrasado
+        if (!sound || sound.ctx.state !== 'running' || document.hidden) return closeSound();
+        var voice = sound.ctx.createBufferSource();
+        voice.buffer = sound.buffer;
+        voice.connect(sound.ctx.destination);
+        voice.onended = closeSound;
+        voice.start();
+      }
+
+      // Um toque pula a abertura e cala o som
+      opening.addEventListener('click', function () { opening.remove(); closeSound(); });
       opening.addEventListener('animationend', function (e) {
         if (e.target === opening) opening.remove();
       });
@@ -1520,20 +1553,25 @@
         try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {}
       }
 
-      function go() { if (!window.mustimerInstallLink) opening.classList.add('go'); }
+      function go() {
+        if (window.mustimerInstallLink || opening.classList.contains('go') || !opening.isConnected) return;
+        opening.classList.add('go');
+        playSound();
+      }
 
       // Carregou: espera o celular respirar (8 quadros seguidos sem engasgo) e solta.
       // Se ele não acalmar em 1,5 s, solta assim mesmo.
       document.addEventListener('DOMContentLoaded', function () {
         var last = performance.now();
         var calm = 0;
+        prepareSound();
         setTimeout(go, 1500);
         requestAnimationFrame(function check() {
           var now = performance.now();
           calm = now - last < 60 ? calm + 1 : 0;
           last = now;
           if (calm >= 8) go();
-          else if (!opening.classList.contains('go')) requestAnimationFrame(check);
+          else if (opening.isConnected && !opening.classList.contains('go')) requestAnimationFrame(check);
         });
       });
     })();
@@ -8548,7 +8586,7 @@
     var banner = document.createElement('div');
     banner.id = 'mustimer-install-banner';
     banner.innerHTML =
-      '<img src="./icon2-192.png" alt="" width="48" height="48" />' +
+      '<img src="./icon3-192.png" alt="" width="48" height="48" />' +
       '<div class="mib-text"><strong></strong><span></span></div>' +
       '<button type="button" class="mib-install"></button>' +
       '<button type="button" class="mib-close">' +
