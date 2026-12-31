@@ -3136,7 +3136,10 @@
     function saveSessionHistory() {
       try {
         localStorage.setItem(STORAGE_KEYS.sessions, JSON.stringify(sessionHistory));
-      } catch (e) {}
+        return true;
+      } catch (e) {
+        return false;
+      }
     }
 
     function saveLastSelectedItems() {
@@ -4064,10 +4067,11 @@
     }
 
     // --- SALVAR SESSÃO NO HISTÓRICO ---
+    // Devolve false só quando a gravação falhou; nada a salvar (já salva ou sessão curta) conta como ok
     function persistFinishedSession() {
-      if (state.sessionSaved) return false;
+      if (state.sessionSaved) return true;
       rememberItemMetro();
-      if (state.elapsedSec < 10 && state.repLog.length === 0) return false;
+      if (state.elapsedSec < 10 && state.repLog.length === 0) return true;
 
       const record = {
         id: state.sessionId || genId('sess'),
@@ -4095,7 +4099,11 @@
 
       if (!sessionHistory.some(s => s.id === record.id)) {
         sessionHistory.unshift(record);
-        saveSessionHistory();
+        if (!saveSessionHistory()) {
+          // Gravação falhou (armazenamento cheio ou indisponível): desfaz e avisa quem chamou
+          sessionHistory.shift();
+          return false;
+        }
       }
       state.sessionSaved = true;
       return true;
@@ -5191,7 +5199,13 @@
         paused: false,
         endedAtMs: data.savedAt
       });
-      persistFinishedSession();
+      if (!persistFinishedSession()) {
+        // Não salvou: a sessão continua na recuperação, para tentar de novo
+        interruptedSession = data;
+        state.mode = 'main';
+        renderRecoverCard();
+        return;
+      }
       state.mode = 'main';
       clearActiveSession();
       renderRecoverCard();
@@ -5466,8 +5480,8 @@
       stopMetronome();
       releaseWakeLock();
       state.endedAtMs = early ? Date.now() : lastTickMs;
-      persistFinishedSession();
-      clearActiveSession();
+      // Só apaga a cópia de recuperação se a gravação deu certo
+      if (persistFinishedSession()) clearActiveSession();
       renderUI();
     }
 
@@ -5495,7 +5509,8 @@
       clearInterval(timerInterval);
       // Sessão curta demais para o histórico também conta para o metrônomo do item
       if (state.running) rememberItemMetro();
-      clearActiveSession();
+      // Sessão terminada que não conseguiu ser gravada: a cópia de recuperação fica
+      if (!(state.mode === 'finished' && !persistFinishedSession())) clearActiveSession();
       state.running = false;
       state.paused = false;
       state.mode = 'main';

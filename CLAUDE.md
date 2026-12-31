@@ -127,6 +127,9 @@ Este arquivo é público: não copiar para cá planos, datas nem assuntos pessoa
 - 2026-12-30: na sessão, o quadro do metrônomo mostra só o assunto da vez, com a cor dele e uma chave de liga e
   desliga. Mostrar os dois assuntos juntos confundia. Desligado, o quadro é uma linha só. Na espera e na pausa dos
   turnos, ele vale para o próximo assunto (`getMetroTopic`); as repetições continuam no que terminou.
+- 2026-12-31: a cópia da sessão em andamento só é apagada depois que o histórico foi mesmo gravado. Se a gravação
+  falhar, "Salvo no histórico" não aparece, e o app oferece a sessão de novo ao reabrir. `persistFinishedSession`
+  devolve `false` só nesse caso.
 
 ## Ideias para depois
 - Organizar o código, juntando os blocos que se sobrepõem.
