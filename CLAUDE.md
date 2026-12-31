@@ -84,9 +84,8 @@ Este arquivo é público: não copiar para cá planos, datas nem assuntos pessoa
 - 2026-12-26: campos fora do limite são corrigidos ao iniciar a sessão (máximo de 240 min).
 - 2026-12-30: ícone novo, do dono: cronômetro com aro em três partes (uma laranja, duas azuis) e uma colcheia. É
   vetorial: o desenho está no SVG da abertura, no começo do `index.html`. A abertura, também dele, é um
-  compasso de 3/4 em 1,2 s: bipe só no primeiro tempo; no segundo e no terceiro, o aro avança um terço de volta,
-  sem som. O som só sai onde o
-  navegador deixa tocar sem um toque antes; senão, ela fica muda. Um toque pula. O ícone fica parado até o app
+  compasso de 3/4 em 1,2 s, sem som (o dono testou com bipe e tirou): o aro avança um terço de volta no segundo e
+  no terceiro tempo. Um toque pula. O ícone fica parado até o app
   carregar, e só então a classe `go` solta o movimento, para não encurtar em celular lento. Se nenhum script
   rodar, ela some em 8 s.
 - 2026-12-30: ao mudar o ícone, dar nome novo aos arquivos (hoje, `icon3-*`): o Chrome 144 em diante não percebe
@@ -103,8 +102,6 @@ Este arquivo é público: não copiar para cá planos, datas nem assuntos pessoa
   (`mustimer_install_banner_off_v1`). Se o convite do navegador (`beforeinstallprompt`) chegar com a
   janela de instruções aberta, aparece nela o botão "Instalar agora". A frase de aguardar meio minuto só
   aparece no Chrome e no Edge do computador e do Android.
-- 2026-12-26: na sessão, se os dois metrônomos começam desligados, o quadro vira uma linha que abre com um
-  toque, para as repetições caberem na tela. Desligar no meio da sessão não fecha o quadro.
 - 2026-12-26: revisão geral feita.
 - 2026-12-26: ajuda para instalar no Firefox, com os mesmos textos do SorTom (repositório `12tons/12tons`).
   No Linux e no Mac, ele não instala apps: a janela avisa, oferece "Copiar link" e a faixa do topo diz
@@ -127,9 +124,9 @@ Este arquivo é público: não copiar para cá planos, datas nem assuntos pessoa
 - 2026-12-27: idioma pelo link, no formato do SorTom: `?lang=es#instalar` (`?lang` antes do `#`; não mudar).
   Ordem: escolhido no app, link, aparelho. O do link fica guardado como escolha (`mustimer_lang_chosen_v1`), e
   outro link depois não o troca. `mustimer_lang` é gravado a cada abertura, mesmo sem escolha: não serve de prova.
-- 2026-12-30: na sessão, a linha do metrônomo desligado tem o botão "Ligar", que liga o do assunto da vez e abre
-  o quadro. No quadro, cada assunto tem "Ligar" ou "Desligar" (a ação, não o estado). Na espera e na pausa dos
-  turnos, o quadro vale para o próximo assunto (`getMetroTopic`); as repetições continuam no que terminou.
+- 2026-12-30: na sessão, o quadro do metrônomo mostra só o assunto da vez, com a cor dele e uma chave de liga e
+  desliga. Mostrar os dois assuntos juntos confundia. Desligado, o quadro é uma linha só. Na espera e na pausa dos
+  turnos, ele vale para o próximo assunto (`getMetroTopic`); as repetições continuam no que terminou.
 
 ## Ideias para depois
 - Organizar o código, juntando os blocos que se sobrepõem.

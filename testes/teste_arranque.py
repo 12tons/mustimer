@@ -176,18 +176,13 @@ def testa_abertura(b):
         print(f'  processador {freio}x mais lento: movimento de {dura:.2f} s, aro até {pico:.0f} graus, {len(mexe)} quadros, some em {fim / 1000:.1f} s')
         assert dura > .55 and 239 < pico < 241, (freio, dura, pico); cx.close()
 
-    # Som: um bipe, no primeiro tempo, junto com o movimento onde o navegador deixa; onde não deixa, nada, nem atrasado
-    espia = """window.S = []; const st = AudioBufferSourceNode.prototype.start;
-      AudioBufferSourceNode.prototype.start = function (...a) { S.push([this.buffer.duration, !!document.querySelector('#opening.go')]); return st.apply(this, a); };
-      const cl = AudioContext.prototype.close; window.F = 0; AudioContext.prototype.close = function () { F++; return cl.call(this); };"""
-    for nome, livre, extra, espera in (('liberado', True, {}, 1), ('bloqueado', False, {}, 0), ('movimento reduzido', True, {'reduced_motion': 'reduce'}, 0)):
-        n = b.browser_type.launch(args=['--autoplay-policy=' + ('no-user-gesture-required' if livre else 'document-user-activation-required')])
-        pg = n.new_context(service_workers='block', **extra).new_page(); pg.add_init_script(espia); pg.goto(U); pg.wait_for_timeout(4000)
-        s, f = pg.evaluate('[S, F]'); assert len(s) == espera and all(abs(x[0] - .1) < .001 and x[1] for x in s), (nome, s)
-        assert f == (0 if extra else 1), (nome, 'fecha o som', f)
-        if not livre: pg.mouse.click(200, 300); pg.wait_for_timeout(300); assert pg.evaluate('S.length') == 0, 'som atrasado'
-        n.close()
-    print('  som: toca onde pode, cala onde não pode')
+    # A abertura é muda, mesmo onde o navegador deixa tocar
+    n = b.browser_type.launch(args=['--autoplay-policy=no-user-gesture-required'])
+    pg = n.new_context(service_workers='block').new_page()
+    pg.add_init_script("window.S = 0; const A = AudioContext; window.AudioContext = class extends A { constructor(...a) { super(...a); S++; } };")
+    pg.goto(U); pg.wait_for_selector('#opening', state='detached', timeout=6000)
+    assert pg.evaluate('S') == 0, 'abertura sem som'; n.close()
+    print('  sem som: ok')
 
     # Saídas de segurança: script que quebra, página que não termina de chegar e toque para pular
     cx = b.new_context(java_script_enabled=False, service_workers='block'); pg = cx.new_page(); pg.goto(U)

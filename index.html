@@ -611,83 +611,85 @@
       margin: 14px 0;
     }
 
-    /* Uma linha no lugar do quadro quando os dois metrônomos estão desligados */
-    #sessionMetroRow {
-      display: none;
-      align-items: center;
-      gap: 14px;
-    }
-
-    #sessionMetroOnBtn {
-      flex: none;
-      width: auto;
-      min-height: 44px;
-      padding: 0 18px;
-      background: var(--primary);
-      color: #fff;
-      border: none;
-      border-radius: 10px;
-      font: inherit;
-      font-size: 0.95rem;
-      font-weight: 700;
-      cursor: pointer;
-    }
-
-    #sessionMetroFold {
+    /* Só o assunto da vez: a linha inteira é a chave. Desligado, o resto do quadro some */
+    #sessionMetroSwitch {
       display: flex;
-      flex: 1;
-      min-width: 0;
-      min-height: 44px;
       align-items: center;
-      justify-content: space-between;
-      gap: 12px;
+      gap: 10px;
+      width: 100%;
+      min-height: 48px;
+      margin-bottom: 14px;
       padding: 0;
       background: none;
       border: none;
-      color: inherit;
+      color: var(--muted);
       font: inherit;
+      font-size: 1rem;
+      font-weight: 700;
       text-align: left;
       cursor: pointer;
     }
 
-    .metro-off #sessionMetroRow {
-      display: flex;
+    .metro-name {
+      flex: 1;
+      min-width: 0;
+      color: var(--text);
+      font-size: 1.15rem;
+      font-weight: 800;
     }
 
-    .metro-off .metro-box-header,
-    .metro-folded > :not(#sessionMetroRow) {
+    #metroBoxTopic {
+      display: table;
+      margin-top: 5px;
+      padding: 3px 11px;
+      border-radius: 99px;
+      background: rgba(59, 130, 246, 0.22);
+      color: #93c5fd;
+      font-size: 0.85rem;
+      font-weight: 700;
+    }
+
+    .metro-knob {
+      position: relative;
+      flex: none;
+      width: 62px;
+      height: 36px;
+      border-radius: 99px;
+      background: #475569;
+      transition: background-color 0.15s;
+    }
+
+    .metro-knob::after {
+      content: '';
+      position: absolute;
+      top: 4px;
+      left: 4px;
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: #fff;
+      transition: transform 0.15s;
+    }
+
+    #sessionMetroSwitch[aria-checked="true"] { color: var(--text); }
+    #sessionMetroSwitch[aria-checked="true"] .metro-knob { background: var(--primary); }
+    #sessionMetroSwitch[aria-checked="true"] .metro-knob::after { transform: translateX(26px); }
+
+    .metro-chal #metroBoxTopic {
+      background: rgba(245, 158, 11, 0.22);
+      color: #fcd34d;
+    }
+
+    .metro-chal #sessionMetroSwitch[aria-checked="true"] .metro-knob { background: var(--alert); }
+
+    .metro-off #sessionMetroSwitch { margin-bottom: 0; }
+
+    .metro-off > :not(#sessionMetroSwitch) {
       display: none !important;
     }
 
-    .metro-off:not(.metro-folded) #sessionMetroRow {
-      margin-bottom: 14px;
-    }
-
-    /* Aberto, cada assunto já tem o próprio "Ligar" */
-    .metro-box:not(.metro-folded) #sessionMetroOnBtn {
-      display: none;
-    }
-
-    #sessionMetroFold .fold-title {
-      white-space: normal;
-    }
-
     @media (max-width: 359px) {
-      #sessionMetroRow, #sessionMetroFold { gap: 6px; }
-      #sessionMetroOnBtn { padding: 0 10px; font-size: 0.85rem; }
-      #sessionMetroFold .fold-title { font-size: 0.88rem; }
-    }
-
-    #sessionMetroFold[aria-expanded="true"] .fold-arrow {
-      transform: rotate(180deg);
-    }
-
-    .metro-box-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 10px;
-      gap: 8px;
+      #metroStateText { display: none; } /* não cabe; a chave basta */
     }
 
     .metro-box-title {
@@ -756,65 +758,6 @@
       font-size: 1.15rem;
       font-weight: 800;
       font-variant-numeric: tabular-nums;
-    }
-
-    .metro-toggles {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
-    }
-
-    /* Ids: precisam vencer o tamanho e o recuo gerais dos botões */
-    #sessionMetroMainBtn,
-    #sessionMetroChalBtn {
-      white-space: pre-line;
-      padding-left: 4px;
-      padding-right: 4px;
-      font-size: 0.74rem;
-    }
-
-    .metro-topic-btn {
-      background: var(--card);
-      color: var(--muted);
-      border: 1px solid var(--card-light);
-      border-radius: 10px;
-      padding: 10px 8px;
-      font-size: 0.8rem;
-      font-weight: 700;
-      cursor: pointer;
-      transition: all 0.15s;
-      text-align: center;
-      line-height: 1.3;
-    }
-
-    .metro-topic-btn.is-on-main {
-      background: rgba(59, 130, 246, 0.22);
-      border-color: var(--primary);
-      color: #93c5fd;
-    }
-
-    .metro-topic-btn.is-on-chal {
-      background: rgba(245, 158, 11, 0.22);
-      border-color: var(--alert);
-      color: #fcd34d;
-    }
-
-    /* "Ligar" ou "Desligar", com cara de botão */
-    .metro-topic-act {
-      display: block;
-      margin: 7px 4px 0;
-      padding: 6px 4px;
-      border-radius: 8px;
-      background: var(--primary);
-      color: #fff;
-      font-size: 0.85rem;
-    }
-
-    .is-on-main .metro-topic-act,
-    .is-on-chal .metro-topic-act {
-      background: none;
-      color: inherit;
-      box-shadow: inset 0 0 0 1px currentColor;
     }
 
     .metro-break-note {
@@ -1447,8 +1390,8 @@
 </head>
 <body>
   <!-- ABERTURA: três tempos, um a cada 0,4 s. No segundo e no terceiro, o aro avança um terço de volta.
-       Só o primeiro tempo tem bipe, se o navegador deixar tocar sem um toque antes. O ícone fica parado até o app
-       terminar de carregar; só então a classe "go" solta o movimento, para ele não encurtar em celular lento -->
+       Sem som. O ícone fica parado até o app terminar de carregar; só então a classe "go" solta o
+       movimento, para ele não encurtar em celular lento -->
   <style>
     #opening {
       position: fixed;
@@ -1503,41 +1446,8 @@
   <script>
     (function () {
       var opening = document.getElementById('opening');
-      var sound = null;
-      function closeSound() {
-        if (sound) sound.ctx.close().catch(function () {});
-        sound = null;
-      }
-
-      // Um bipe, só no primeiro tempo do compasso de 3/4. Fica pronto antes, para sair junto com o movimento
-      function prepareSound() {
-        if (window.mustimerInstallLink || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-        try {
-          var ctx = new (window.AudioContext || window.webkitAudioContext)();
-          var buffer = ctx.createBuffer(1, 4800, 48000);
-          var data = buffer.getChannelData(0);
-          for (var i = 0; i < 4800; i++) {
-            var t = i / 48000;
-            var p = 2 * Math.PI * 1320 * t;
-            data[i] = 0.29 * (1 - Math.exp(-t * 1300)) * Math.exp(-t * 46) *
-              (Math.sin(p) + 0.17 * Math.sin(2 * p) + 0.06 * Math.sin(3 * p)) * Math.min(1, (4800 - i) / 800);
-          }
-          sound = { ctx: ctx, buffer: buffer };
-        } catch (e) {}
-      }
-
-      function playSound() {
-        // Bloqueado pelo navegador: a abertura segue muda, e o som não sai atrasado
-        if (!sound || sound.ctx.state !== 'running' || document.hidden) return closeSound();
-        var voice = sound.ctx.createBufferSource();
-        voice.buffer = sound.buffer;
-        voice.connect(sound.ctx.destination);
-        voice.onended = closeSound;
-        voice.start();
-      }
-
-      // Um toque pula a abertura e cala o som
-      opening.addEventListener('click', function () { opening.remove(); closeSound(); });
+      // Um toque pula a abertura
+      opening.addEventListener('click', function () { opening.remove(); });
       opening.addEventListener('animationend', function (e) {
         if (e.target === opening) opening.remove();
       });
@@ -1554,7 +1464,6 @@
       function go() {
         if (window.mustimerInstallLink || opening.classList.contains('go') || !opening.isConnected) return;
         opening.classList.add('go');
-        playSound();
       }
 
       // Carregou: espera o celular respirar (8 quadros seguidos sem engasgo) e solta.
@@ -1562,7 +1471,6 @@
       document.addEventListener('DOMContentLoaded', function () {
         var last = performance.now();
         var calm = 0;
-        prepareSound();
         setTimeout(go, 1500);
         requestAnimationFrame(function check() {
           var now = performance.now();
@@ -1946,20 +1854,11 @@
 
         <!-- CONTROLE DO METRÔNOMO NA SESSÃO -->
         <div id="sessionMetroBox" class="metro-box">
-          <div id="sessionMetroRow">
-          <button type="button" id="sessionMetroFold" onclick="toggleMetroPanel()">
-            <span class="fold-text">
-              <span class="fold-title"></span>
-              <span class="fold-value"></span>
-            </span>
-            <svg class="fold-arrow" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg>
+          <button type="button" id="sessionMetroSwitch" role="switch" aria-checked="false" onclick="toggleMetroTopic(getMetroTopic())">
+            <span class="metro-name"><span id="metroBoxTitle"></span><span id="metroBoxTopic"></span></span>
+            <span id="metroStateText"></span>
+            <span class="metro-knob" aria-hidden="true"></span>
           </button>
-          <button type="button" id="sessionMetroOnBtn" onclick="toggleMetroTopic(getMetroTopic())"></button>
-          </div>
-          <div class="metro-box-header">
-            <span id="metroBoxTitle" class="metro-box-title">Metrônomo • Assunto 1</span>
-            <span id="metroBeatInfo" class="metro-box-title">4/4</span>
-          </div>
 
           <div id="beatDots" class="beat-dots"></div>
 
@@ -1969,11 +1868,6 @@
             <div id="sessionBpmDisplay" class="bpm-value">80 BPM</div>
             <button class="bpm-step-btn" onclick="adjustBpm(1)">+1</button>
             <button class="bpm-step-btn" onclick="adjustBpm(5)">+5</button>
-          </div>
-
-          <div class="metro-toggles">
-            <button id="sessionMetroMainBtn" class="metro-topic-btn" onclick="toggleMetroTopic('main')"></button>
-            <button id="sessionMetroChalBtn" class="metro-topic-btn" onclick="toggleMetroTopic('challenge')"></button>
           </div>
 
           <div id="metroBreakNote" class="metro-break-note hidden" data-i18n="metroBreakNote">
@@ -2953,16 +2847,16 @@
     });
 
     const FOLD_TEXTS = {
-      pt: ['Pausas', '{d} min a cada {i} min', 'Sem pausas', 'Desligado', 'As pausas fazem parte do tempo total da sessão.', 'Ligar metrônomo', 'Sons dos alarmes e do metrônomo', 'Ligar', 'Desligar'],
-      en: ['Breaks', '{d} min every {i} min', 'No breaks', 'Off', 'Breaks are part of the total session time.', 'Turn on metronome', 'Alarm and metronome sounds', 'Turn on', 'Turn off'],
-      es: ['Pausas', '{d} min cada {i} min', 'Sin pausas', 'Apagado', 'Las pausas forman parte del tiempo total de la sesión.', 'Activar metrónomo', 'Sonidos de alarmas y metrónomo', 'Encender', 'Apagar'],
-      de: ['Pausen', '{d} min alle {i} min', 'Keine Pausen', 'Aus', 'Die Pausen zählen zur Gesamtzeit der Sitzung.', 'Metronom einschalten', 'Alarm- und Metronomtöne', 'Einschalten', 'Ausschalten'],
-      fr: ['Pauses', '{d} min toutes les {i} min', 'Sans pause', 'Désactivé', 'Les pauses font partie de la durée totale de la séance.', 'Activer le métronome', 'Sons des alarmes et du métronome', 'Activer', 'Désactiver'],
-      it: ['Pause', '{d} min ogni {i} min', 'Nessuna pausa', 'Spento', 'Le pause fanno parte del tempo totale della sessione.', 'Attiva metronomo', 'Suoni degli allarmi e del metronomo', 'Accendi', 'Spegni']
+      pt: ['Pausas', '{d} min a cada {i} min', 'Sem pausas', 'Desligado', 'As pausas fazem parte do tempo total da sessão.', 'Ligar metrônomo', 'Sons dos alarmes e do metrônomo', 'Ligado'],
+      en: ['Breaks', '{d} min every {i} min', 'No breaks', 'Off', 'Breaks are part of the total session time.', 'Turn on metronome', 'Alarm and metronome sounds', 'On'],
+      es: ['Pausas', '{d} min cada {i} min', 'Sin pausas', 'Apagado', 'Las pausas forman parte del tiempo total de la sesión.', 'Activar metrónomo', 'Sonidos de alarmas y metrónomo', 'Encendido'],
+      de: ['Pausen', '{d} min alle {i} min', 'Keine Pausen', 'Aus', 'Die Pausen zählen zur Gesamtzeit der Sitzung.', 'Metronom einschalten', 'Alarm- und Metronomtöne', 'Ein'],
+      fr: ['Pauses', '{d} min toutes les {i} min', 'Sans pause', 'Désactivé', 'Les pauses font partie de la durée totale de la séance.', 'Activer le métronome', 'Sons des alarmes et du métronome', 'Activé'],
+      it: ['Pause', '{d} min ogni {i} min', 'Nessuna pausa', 'Spento', 'Le pause fanno parte del tempo totale della sessione.', 'Attiva metronomo', 'Suoni degli allarmi e del metronomo', 'Acceso']
     };
     Object.keys(FOLD_TEXTS).forEach(l => {
       const x = FOLD_TEXTS[l];
-      Object.assign(translations[l], { foldBreaks: x[0], foldBreaksOn: x[1], foldBreaksOff: x[2], foldMetroOff: x[3], foldBreaksNote: x[4], foldMetroEnable: x[5], foldSounds: x[6], metroTurnOn: x[7], metroTurnOff: x[8] });
+      Object.assign(translations[l], { foldBreaks: x[0], foldBreaksOn: x[1], foldBreaksOff: x[2], foldMetroOff: x[3], foldBreaksNote: x[4], foldMetroEnable: x[5], foldSounds: x[6], foldMetroOn: x[7] });
     });
 
     const TURN_TEXTS = {
@@ -3781,14 +3675,7 @@
       scheduleMetroClick(now + gap, 'beat', sound, vol);
     }
 
-    function toggleMetroPanel() {
-      state.metroPanelOpen = !state.metroPanelOpen;
-      renderMetroPanel();
-    }
-
     function toggleMetroTopic(target) {
-      // Desligar o último metrônomo não fecha o quadro debaixo do dedo
-      state.metroPanelOpen = true;
       if (target === 'main') {
         state.metroOnMain = !state.metroOnMain;
         document.getElementById('metroOnMain').checked = state.metroOnMain;
@@ -3824,35 +3711,8 @@
       }
     }
 
-    function renderMetroPanel() {
-      const box = document.getElementById('sessionMetroBox');
-      const titleEl = document.getElementById('metroBoxTitle');
-      const mainBtn = document.getElementById('sessionMetroMainBtn');
-      const chalBtn = document.getElementById('sessionMetroChalBtn');
-      const bpmEl = document.getElementById('sessionBpmDisplay');
-      const infoEl = document.getElementById('metroBeatInfo');
-      const breakNote = document.getElementById('metroBreakNote');
-
-      if (state.mode === 'finished') {
-        box.classList.add('hidden');
-        return;
-      }
-      box.classList.remove('hidden');
-
-      const activeTarget = getActiveStudyTopic();
-      const activeTopicLabel = activeTarget === 'challenge' ? t('metroUseChallenge') : t('metroUseMain');
-      titleEl.textContent = `${t('metroLabelShort')} • ${activeTopicLabel}`;
-      bpmEl.textContent = `${getActiveBpm()} BPM`;
-      infoEl.textContent = `${state.metroBeats}/4 • x${state.metroSub}`;
-
-      mainBtn.textContent = `${t('metroUseMain')}: ${state.metroOnMain ? t('stateOn') : t('stateOff')} • ${state.metroBpmMain}`;
-      mainBtn.classList.toggle('is-on-main', state.metroOnMain);
-
-      chalBtn.textContent = `${t('metroUseChallenge')}: ${state.metroOnChallenge ? t('stateOn') : t('stateOff')} • ${state.metroBpmChallenge}`;
-      chalBtn.classList.toggle('is-on-chal', state.metroOnChallenge);
-
-      breakNote.classList.toggle('hidden', state.mode !== 'break');
-    }
+    // Definida no fim do arquivo (window.renderMetroPanel)
+    function renderMetroPanel() {}
 
     // --- UTILITÁRIOS DE REPETIÇÃO, TEMPO E DATA ---
     function getQualityLabel(q) {
@@ -9476,11 +9336,7 @@
 
   window.renderMetroPanel = function () {
     var box = document.getElementById('sessionMetroBox');
-    var titleEl = document.getElementById('metroBoxTitle');
-    var mainBtn = document.getElementById('sessionMetroMainBtn');
-    var chalBtn = document.getElementById('sessionMetroChalBtn');
     var bpmEl = document.getElementById('sessionBpmDisplay');
-    var infoEl = document.getElementById('metroBeatInfo');
     var breakNote = document.getElementById('metroBreakNote');
     var sSlider = document.getElementById('mtaSessionBpmSlider');
 
@@ -9491,39 +9347,19 @@
     box.classList.remove('hidden');
 
     var cfg = getActiveMetroCfg();
-    var activeTopicLabel = cfg.topic === 'challenge' ? t('metroUseChallenge') : t('metroUseMain');
-    titleEl.textContent = t('metroLabelShort') + ' • ' + activeTopicLabel;
+    var chal = cfg.topic === 'challenge';
+    var on = chal ? state.metroOnChallenge : state.metroOnMain;
+    box.classList.toggle('metro-chal', chal);
+    box.classList.toggle('metro-off', !on);
+    document.getElementById('sessionMetroSwitch').setAttribute('aria-checked', String(!!on));
+    document.getElementById('metroBoxTitle').textContent = t('metroLabelShort');
+    document.getElementById('metroBoxTopic').textContent = t(chal ? 'metroUseChallenge' : 'metroUseMain');
+    document.getElementById('metroStateText').textContent = t(on ? 'foldMetroOn' : 'foldMetroOff');
     bpmEl.textContent = cfg.bpm + ' BPM';
-    infoEl.textContent = beatsText(cfg.beats) + ' • x' + cfg.sub;
 
     if (sSlider && document.activeElement !== sSlider) {
       sSlider.value = String(cfg.bpm);
     }
-
-    [
-      [mainBtn, 'metroUseMain', state.metroOnMain, state.metroBpmMain, state.metroBeatsMain],
-      [chalBtn, 'metroUseChallenge', state.metroOnChallenge, state.metroBpmChallenge, state.metroBeatsChallenge]
-    ].forEach(function (b) {
-      var act = document.createElement('span');
-      act.className = 'metro-topic-act';
-      act.textContent = t(b[2] ? 'metroTurnOff' : 'metroTurnOn');
-      b[0].textContent = t(b[1]) + '\n' + b[3] + ' BPM • ' + beatsText(b[4] || 4);
-      b[0].appendChild(act);
-    });
-    mainBtn.classList.toggle('is-on-main', state.metroOnMain);
-    chalBtn.classList.toggle('is-on-chal', state.metroOnChallenge);
-
-    // Com os dois desligados, o quadro vira uma linha que abre com um toque.
-    var bothOff = !state.metroOnMain && !state.metroOnChallenge;
-    var foldBtn = document.getElementById('sessionMetroFold');
-    box.classList.toggle('metro-off', bothOff);
-    box.classList.toggle('metro-folded', bothOff && !state.metroPanelOpen);
-    foldBtn.setAttribute('aria-expanded', String(!!state.metroPanelOpen));
-    foldBtn.querySelector('.fold-title').textContent = titleEl.textContent;
-    foldBtn.querySelector('.fold-value').textContent = t('foldMetroOff');
-    var onBtn = document.getElementById('sessionMetroOnBtn');
-    onBtn.textContent = t('metroTurnOn');
-    onBtn.setAttribute('aria-label', t('metroTurnOn') + ': ' + titleEl.textContent);
 
     breakNote.classList.toggle('hidden', state.mode !== 'break');
 
@@ -11084,17 +10920,17 @@
     .in-session .btn-done { font-size: 1.6rem; padding: 18px; margin-top: 12px; }
     .in-session .metro-box, .in-session .rep-box { padding: 12px 18px; }
     .in-session .metro-box-title { font-size: 0.95rem; }
-    .in-session #sessionMetroFold .fold-title { font-size: 1.15rem; }
-    .in-session #sessionMetroFold .fold-value { font-size: 1rem; }
-    .in-session #sessionMetroOnBtn { font-size: 1.15rem; min-height: 50px; padding: 0 26px; }
-    .in-session .metro-topic-act { font-size: 1.05rem; }
     .in-session #beatDots { gap: 7px !important; }
     .in-session .mta-beat-pad { min-width: 40px; height: 40px; font-size: 1.05rem; }
     .in-session .bpm-controls { gap: 10px; }
     .in-session .bpm-step-btn { min-width: 58px; height: 50px; font-size: 1.2rem; }
     .in-session .bpm-value { min-width: 150px; font-size: 1.9rem; }
-    .in-session #sessionMetroMainBtn, .in-session #sessionMetroChalBtn { font-size: 1rem; }
     .in-session .metro-break-note { font-size: 1rem; }
+    /* Sobra largura: nome e assunto numa linha só */
+    .in-session #sessionMetroSwitch { font-size: 1.15rem; margin-bottom: 10px; }
+    .in-session .metro-off #sessionMetroSwitch { margin-bottom: 0; }
+    .in-session .metro-name { display: flex; align-items: center; gap: 12px; font-size: 1.35rem; }
+    .in-session #metroBoxTopic { display: block; margin: 0; font-size: 1.05rem; }
     .in-session .mt-tap-btn { font-size: 1rem !important; }
     .in-session .rep-mini-btn { font-size: 1rem; padding: 9px 14px; }
     .in-session .rep-btn { min-height: 88px; padding: 6px; }
@@ -11117,14 +10953,9 @@
     .in-session .big-clock { font-size: 8.4rem; }
     .in-session .btn-done { padding: 14px; margin-top: 8px; }
     .in-session .metro-box, .in-session .rep-box, .in-session .stats-bar, .in-session #sessionControlsRow { margin-top: 9px; }
-    .in-session .metro-off:not(.metro-folded) #sessionMetroRow { margin-bottom: 6px; }
-    .in-session #sessionMetroOnBtn, .in-session #sessionMetroFold { min-height: 44px; }
-    .in-session .metro-topic-act { margin-top: 4px; padding: 3px 4px; }
-    .in-session #sessionMetroMainBtn, .in-session #sessionMetroChalBtn { padding-top: 6px; padding-bottom: 6px; }
     .in-session #beatDots { margin-bottom: 8px !important; }
     .in-session .bpm-controls { margin-bottom: 8px; }
     .in-session .mta-session-slider-wrap { margin-bottom: 6px; }
-    .in-session #sessionMetroMainBtn, .in-session #sessionMetroChalBtn { padding-top: 5px; padding-bottom: 5px; line-height: 1.2; }
     .in-session .rep-meta-line { margin-top: 5px; }
     .in-session .bpm-step-btn { height: 46px; }
     .in-session .rep-btn { min-height: 80px; }
@@ -11160,7 +10991,6 @@
     .in-session .mta-beat-pad:nth-last-child(n + 17) ~ .mta-beat-pad { min-width: 27px; height: 26px; padding: 0 2px; font-size: 0.78rem; }
     .in-session #beatDots { gap: 5px !important; margin-bottom: 8px !important; }
     .in-session .mta-session-slider-wrap { margin-bottom: 6px; }
-    .in-session #sessionMetroMainBtn, .in-session #sessionMetroChalBtn { font-size: 0.9rem; padding-top: 6px; padding-bottom: 6px; }
     .in-session .rep-mini-btn { font-size: 0.9rem; padding: 6px 12px; }
     .in-session .rep-btn { min-height: 72px; padding: 6px; }
     .in-session .rep-btn-count { font-size: 2rem; }
@@ -11171,17 +11001,13 @@
   @media (min-width: 900px) and (min-height: 600px) and (max-height: 700px) and (orientation: landscape) {
     .in-session #sessionCard { gap: 8px 24px; padding: 8px 18px; }
     .in-session .mta-beat-pad { height: 32px; }
-    .in-session #sessionMetroMainBtn, .in-session #sessionMetroChalBtn { white-space: normal; }
     .in-session .bpm-step-btn { height: 38px; }
     .in-session .metro-box, .in-session .rep-box { padding: 8px 14px; }
-    .in-session .metro-box-header { margin-bottom: 6px; }
+    .in-session #sessionMetroSwitch { min-height: 40px; margin-bottom: 6px; }
+    .in-session .metro-off #sessionMetroSwitch { margin-bottom: 0; }
     .in-session .bpm-controls { margin-bottom: 4px; }
     .in-session .rep-btn { min-height: 58px; }
     .in-session .rep-btn-count { font-size: 1.6rem; }
-    .in-session .metro-off:not(.metro-folded) #sessionMetroRow { margin-bottom: 4px; }
-    .in-session #sessionMetroOnBtn, .in-session #sessionMetroFold { min-height: 38px; }
-    .in-session .metro-topic-act { margin-top: 1px; padding: 0 4px; font-size: 0.9rem; }
-    .in-session #sessionMetroMainBtn, .in-session #sessionMetroChalBtn { padding-top: 3px; padding-bottom: 4px; font-size: 0.88rem; }
     .in-session #sessionControlsRow button { min-height: 46px; }
   }
 

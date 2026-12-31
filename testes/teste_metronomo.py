@@ -20,9 +20,9 @@ class Quieto(http.server.SimpleHTTPRequestHandler):
 
 srv = http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(Quieto, directory=str(RAIZ)))
 threading.Thread(target=srv.serve_forever, daemon=True).start()
-LIGAR = {'pt': ('Ligar', 'Desligar'), 'en': ('Turn on', 'Turn off'), 'es': ('Encender', 'Apagar'),
-         'de': ('Einschalten', 'Ausschalten'), 'fr': ('Activer', 'Désactiver'), 'it': ('Accendi', 'Spegni')}
-ON, FOLD, B1, B2 = '#sessionMetroOnBtn', '#sessionMetroFold', '#sessionMetroMainBtn', '#sessionMetroChalBtn'
+ESTADO = {'pt': ('Desligado', 'Ligado'), 'en': ('Off', 'On'), 'es': ('Apagado', 'Encendido'),
+          'de': ('Aus', 'Ein'), 'fr': ('Désactivé', 'Activé'), 'it': ('Spento', 'Acceso')}
+CHAVE, TXT, QUEM = '#sessionMetroSwitch', '#metroStateText', '#metroBoxTopic'
 ST = '[state.metroOnMain, state.metroOnChallenge, metroRunning]'
 
 with sync_playwright() as p:
@@ -47,21 +47,28 @@ with sync_playwright() as p:
         g = novo(modo, depois)
         if nome == 'sorteio, Assunto 1':
             foto(g, 'metro-linha')
-        g.click(ON); g.wait_for_timeout(200)
+        assunto = f'Assunto {alvo + 1}'
+        ok(nome + ': desligado, só uma linha com o assunto da vez', g.inner_text(QUEM) == assunto
+           and g.inner_text(TXT) == 'Desligado' and not g.is_visible('.bpm-controls'))
+        g.click(CHAVE); g.wait_for_timeout(250)
         s = g.evaluate(ST)
-        ok(nome + ': um toque liga só o assunto da vez', s == [alvo == 0, alvo == 1, True], s)
-        botoes = [g.inner_text(b + ' .metro-topic-act') for b in (B1, B2)]
-        ok('  botões dizem o que fazem', botoes == (['Desligar', 'Ligar'] if alvo == 0 else ['Ligar', 'Desligar']), botoes)
-        ok('  o quadro abre com o andamento', g.is_visible('.bpm-controls') and not g.is_visible(ON))
-        if nome == 'sorteio, Assunto 1':
-            foto(g, 'metro-ligado')
-        g.click([B1, B2][alvo]); g.wait_for_timeout(200)
-        ok('  desligar silencia, e o quadro continua aberto',
-           g.evaluate(ST) == [False] * 3 and g.is_visible('.bpm-controls') and not g.is_visible(ON))
+        ok('  um toque liga só ele', s == [alvo == 0, alvo == 1, True], s)
+        ok('  o quadro abre com o andamento', g.is_visible('.bpm-controls') and g.inner_text(TXT) == 'Ligado'
+           and g.get_attribute(CHAVE, 'aria-checked') == 'true')
+        foto(g, 'metro-ligado-' + modo + str(alvo + 1))
+        g.click(CHAVE); g.wait_for_timeout(200)
+        ok('  desligar silencia e volta a uma linha', g.evaluate(ST) == [False] * 3 and not g.is_visible('.bpm-controls'))
+
+    # Cada assunto mostra o próprio estado quando chega a vez dele
+    g = novo('turns'); g.click(CHAVE); g.evaluate('endTurn(); beginTurn()'); g.wait_for_timeout(200)
+    ok('Assunto 1 ligado, 2 desligado: no 2, a chave aparece desligada e nada toca',
+       g.inner_text(TXT) == 'Desligado' and g.evaluate(ST) == [True, False, False])
+    g.evaluate('endTurn(); beginTurn()'); g.wait_for_timeout(200)
+    ok('  de volta ao 1, ligado e tocando', g.inner_text(TXT) == 'Ligado' and g.evaluate(ST) == [True, False, True])
 
     g = novo('turns', 'endTurn()')
-    ok('espera: a linha já fala do próximo assunto', 'Assunto 2' in g.inner_text(FOLD), g.inner_text(FOLD))
-    g.click(ON)
+    ok('espera: a linha já fala do próximo assunto', g.inner_text(QUEM) == 'Assunto 2')
+    g.click(CHAVE)
     ok('  liga o próximo, sem tocar ainda', g.evaluate(ST) == [False, True, False])
     g.click('.bpm-step-btn >> text="+5"')
     ok('  o andamento ajustado é o do próximo', g.evaluate('[state.metroBpmMain, state.metroBpmChallenge]') == [80, 105])
@@ -73,26 +80,24 @@ with sync_playwright() as p:
     g = novo('turns', 'state.breakPending = true; state.breakTimeLeft = 60; endTurn()')
     ok('pausa dos turnos: vale o próximo assunto', g.evaluate("[state.mode, getMetroTopic()]") == ['break', 'challenge'])
     g = novo('random', 'startBreak()')
-    g.click(ON)
+    g.click(CHAVE)
     ok('pausa do sorteio: liga o Assunto 1, em silêncio', g.evaluate(ST) == [True, False, False])
     g = novo('random', 'togglePause()')
-    g.click(ON); antes = g.evaluate(ST); g.evaluate('togglePause()'); g.wait_for_timeout(200)
+    g.click(CHAVE); antes = g.evaluate(ST); g.evaluate('togglePause()'); g.wait_for_timeout(200)
     ok('sessão pausada: liga e só toca ao continuar', antes == [True, False, False] and g.evaluate(ST) == [True, False, True])
 
-    g = novo('random')
-    g.click(FOLD)
-    ok('tocar no resto da linha só abre o quadro', g.evaluate(ST) == [False] * 3 and g.is_visible('.bpm-controls'))
-    foto(g, 'metro-aberto')
-
-    g = novo('random', w=320, h=568)
-    for l, (liga, desliga) in LIGAR.items():
-        g.evaluate(f"state.metroPanelOpen = false; state.metroOnMain = false; setLanguage('{l}')")
-        larga = g.evaluate("document.documentElement.scrollWidth - innerWidth")
-        r = g.evaluate("""() => { const a = document.querySelector('#sessionMetroOnBtn').getBoundingClientRect(),
-            c = document.querySelector('#sessionMetroBox').getBoundingClientRect(),
-            f = document.querySelector('#sessionMetroFold .fold-title'); return [a.right <= c.right - 5, a.height >= 44, f.scrollWidth <= f.clientWidth + 1] }""")
-        t1 = g.inner_text(ON); g.click(ON); t2 = g.inner_text(B1 + ' .metro-topic-act')
-        ok(f'{l}: textos e espaço em celular pequeno', (t1, t2) == (liga, desliga) and larga <= 0 and all(r), [t1, t2, r])
+    for larg in (320, 390):
+        g = novo('random', w=larg, h=568)
+        for l, (desl, lig) in ESTADO.items():
+            for on in (False, True):
+                g.evaluate(f"state.metroOnMain = {str(on).lower()}; setLanguage('{l}')")
+                r = g.evaluate("""() => { const q = s => document.querySelector(s).getBoundingClientRect(), k = q('.metro-knob'), c = q('#sessionMetroBox'),
+                    t = q('#metroStateText'), n = q('#metroBoxTitle'), p = q('#metroBoxTopic');
+                    return [k.right <= c.right - 5, q('#sessionMetroSwitch').height >= 44, n.right <= (t.width ? t.left : k.left), p.right <= (t.width ? t.left : k.left), p.height < 32,
+                      document.documentElement.scrollWidth <= innerWidth] }""")
+                ok(f'{l}, {larg} px: {lig if on else desl}', g.text_content(TXT) == (lig if on else desl) and all(r), '' if all(r) else r)
+            if larg == 320 and l == 'fr':
+                foto(g, 'metro-fr-320')
 
     ok('sem erros na página', not erros, erros or '')
     nav.close()
