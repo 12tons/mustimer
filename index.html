@@ -3402,7 +3402,8 @@
         const AudioContextClass = window.AudioContext || window.webkitAudioContext;
         audioCtx = new AudioContextClass();
       }
-      if (audioCtx.state === 'suspended') {
+      // Não só 'suspended': uma ligação ou outro aplicativo deixa o áudio como 'interrupted'
+      if (audioCtx.state !== 'running') {
         audioCtx.resume().catch(() => {});
       }
       if (!noiseBuffer && audioCtx) {
@@ -3414,6 +3415,56 @@
         }
       }
     }
+
+    // O aparelho pode cortar o áudio no meio da sessão e não devolver, às vezes até dizendo que está tudo
+    // bem ('running'), com o relógio do som parado. Aí só um áudio novo resolve.
+    let audioCheck = null;   // última leitura do relógio do som
+    let audioStalls = 0;     // leituras seguidas sem andar
+    let audioResetAt = 0;
+
+    function resetAudio() {
+      const old = audioCtx;
+      audioCtx = null;
+      noiseBuffer = null;
+      audioCheck = null;
+      audioStalls = 0;
+      audioResetAt = performance.now();
+      if (old) {
+        try { old.close().catch(() => {}); } catch (e) {}
+      }
+      stopMetronome();
+      initAudio();
+      syncMetronome(false);
+    }
+
+    function checkAudio() {
+      if (!state.running || state.paused || !audioCtx || document.hidden) {
+        audioCheck = null;
+        audioStalls = 0;
+        return;
+      }
+      const now = performance.now();
+      if (audioCheck && now - audioCheck.at < 900) return;
+      if (audioCheck && audioCtx.currentTime <= audioCheck.time) {
+        audioStalls++;
+        initAudio();
+        if (audioStalls >= 2 && now - audioResetAt > 5000) {
+          resetAudio();
+          return;
+        }
+      } else {
+        audioStalls = 0;
+      }
+      audioCheck = { at: now, time: audioCtx.currentTime };
+    }
+    setInterval(checkAudio, 1000);
+
+    // Alguns aparelhos só devolvem o som durante um toque na tela
+    document.addEventListener('click', () => {
+      if (!state.running || state.paused || !audioCtx) return;
+      if (audioStalls > 0) resetAudio();
+      else if (audioCtx.state !== 'running') initAudio();
+    }, true);
 
     function playTone(freq, startTime, duration, type = 'sine', volume = 0.3) {
       const osc = audioCtx.createOscillator();
@@ -3686,7 +3737,9 @@
         state.metroOnChallenge = !state.metroOnChallenge;
         document.getElementById('metroOnChallenge').checked = state.metroOnChallenge;
       }
-      syncMetronome(false);
+      // Ligar na mão começa com um áudio novo: desligar e ligar sempre resolve
+      if (state.running && !state.paused && (target === 'main' ? state.metroOnMain : state.metroOnChallenge)) resetAudio();
+      else syncMetronome(false);
       renderMetroPanel();
       renderRepPanel();
     }
@@ -5493,7 +5546,9 @@
       else lastTickMs = Date.now() - pausedRemainderMs;
       saveActiveSession();
       document.getElementById('pauseBtn').textContent = state.paused ? t('btnResume') : t('btnPause');
-      syncMetronome(false);
+      // Quem pausou pode ter saído do app, e o aparelho pode ter cortado o áudio: recomeça com um novo
+      if (state.paused) syncMetronome(false);
+      else resetAudio();
       renderUI();
     }
 
@@ -9239,9 +9294,11 @@
         if (cfg.accents[beatIndex] === -1) level = 'mute';
       }
 
-      scheduleMetroClick(metroNextNoteTime, level, state.metroSound, state.metroVol);
+      // Depois de um tempo parado em segundo plano, pula os cliques perdidos em vez de tocar todos juntos
+      var late = metroNextNoteTime < audioCtx.currentTime - 0.15;
+      if (!late) scheduleMetroClick(metroNextNoteTime, level, state.metroSound, state.metroVol);
 
-      if (subIndex === 0) {
+      if (subIndex === 0 && !late) {
         var delayMs = Math.max(0, (metroNextNoteTime - audioCtx.currentTime) * 1000);
         var capturedBeat = beatIndex;
         var visId = setTimeout(function () {

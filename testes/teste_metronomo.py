@@ -99,6 +99,48 @@ with sync_playwright() as p:
             if larg == 320 and l == 'fr':
                 foto(g, 'metro-fr-320')
 
+    # O aparelho corta o áudio no meio da sessão (relato do dono, 2027-01-01): a chave dizia "Ligado", sem som
+    ESPIA = """window.CLIQUES = 0; for (const P of [OscillatorNode, AudioBufferSourceNode]) { const s = P.prototype.start;
+      P.prototype.start = function () { if (!this.context.morto) CLIQUES++; return s.apply(this, arguments); }; } 0"""
+    CORTA = """estado => { const c = audioCtx, t = c.currentTime; c.morto = true; c.resume = () => Promise.resolve();
+      Object.defineProperty(c, 'currentTime', { get: () => t }); Object.defineProperty(c, 'state', { get: () => estado }); }"""
+
+    def cliques(g, ms=1600):
+        g.evaluate('CLIQUES = 0'); g.wait_for_timeout(ms)
+        return g.evaluate('CLIQUES')
+
+    for modo in ('turns', 'random'):
+        for estado in ('interrupted', 'suspended', 'running'):
+            g = novo(modo); g.evaluate(ESPIA)
+            g.click(CHAVE)
+            ok(f'{modo}, {estado}: toca antes do corte', cliques(g) >= 2)
+            g.evaluate('state.metroOnChallenge = true; ' + ('endTurn(); beginTurn()' if modo == 'turns' else 'triggerChallenge()'))
+            g.evaluate(CORTA, estado)
+            g.evaluate('endTurn(); beginTurn()' if modo == 'turns' else 'finishChallenge()')
+            g.wait_for_timeout(200); g.click(CHAVE); g.click(CHAVE)
+            ok('  desligar e ligar traz o som de volta', cliques(g) >= 2)
+            g.evaluate(CORTA, estado); g.wait_for_timeout(8000)
+            ok('  sem tocar em nada, volta sozinho', cliques(g) >= 2)
+    # O caso relatado: sai do app sem pausar, volta um minuto depois, pausa, continua, vai ao 2 e volta ao 1
+    SOME = """v => { Object.defineProperty(document, 'hidden', { configurable: true, get: () => v });
+      Object.defineProperty(document, 'visibilityState', { configurable: true, get: () => v ? 'hidden' : 'visible' });
+      document.dispatchEvent(new Event('visibilitychange')); }"""
+    for estado in ('interrupted', 'suspended', 'running'):
+        g = novo('turns'); g.evaluate(ESPIA); g.click(CHAVE); g.evaluate('state.metroOnChallenge = true')
+        g.evaluate(SOME, True); g.evaluate(CORTA, estado); g.evaluate('lastTickMs -= 70000'); g.wait_for_timeout(1500)
+        g.evaluate(SOME, False); g.wait_for_timeout(300); g.click('#pauseBtn'); g.wait_for_timeout(300)
+        ok(f'sair, voltar e pausar ({estado}): em silêncio', cliques(g) == 0)
+        g.click('#pauseBtn'); ok('  ao continuar, toca', cliques(g) >= 2)
+        g.evaluate('endTurn()'); g.click('#turnBtn'); ok('  Assunto 2 toca', cliques(g) >= 2)
+        g.evaluate('endTurn()'); g.click('#turnBtn'); ok('  de volta ao 1, toca', cliques(g) >= 2)
+
+    g = novo('random'); g.evaluate(ESPIA); g.click(CHAVE); g.wait_for_timeout(400)
+    g.evaluate('CLIQUES = 0; metroNextNoteTime -= 600; metroScheduler()')
+    ok('dez minutos parado em segundo plano: sem rajada de cliques', g.evaluate('CLIQUES') <= 2, g.evaluate('CLIQUES'))
+    ok('  e segue no andamento', 2 <= cliques(g, 3000) <= 5)
+    g = novo('random'); g.evaluate(ESPIA); g.click(CHAVE); g.evaluate('window.A = audioCtx'); g.wait_for_timeout(6000)
+    ok('áudio saudável: não é trocado à toa', g.evaluate('A === audioCtx'))
+
     ok('sem erros na página', not erros, erros or '')
     nav.close()
 

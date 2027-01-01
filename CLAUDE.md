@@ -130,6 +130,9 @@ Este arquivo é público: não copiar para cá planos, datas nem assuntos pessoa
 - 2026-12-31: a cópia da sessão em andamento só é apagada depois que o histórico foi mesmo gravado. Se a gravação
   falhar, "Salvo no histórico" não aparece, e o app oferece a sessão de novo ao reabrir. `persistFinishedSession`
   devolve `false` só nesse caso.
+- 2027-01-01: o aparelho pode cortar o áudio no meio da sessão (ligação, outro aplicativo) e o metrônomo ficava
+  "Ligado" sem som. Agora `checkAudio` confere a cada segundo se o relógio do som anda e, se parar, cria um áudio
+  novo (`resetAudio`). Ligar a chave na sessão e sair da pausa também criam um.
 
 ## Ideias para depois
 - Organizar o código, juntando os blocos que se sobrepõem.
