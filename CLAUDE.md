@@ -25,6 +25,8 @@ Este arquivo é público: não copiar para cá planos, datas nem assuntos pessoa
 - `testes/teste_instalar.py`: link `#instalar`, idioma pelo link e logo do rodapé. Rodar ao mexer na
   instalação, no guia ou no idioma.
 - `testes/teste_metronomo.py`: ligar e desligar o metrônomo no meio da sessão. Rodar ao mexer no quadro dele.
+- `testes/teste_evolucao.py`: aba Evolução e o metrônomo guardado em cada sessão. Rodar ao mexer nela, no
+  histórico ou no compartilhamento.
 - `manifest.json` e ícones: app instalado.
 
 ## Cuidados
@@ -72,6 +74,11 @@ Este arquivo é público: não copiar para cá planos, datas nem assuntos pessoa
   assuntos e o som do clique (sem o volume); sem ela, o preset não mexe no metrônomo da tela. Salvar com o mesmo nome atualiza. Os três de fábrica não se
   apagam. Vão no backup; backups antigos, sem presets, continuam válidos.
 - 2026-12-25: usar os símbolos "h", "min" e "s" com espaço ("1 h 15 min"), nunca "m" para minutos.
+- 2027-01-01: Evolução em duas telas: a lista de itens com o último BPM e, ao tocar, o relatório do item, com o
+  gráfico do BPM final por sessão. Sem cartões na lista, medalhas, metas ou uma linha por BPM: as repetições são
+  agrupadas em faixas de 10 BPM, pelo BPM de cada uma. Não interpolar nem inventar o que falta.
+- 2027-01-01: cada sessão guarda `metro` (`{ main: { start, end, beats }, challenge }`), campo opcional. Um andamento
+  só conta depois de 5 s, ou ao marcar uma repetição. Sessões antigas usam o BPM das repetições e ficam sem compasso.
 - 2026-12-25: na Evolução, os assuntos se chamam "Assunto 1" e "Assunto 2", não "Foco" e "Desafio".
 - 2026-12-25: ritmos do usuário (`mustimer_rhythms_v1`): grupo "Meus ritmos" na lista do metrônomo, comum
   aos dois assuntos. Guardam tempos, subdivisão e acentos, sem o andamento, como os ritmos de fábrica.

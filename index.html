@@ -990,24 +990,6 @@
       color: #6ee7b7;
     }
 
-    .role-tag {
-      display: inline-block;
-      font-size: 0.68rem;
-      font-weight: 700;
-      padding: 2px 7px;
-      border-radius: 999px;
-    }
-
-    .role-tag-main {
-      background: rgba(59, 130, 246, 0.22);
-      color: #93c5fd;
-    }
-
-    .role-tag-chal {
-      background: rgba(245, 158, 11, 0.22);
-      color: #fcd34d;
-    }
-
     .tempo-breakdown {
       margin-top: 10px;
       padding-top: 8px;
@@ -1146,132 +1128,87 @@
       color: #93c5fd;
     }
 
-    .kpi-grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 8px;
-      margin-bottom: 12px;
-    }
+    /* Evolução: lista de itens e relatório de cada um */
+    #historyView { padding: 4px 0 8px; }
+    #historyView h2, #historyView h3, #historyView p, #historyView ul { margin: 0; padding: 0; }
+    #historyView ul { list-style: none; }
+    #historyView h2:focus { outline: none; }
+    #historyView button { font: inherit; color: inherit; background: none; border: none; cursor: pointer; touch-action: manipulation; }
+    #historyView :is(button, svg):focus-visible { outline: 3px solid #93c5fd; outline-offset: 2px; border-radius: 10px; }
+    .evo-sr { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+    .evo-q { width: 17px; height: 17px; flex: none; margin-right: 7px; vertical-align: -3px; }
 
-    .kpi-card {
-      background: rgba(15, 23, 42, 0.65);
-      border: 1px solid var(--card-light);
-      border-radius: 11px;
-      padding: 10px 8px;
-      text-align: center;
-    }
+    .evo-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 48px; }
+    .evo-head h2 { font-size: 1.75rem; font-weight: 800; }
+    #historyView .evo-share { width: 48px; height: 48px; flex: none; display: grid; place-items: center; border-radius: 12px; background: var(--card); }
+    #historyView .evo-back { display: inline-flex; align-items: center; gap: 12px; min-height: 48px; padding: 0 12px 0 2px; font-size: 1.05rem; }
+    .evo-title { font-size: 1.6rem; font-weight: 800; line-height: 1.2; overflow-wrap: anywhere; }
 
-    .kpi-card span {
-      display: block;
-      font-size: 0.72rem;
-      color: var(--muted);
-      margin-bottom: 4px;
-    }
+    .evo-period { display: grid; grid-template-columns: repeat(3, 1fr); margin: 8px 0 18px; }
+    #historyView .evo-period button { min-height: 46px; padding: 4px; font-size: 1rem; color: #cbd5e1; }
+    #historyView .evo-period [aria-pressed="true"] { color: var(--text); font-weight: 700; }
+    #historyView .evo-line [aria-pressed="true"] { box-shadow: inset 0 -3px 0 var(--primary); }
+    .evo-seg { margin: 14px 0; background: var(--card); border-radius: 12px; }
+    #historyView .evo-seg button { border-radius: 12px; }
+    #historyView .evo-seg [aria-pressed="true"] { background: #2563eb; }
 
-    .kpi-card strong {
-      font-size: 1.15rem;
-      color: var(--text);
-      font-variant-numeric: tabular-nums;
-    }
+    .evo-cols { display: flex; justify-content: space-between; gap: 12px; padding-bottom: 10px; color: #cbd5e1; font-size: 0.95rem; }
+    .evo-cols strong { color: var(--text); font-size: 1.05rem; }
+    .evo-items { border-top: 1px solid #475569; }
+    .evo-items li { border-bottom: 1px solid #475569; }
+    #historyView .evo-item { display: flex; align-items: center; gap: 14px; width: 100%; min-height: 64px; padding: 14px 2px; text-align: left; }
+    .evo-item-main { flex: 1; min-width: 0; display: grid; gap: 6px; }
+    .evo-item-name { font-size: 1.1rem; font-weight: 700; line-height: 1.25; overflow-wrap: anywhere; }
+    .evo-item-meta { color: #cbd5e1; font-size: 0.93rem; }
+    .evo-item-q { display: flex; flex-wrap: wrap; gap: 4px 20px; font-size: 0.97rem; font-variant-numeric: tabular-nums; }
+    .evo-item-bpm { color: #93c5fd; font-size: 1.6rem; font-weight: 800; font-variant-numeric: tabular-nums; }
+    .evo-item-bpm.none { color: #94a3b8; }
+    .evo-item > svg { flex: none; }
+    .evo-legend { display: flex; flex-wrap: wrap; gap: 8px 22px; margin-top: 18px; color: #cbd5e1; font-size: 0.93rem; }
+    #historyView .evo-empty { padding: 18px 0 22px; color: #cbd5e1; line-height: 1.5; }
 
-    .item-overview-card {
-      width: 100%;
-      text-align: left;
-      background: rgba(15, 23, 42, 0.65);
-      border: 1px solid var(--card-light);
-      border-radius: 11px;
-      padding: 11px;
-      margin-bottom: 8px;
-      color: var(--text);
-      cursor: pointer;
-      transition: border-color 0.15s;
-    }
+    .evo-card { background: var(--card); border-radius: 16px; padding: 16px; margin-bottom: 12px; }
+    .evo-card h3, .evo-sess-head h3 { font-size: 1.1rem; font-weight: 700; }
+    .evo-big { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 16px; }
+    .evo-big strong { font-size: 2.625rem; font-weight: 800; line-height: 1.25; font-variant-numeric: tabular-nums; }
+    .evo-big span { color: #93c5fd; font-size: 1.1rem; font-weight: 700; }
+    #evoChart { margin: 4px 0 8px; }
+    #evoChart svg { display: block; max-width: 100%; cursor: pointer; }
+    #evoChart text { fill: var(--text); font-size: 15px; font-weight: 600; }
+    .evo-foot { color: #cbd5e1; font-size: 0.97rem; line-height: 1.45; }
+    #historyView .evo-nobpm { margin: 12px 0; font-size: 1.05rem; }
+    #historyView .evo-card .evo-foot { margin-top: 6px; }
+    .evo-three { display: grid; grid-template-columns: repeat(3, 1fr); margin-top: 14px; text-align: center; }
+    .evo-three > div + div { border-left: 1px solid #475569; }
+    .evo-three strong { display: block; font-size: 1.5rem; font-variant-numeric: tabular-nums; }
+    .evo-three .evo-q { width: 22px; height: 22px; vertical-align: -2px; }
+    .evo-three span { font-size: 0.95rem; color: #e2e8f0; overflow-wrap: anywhere; }
 
-    .item-overview-card:hover {
-      border-color: var(--primary);
-    }
+    #historyView .evo-tempo { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; min-height: 52px; padding: 8px 18px 8px 16px; margin-bottom: 12px; border-radius: 14px; background: #2563eb; color: #fff; font-size: 1.1rem; font-weight: 700; text-align: left; }
+    .evo-down { flex: none; }
+    .evo-tempo[aria-expanded="true"] .evo-down { transform: rotate(180deg); }
+    #historyView .evo-ranges { padding: 6px 16px; }
+    .evo-ranges li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 12px; padding: 11px 0; }
+    .evo-ranges li + li { border-top: 1px solid #334155; }
+    .evo-ranges .evo-item-q { gap: 4px 0; }
+    .evo-ranges .evo-item-q > span { min-width: 54px; }
 
-    .item-overview-card:last-child {
-      margin-bottom: 0;
-    }
-
-    .item-overview-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: baseline;
-      gap: 8px;
-      margin-bottom: 5px;
-    }
-
-    .item-overview-name {
-      font-size: 0.92rem;
-      font-weight: 700;
-      word-break: break-word;
-    }
-
-    .item-overview-meta {
-      font-size: 0.74rem;
-      color: var(--muted);
-      display: flex;
-      justify-content: space-between;
-      gap: 8px;
-      flex-wrap: wrap;
-      margin-bottom: 6px;
-    }
-
-    .timeline-row {
-      background: rgba(15, 23, 42, 0.65);
-      border: 1px solid rgba(148, 163, 184, 0.18);
-      border-radius: 10px;
-      padding: 10px;
-      margin-bottom: 8px;
-    }
-
-    .timeline-row:last-child {
-      margin-bottom: 0;
-    }
-
-    .timeline-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-      margin-bottom: 6px;
-      flex-wrap: wrap;
-    }
-
-    .timeline-date {
-      font-size: 0.82rem;
-      font-weight: 700;
-      color: var(--text);
-    }
-
-    .timeline-sub {
-      font-size: 0.74rem;
-      color: var(--muted);
-      margin-bottom: 6px;
-      line-height: 1.35;
-    }
-
-    .session-hist-card {
-      background: rgba(15, 23, 42, 0.65);
-      border: 1px solid rgba(148, 163, 184, 0.18);
-      border-radius: 10px;
-      padding: 10px;
-      margin-bottom: 8px;
-    }
-
-    .session-hist-card:last-child {
-      margin-bottom: 0;
-    }
-
-    .session-hist-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-      margin-bottom: 6px;
-    }
+    .evo-sess-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 52px; }
+    #historyView .evo-sess-head button { min-height: 44px; padding: 0 2px; color: #93c5fd; font-weight: 600; }
+    .evo-sess { background: var(--card); border-radius: 14px; margin-bottom: 8px; }
+    .evo-sess-top { display: flex; align-items: stretch; }
+    #historyView .evo-sess-row { flex: 1; min-width: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 2px 14px; min-height: 54px; padding: 8px 0 8px 14px; text-align: left; font-size: 0.97rem; }
+    .evo-sess-row strong { min-width: 56px; }
+    .evo-sess-row span { color: #e2e8f0; }
+    .evo-sess-bpm { margin-left: auto; font-variant-numeric: tabular-nums; }
+    #historyView .evo-more { width: 50px; flex: none; display: grid; place-items: center; }
+    .evo-sess-info { padding: 2px 14px 14px; display: grid; gap: 8px; color: #cbd5e1; font-size: 0.93rem; line-height: 1.4; }
+    .evo-sess-menu { padding: 12px 14px 14px; border-top: 1px solid #334155; }
+    .evo-sess-menu > div { display: flex; gap: 10px; margin-top: 12px; }
+    #historyView .evo-sess-menu button { flex: 1; width: 100%; min-height: 46px; padding: 8px 12px; border-radius: 11px; background: #334155; font-weight: 700; }
+    #historyView .evo-sess-menu .danger { background: #b91c1c; color: #fff; }
+    .evo-error:not(:empty) { margin-top: 10px !important; color: #fca5a5; }
+    #copyPeriodReportBtn { width: 100%; min-height: 44px; margin-top: 10px; font-size: 0.9rem; }
 
     /* Aba Biblioteca */
     .lib-item-row {
@@ -1782,30 +1719,7 @@
     </div>
 
     <!-- ABA 2: EVOLUÇÃO E HISTÓRICO -->
-    <div id="historyView" class="hidden">
-      <div class="card" style="margin-bottom: 14px;">
-        <div class="summary-header" style="margin-bottom: 10px;">
-          <span class="section-title" style="margin-bottom: 0;" data-i18n="evoTitle">Evolução no Tempo</span>
-          <button id="copyPeriodReportBtn" type="button" class="rep-mini-btn rep-mini-btn-primary" data-i18n="btnSharePeriod" onclick="copyPeriodReport()">Copiar relatório</button>
-        </div>
-
-        <div class="period-pills">
-          <button type="button" class="period-btn" data-period="7" data-i18n="period7" onclick="setHistoryPeriod('7')">7 dias</button>
-          <button type="button" class="period-btn active" data-period="30" data-i18n="period30" onclick="setHistoryPeriod('30')">30 dias</button>
-          <button type="button" class="period-btn" data-period="all" data-i18n="periodAll" onclick="setHistoryPeriod('all')">Tudo</button>
-        </div>
-
-        <div class="form-group">
-          <label for="historyItemFilter" data-i18n="filterByItemLabel">Filtrar por item de estudo</label>
-          <select id="historyItemFilter" onchange="setHistoryItemFilter(this.value)"></select>
-        </div>
-
-        <div id="historyKpis" class="kpi-grid"></div>
-        <div id="historyOverallDist"></div>
-      </div>
-
-      <div id="historyDynamicCards"></div>
-    </div>
+    <div id="historyView" class="hidden"></div>
 
     <!-- ABA 3: BIBLIOTECA DE ITENS E BACKUP -->
     <div id="libraryView" class="hidden">
@@ -2053,21 +1967,15 @@
         statusDisabled: 'Desativada',
         wakeActive: 'Tela mantida acesa durante a sessão.',
         wakeFallback: 'Dica: mantenha a tela acesa para o alarme não pausar.',
-        evoTitle: 'Evolução no Tempo',
         btnSharePeriod: 'Copiar relatório',
         period7: '7 dias',
         period30: '30 dias',
         periodAll: 'Tudo',
-        filterByItemLabel: 'Filtrar por item de estudo',
         allItemsOption: 'Todos os itens',
         kpiTime: 'Tempo',
         kpiSessions: 'Sessões',
         kpiReps: 'Repetições',
         evoEmpty: 'Nenhuma sessão registrada neste período. Conclua uma sessão para começar a acompanhar sua evolução.',
-        evoByItemTitle: 'Resumo por Item (toque para detalhar)',
-        evoByTempoTitle: 'Desempenho por Andamento (BPM)',
-        evoTimelineTitle: 'Linha do Tempo das Sessões',
-        evoRecentSessions: 'Sessões Registradas',
         noRepsInFilter: 'Sem repetições registradas neste recorte.',
         lastPracticedToday: 'Hoje',
         lastPracticedYesterday: 'Ontem',
@@ -2201,21 +2109,15 @@
         statusDisabled: 'Off',
         wakeActive: 'Screen kept awake during session.',
         wakeFallback: 'Tip: keep your screen awake so the alarm does not pause.',
-        evoTitle: 'Progress Over Time',
         btnSharePeriod: 'Copy report',
         period7: '7 days',
         period30: '30 days',
         periodAll: 'All time',
-        filterByItemLabel: 'Filter by study item',
         allItemsOption: 'All items',
         kpiTime: 'Time',
         kpiSessions: 'Sessions',
         kpiReps: 'Reps',
         evoEmpty: 'No sessions logged in this period. Complete a session in the Timer to start tracking your progress.',
-        evoByItemTitle: 'By Study Item (tap to filter)',
-        evoByTempoTitle: 'Performance by Tempo (BPM)',
-        evoTimelineTitle: 'Session Timeline',
-        evoRecentSessions: 'Logged Sessions',
         noRepsInFilter: 'No repetitions logged in this view.',
         lastPracticedToday: 'Today',
         lastPracticedYesterday: 'Yesterday',
@@ -2349,21 +2251,15 @@
         statusDisabled: 'Desactivada',
         wakeActive: 'Pantalla activa durante la sesión.',
         wakeFallback: 'Consejo: mantén la pantalla encendida para no pausar la alarma.',
-        evoTitle: 'Evolución en el Tiempo',
         btnSharePeriod: 'Copiar informe',
         period7: '7 días',
         period30: '30 días',
         periodAll: 'Todo',
-        filterByItemLabel: 'Filtrar por tema de estudio',
         allItemsOption: 'Todos los temas',
         kpiTime: 'Tiempo',
         kpiSessions: 'Sesiones',
         kpiReps: 'Repeticiones',
         evoEmpty: 'No hay sesiones registradas en este período. Completa una sesión para ver tu evolución.',
-        evoByItemTitle: 'Por Tema (toca para detallar)',
-        evoByTempoTitle: 'Rendimiento por Tempo (BPM)',
-        evoTimelineTitle: 'Línea de Tiempo',
-        evoRecentSessions: 'Sesiones Registradas',
         noRepsInFilter: 'Sin repeticiones en este filtro.',
         lastPracticedToday: 'Hoy',
         lastPracticedYesterday: 'Ayer',
@@ -2497,21 +2393,15 @@
         statusDisabled: 'Aus',
         wakeActive: 'Bildschirm bleibt während der Sitzung aktiv.',
         wakeFallback: 'Tipp: Bildschirm nicht sperren, damit der Alarm läuft.',
-        evoTitle: 'Entwicklung über Zeit',
         btnSharePeriod: 'Bericht kopieren',
         period7: '7 Tage',
         period30: '30 Tage',
         periodAll: 'Gesamt',
-        filterByItemLabel: 'Nach Übe-Eintrag filtern',
         allItemsOption: 'Alle Einträge',
         kpiTime: 'Zeit',
         kpiSessions: 'Sitzungen',
         kpiReps: 'Wdh.',
         evoEmpty: 'Keine Sitzungen in diesem Zeitraum. Schließe eine Sitzung ab, um deinen Fortschritt zu sehen.',
-        evoByItemTitle: 'Nach Eintrag (tippen zum Filtern)',
-        evoByTempoTitle: 'Leistung nach Tempo (BPM)',
-        evoTimelineTitle: 'Zeitverlauf der Sitzungen',
-        evoRecentSessions: 'Gespeicherte Sitzungen',
         noRepsInFilter: 'Keine Wiederholungen in dieser Auswahl.',
         lastPracticedToday: 'Heute',
         lastPracticedYesterday: 'Gestern',
@@ -2645,21 +2535,15 @@
         statusDisabled: 'Désactivée',
         wakeActive: 'Écran maintenu allumé pendant la séance.',
         wakeFallback: 'Astuce : gardez l’écran allumé pour ne pas couper l’alarme.',
-        evoTitle: 'Évolution dans le Temps',
         btnSharePeriod: 'Copier le bilan',
         period7: '7 jours',
         period30: '30 jours',
         periodAll: 'Tout',
-        filterByItemLabel: 'Filtrer par sujet d’étude',
         allItemsOption: 'Tous les sujets',
         kpiTime: 'Temps',
         kpiSessions: 'Séances',
         kpiReps: 'Répétitions',
         evoEmpty: 'Aucune séance enregistrée sur cette période. Terminez une séance pour suivre votre progression.',
-        evoByItemTitle: 'Par Sujet (touchez pour filtrer)',
-        evoByTempoTitle: 'Performance par Tempo (BPM)',
-        evoTimelineTitle: 'Chronologie des Séances',
-        evoRecentSessions: 'Séances Enregistrées',
         noRepsInFilter: 'Aucune répétition dans cette sélection.',
         lastPracticedToday: 'Aujourd’hui',
         lastPracticedYesterday: 'Hier',
@@ -2793,21 +2677,15 @@
         statusDisabled: 'Disattivata',
         wakeActive: 'Schermo mantenuto attivo durante la sessione.',
         wakeFallback: 'Consiglio: tieni lo schermo acceso per non bloccare l’allarme.',
-        evoTitle: 'Evoluzione nel Tempo',
         btnSharePeriod: 'Copia report',
         period7: '7 giorni',
         period30: '30 giorni',
         periodAll: 'Tutto',
-        filterByItemLabel: 'Filtra per elemento di studio',
         allItemsOption: 'Tutti gli elementi',
         kpiTime: 'Tempo',
         kpiSessions: 'Sessioni',
         kpiReps: 'Ripetizioni',
         evoEmpty: 'Nessuna sessione in questo periodo. Completa una sessione nel Timer per iniziare a seguire i progressi.',
-        evoByItemTitle: 'Per Elemento (tocca per filtrare)',
-        evoByTempoTitle: 'Andamento per Tempo (BPM)',
-        evoTimelineTitle: 'Cronologia delle Sessioni',
-        evoRecentSessions: 'Sessioni Registrate',
         noRepsInFilter: 'Nessuna ripetizione in questa selezione.',
         lastPracticedToday: 'Oggi',
         lastPracticedYesterday: 'Ieri',
@@ -2940,6 +2818,154 @@
       }
     };
     Object.keys(TURN_TEXTS).forEach(l => Object.assign(translations[l], TURN_TEXTS[l]));
+
+    const EVO_TEXTS = {
+      "pt": {
+        "evoLastBpm": "Último BPM",
+        "evoFinalBpm": "BPM final por sessão",
+        "evoNoBpm": "Sem BPM registrado",
+        "evoNoBpmGroup": "Sem BPM",
+        "evoMixedBeats": "Compassos variados",
+        "evoByTempo": "Por andamento",
+        "evoSeeAll": "Ver todas ({n})",
+        "evoSeeLess": "Ver menos",
+        "evoRepOne": "1 repetição",
+        "evoRepMany": "{n} repetições",
+        "evoNoPractice": "Sem prática neste período",
+        "evoNoItems": "Você ainda não tem itens de estudo. Crie um na aba Itens.",
+        "evoNoDetail": "As avaliações dessas repetições não estão disponíveis.",
+        "evoStartEnd": "De {a} a {b} BPM",
+        "evoSessionMenu": "Opções da sessão de {d}",
+        "evoDeleteSession": "Apagar sessão",
+        "evoDeleteAsk": "Apagar esta sessão inteira? Ela sai do histórico dos dois assuntos.",
+        "evoDelete": "Apagar",
+        "evoDeleteFailed": "Não foi possível apagar. Tente de novo.",
+        "evoShareAria": "Compartilhar evolução",
+        "evoPeriodAria": "Período",
+        "evoChartHint": "Use as setas para ver cada sessão."
+      },
+      "en": {
+        "evoLastBpm": "Last BPM",
+        "evoFinalBpm": "Final BPM per session",
+        "evoNoBpm": "No BPM recorded",
+        "evoNoBpmGroup": "No BPM",
+        "evoMixedBeats": "Various meters",
+        "evoByTempo": "By tempo",
+        "evoSeeAll": "See all ({n})",
+        "evoSeeLess": "See less",
+        "evoRepOne": "1 repetition",
+        "evoRepMany": "{n} repetitions",
+        "evoNoPractice": "No practice in this period",
+        "evoNoItems": "You have no study items yet. Create one in the Items tab.",
+        "evoNoDetail": "Ratings for these repetitions are not available.",
+        "evoStartEnd": "From {a} to {b} BPM",
+        "evoSessionMenu": "Options for the session on {d}",
+        "evoDeleteSession": "Delete session",
+        "evoDeleteAsk": "Delete this entire session? It will be removed from the history of both topics.",
+        "evoDelete": "Delete",
+        "evoDeleteFailed": "Could not delete. Please try again.",
+        "evoShareAria": "Share progress",
+        "evoPeriodAria": "Period",
+        "evoChartHint": "Use the arrow keys to check each session."
+      },
+      "es": {
+        "evoLastBpm": "Último BPM",
+        "evoFinalBpm": "BPM final por sesión",
+        "evoNoBpm": "Sin BPM registrado",
+        "evoNoBpmGroup": "Sin BPM",
+        "evoMixedBeats": "Compases variados",
+        "evoByTempo": "Por tempo",
+        "evoSeeAll": "Ver todas ({n})",
+        "evoSeeLess": "Ver menos",
+        "evoRepOne": "1 repetición",
+        "evoRepMany": "{n} repeticiones",
+        "evoNoPractice": "Sin práctica en este período",
+        "evoNoItems": "Aún no tienes temas de estudio. Crea uno en la pestaña Temas.",
+        "evoNoDetail": "Las valoraciones de estas repeticiones no están disponibles.",
+        "evoStartEnd": "De {a} a {b} BPM",
+        "evoSessionMenu": "Opciones de la sesión del {d}",
+        "evoDeleteSession": "Borrar sesión",
+        "evoDeleteAsk": "¿Borrar esta sesión completa? Desaparecerá del historial de los dos temas.",
+        "evoDelete": "Borrar",
+        "evoDeleteFailed": "No se pudo borrar. Inténtalo de nuevo.",
+        "evoShareAria": "Compartir evolución",
+        "evoPeriodAria": "Período",
+        "evoChartHint": "Usa las flechas para ver cada sesión."
+      },
+      "de": {
+        "evoLastBpm": "Letzte BPM",
+        "evoFinalBpm": "End-BPM pro Sitzung",
+        "evoNoBpm": "Keine BPM erfasst",
+        "evoNoBpmGroup": "Ohne BPM",
+        "evoMixedBeats": "Verschiedene Taktarten",
+        "evoByTempo": "Nach Tempo",
+        "evoSeeAll": "Alle anzeigen ({n})",
+        "evoSeeLess": "Weniger anzeigen",
+        "evoRepOne": "1 Wiederholung",
+        "evoRepMany": "{n} Wiederholungen",
+        "evoNoPractice": "Nicht geübt in diesem Zeitraum",
+        "evoNoItems": "Du hast noch keine Übungsthemen. Lege eins im Tab Themen an.",
+        "evoNoDetail": "Die Bewertungen dieser Wiederholungen sind nicht verfügbar.",
+        "evoStartEnd": "Von {a} auf {b} BPM",
+        "evoSessionMenu": "Optionen für die Sitzung vom {d}",
+        "evoDeleteSession": "Sitzung löschen",
+        "evoDeleteAsk": "Diese ganze Sitzung löschen? Sie verschwindet aus dem Verlauf beider Themen.",
+        "evoDelete": "Löschen",
+        "evoDeleteFailed": "Löschen fehlgeschlagen. Bitte versuche es erneut.",
+        "evoShareAria": "Fortschritt teilen",
+        "evoPeriodAria": "Zeitraum",
+        "evoChartHint": "Mit den Pfeiltasten die einzelnen Sitzungen ansehen."
+      },
+      "fr": {
+        "evoLastBpm": "Dernier BPM",
+        "evoFinalBpm": "BPM final par séance",
+        "evoNoBpm": "Aucun BPM enregistré",
+        "evoNoBpmGroup": "Sans BPM",
+        "evoMixedBeats": "Mesures variées",
+        "evoByTempo": "Par tempo",
+        "evoSeeAll": "Tout voir ({n})",
+        "evoSeeLess": "Voir moins",
+        "evoRepOne": "1 répétition",
+        "evoRepMany": "{n} répétitions",
+        "evoNoPractice": "Pas de pratique sur cette période",
+        "evoNoItems": "Vous n’avez pas encore de sujets d’étude. Créez-en un dans l’onglet Sujets.",
+        "evoNoDetail": "Les évaluations de ces répétitions ne sont pas disponibles.",
+        "evoStartEnd": "De {a} à {b} BPM",
+        "evoSessionMenu": "Options de la séance du {d}",
+        "evoDeleteSession": "Supprimer la séance",
+        "evoDeleteAsk": "Supprimer toute cette séance ? Elle disparaîtra de l’historique des deux sujets.",
+        "evoDelete": "Supprimer",
+        "evoDeleteFailed": "Suppression impossible. Réessayez.",
+        "evoShareAria": "Partager l’évolution",
+        "evoPeriodAria": "Période",
+        "evoChartHint": "Utilisez les flèches pour voir chaque séance."
+      },
+      "it": {
+        "evoLastBpm": "Ultimo BPM",
+        "evoFinalBpm": "BPM finale per sessione",
+        "evoNoBpm": "Nessun BPM registrato",
+        "evoNoBpmGroup": "Senza BPM",
+        "evoMixedBeats": "Tempi vari",
+        "evoByTempo": "Per andamento",
+        "evoSeeAll": "Vedi tutte ({n})",
+        "evoSeeLess": "Vedi meno",
+        "evoRepOne": "1 ripetizione",
+        "evoRepMany": "{n} ripetizioni",
+        "evoNoPractice": "Nessuno studio in questo periodo",
+        "evoNoItems": "Non hai ancora brani da studiare. Creane uno nella scheda Brani.",
+        "evoNoDetail": "Le valutazioni di queste ripetizioni non sono disponibili.",
+        "evoStartEnd": "Da {a} a {b} BPM",
+        "evoSessionMenu": "Opzioni della sessione del {d}",
+        "evoDeleteSession": "Elimina sessione",
+        "evoDeleteAsk": "Eliminare tutta questa sessione? Sparirà dalla cronologia dei due argomenti.",
+        "evoDelete": "Elimina",
+        "evoDeleteFailed": "Impossibile eliminare. Riprova.",
+        "evoShareAria": "Condividi i progressi",
+        "evoPeriodAria": "Periodo",
+        "evoChartHint": "Usa le frecce per vedere ogni sessione."
+      }
+    };
+    Object.keys(EVO_TEXTS).forEach(l => Object.assign(translations[l], EVO_TEXTS[l]));
 
     const PRESET_TEXTS = {
       "pt": {
@@ -3243,6 +3269,7 @@
       renderFoldSummaries();
       if (state.running || state.mode === 'finished') return;
       unmarkChangedPreset();
+      if (currentTab === 'history' && tab !== 'history') closeItemReport(true);
       currentTab = tab;
 
       document.querySelectorAll('.nav-tab').forEach(btn => {
@@ -3929,6 +3956,7 @@
         bpm,
         elapsedSec: state.elapsedSec
       });
+      noteMetro(true);
       saveActiveSession();
       renderRepPanel();
     }
@@ -4140,6 +4168,7 @@
         totalChallenges: state.totalChallenges,
         practiceMode: state.practiceMode,
         turnsDone: state.turnsDone,
+        metro: state.metroUsed || {},   // { main: { start, end, beats }, challenge: {...} }
         repLog: state.repLog.map(r => ({
           role: r.role,
           itemId: r.itemId,
@@ -4162,49 +4191,57 @@
       return true;
     }
 
-    // --- ABA EVOLUÇÃO ---
+    // --- ABA EVOLUÇÃO: lista de itens e, ao tocar em um, o relatório dele ---
+    // historyItemFilter: 'all' mostra a lista; o id de um item mostra o relatório
+    let evoUi = { tempo: false, all: false, session: null, menu: null, confirm: false };
+    let evoListScroll = 0;
+    let evoPushed = false;      // entrada no histórico do navegador, para o "voltar" do celular
+    let evoPoint = null;        // ponto escolhido no gráfico
+
+    const EVO_ICONS = {
+      hard: '<svg class="evo-q" viewBox="0 0 20 20" aria-hidden="true"><path fill="#f87171" d="M10 2 19 18H1z"/></svg>',
+      medium: '<svg class="evo-q" viewBox="0 0 20 20" aria-hidden="true"><circle fill="#fde047" cx="10" cy="10" r="8"/></svg>',
+      easy: '<svg class="evo-q" viewBox="0 0 20 20" aria-hidden="true"><path fill="none" stroke="#4ade80" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" d="M2.5 11 7.5 16 17.5 4.5"/></svg>',
+      next: '<svg width="12" height="20" viewBox="0 0 12 20" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" d="m2 2 8 8-8 8"/></svg>',
+      back: '<svg width="12" height="20" viewBox="0 0 12 20" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" d="m10 2-8 8 8 8"/></svg>',
+      down: '<svg class="evo-down" width="20" height="12" viewBox="0 0 20 12" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" d="m2 2 8 8 8-8"/></svg>',
+      share: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/></svg>',
+      more: '<svg width="22" height="6" viewBox="0 0 22 6" fill="currentColor" aria-hidden="true"><circle cx="3" cy="3" r="2.4"/><circle cx="11" cy="3" r="2.4"/><circle cx="19" cy="3" r="2.4"/></svg>'
+    };
+
     function setHistoryPeriod(period) {
       historyPeriod = period;
-      document.querySelectorAll('.period-btn').forEach(btn => {
-        btn.classList.toggle('active', btn.dataset.period === period);
-      });
+      evoPoint = null;
       renderHistoryView();
     }
 
-    function setHistoryItemFilter(val) {
-      historyItemFilter = val || 'all';
-      renderHistoryView();
+    // Sessões do período em que o item foi estudado, da mais recente para a mais antiga
+    function getSessionsFor(itemId) {
+      const days = historyPeriod === '7' ? 7 : historyPeriod === '30' ? 30 : 0;
+      const cutoffMs = days ? Date.now() - days * 86400000 : 0;
+      return sessionHistory
+        .filter(s => !(cutoffMs && new Date(s.dateISO).getTime() < cutoffMs))
+        .filter(s => itemId === 'all' || getItemRoles(s, itemId).length > 0)
+        .sort((a, b) => new Date(b.dateISO) - new Date(a.dateISO));
     }
 
     function getFilteredSessions() {
-      const nowMs = Date.now();
-      const cutoffMs = historyPeriod === '7'
-        ? nowMs - 7 * 86400000
-        : historyPeriod === '30'
-          ? nowMs - 30 * 86400000
-          : 0;
+      return getSessionsFor(historyItemFilter);
+    }
 
-      return sessionHistory.filter(s => {
-        const ts = new Date(s.dateISO).getTime();
-        if (cutoffMs && ts < cutoffMs) return false;
-        if (historyItemFilter === 'all') return true;
-        const inMain = s.mainItemId === historyItemFilter;
-        const inChal = s.challengeItemId === historyItemFilter && (s.challengeSec > 0 || s.challengesDone > 0 || (s.repLog || []).some(r => r.itemId === historyItemFilter));
-        const inReps = (s.repLog || []).some(r => r.itemId === historyItemFilter);
-        return inMain || inChal || inReps;
-      });
+    function getItemRoles(s, itemId) {
+      const reps = s.repLog || [];
+      const roles = [];
+      if (s.mainItemId === itemId || reps.some(r => r.itemId === itemId && r.role !== 'challenge')) roles.push('main');
+      if ((s.challengeItemId === itemId && ((s.challengeSec || 0) > 0 || (s.challengesDone || 0) > 0)) ||
+        reps.some(r => r.itemId === itemId && r.role === 'challenge')) roles.push('challenge');
+      return roles;
     }
 
     function getSessionTimeForFilter(session, itemId) {
       if (itemId === 'all') return session.durationSec || 0;
-      let sec = 0;
-      if (session.mainItemId === itemId) sec += (session.mainSec || 0);
-      if (session.challengeItemId === itemId && session.challengeItemId !== session.mainItemId) {
-        sec += (session.challengeSec || 0);
-      } else if (session.challengeItemId === itemId && session.challengeItemId === session.mainItemId) {
-        sec += (session.challengeSec || 0);
-      }
-      return sec;
+      return (session.mainItemId === itemId ? session.mainSec || 0 : 0) +
+        (session.challengeItemId === itemId ? session.challengeSec || 0 : 0);
     }
 
     function getSessionRepsForFilter(session, itemId) {
@@ -4213,318 +4250,428 @@
       return reps.filter(r => r.itemId === itemId);
     }
 
-    function populateHistoryFilterSelect() {
-      const sel = document.getElementById('historyItemFilter');
-      if (!sel) return;
+    const isBpm = v => typeof v === 'number' && isFinite(v) && v > 0;
 
-      const knownMap = new Map();
-      for (const item of studyItems) {
-        knownMap.set(item.id, item.name);
+    // BPM inicial e final do item na sessão. As sessões antigas só têm o BPM das repetições.
+    function getSessionMetro(s, itemId) {
+      let start = null;
+      let end = null;
+      const beats = [];
+      for (const role of getItemRoles(s, itemId)) {
+        const m = s.metro && s.metro[role];
+        const reps = (s.repLog || []).filter(r => r.itemId === itemId && (r.role === 'challenge') === (role === 'challenge') && isBpm(r.bpm));
+        const from = m && isBpm(m.start) ? m.start : reps.length ? reps[0].bpm : null;
+        const to = m && isBpm(m.end) ? m.end : reps.length ? reps[reps.length - 1].bpm : null;
+        if (start === null) start = from;
+        if (to !== null) end = to;
+        if (m && m.beats > 0 && !beats.includes(m.beats)) beats.push(m.beats);
       }
+      return { start, end, beats };
+    }
+
+    // Repetições em faixas de 10 BPM, pelo BPM de cada uma
+    function groupByBpmRange(entries) {
+      const map = new Map();
+      for (const r of entries) {
+        const key = isBpm(r.bpm) ? Math.floor(r.bpm / 10) * 10 : null;
+        if (!map.has(key)) map.set(key, []);
+        map.get(key).push(r);
+      }
+      return Array.from(map.entries())
+        .sort((a, b) => (a[0] === null ? 1 : b[0] === null ? -1 : a[0] - b[0]))
+        .map(([from, reps]) => ({
+          label: from === null ? t('evoNoBpmGroup') : `${from}–${from + 9} BPM`,
+          stats: tallyReps(reps)
+        }))
+        .filter(g => g.stats.total > 0);
+    }
+
+    function getItemReport(itemId) {
+      const sessions = getSessionsFor(itemId);
+      const rows = sessions.map(s => ({
+        s,
+        metro: getSessionMetro(s, itemId),
+        sec: getSessionTimeForFilter(s, itemId),
+        reps: getSessionRepsForFilter(s, itemId)
+      }));
+      const reps = rows.reduce((all, r) => all.concat(r.reps), []);
+      const ends = rows.map(r => r.metro.end).filter(v => v !== null);   // mais recente primeiro
+      const beats = new Set(rows.reduce((all, r) => all.concat(r.metro.beats), []));
+      return {
+        rows,
+        reps,
+        stats: tallyReps(reps),
+        sec: rows.reduce((sum, r) => sum + r.sec, 0),
+        lastBpm: ends.length ? ends[0] : null,
+        delta: ends.length > 1 ? ends[0] - ends[ends.length - 1] : null,
+        beatsLabel: beats.size === 0 ? '' : beats.size > 1 ? t('evoMixedBeats')
+          : [...beats][0] === 1 ? t('beatOne') : t('beatMany', { n: [...beats][0] }),
+        lastTs: rows.length ? new Date(rows[0].s.dateISO).getTime() : 0
+      };
+    }
+
+    // Todos os itens: os da biblioteca e os que só existem no histórico
+    function getKnownItems() {
+      const known = new Map(studyItems.map(i => [i.id, i.name]));
       for (const s of sessionHistory) {
-        if (s.mainItemId && !knownMap.has(s.mainItemId)) {
-          knownMap.set(s.mainItemId, s.mainItemName || '—');
-        }
-        if (s.challengeItemId && !knownMap.has(s.challengeItemId)) {
-          knownMap.set(s.challengeItemId, s.challengeItemName || '—');
-        }
-        for (const r of (s.repLog || [])) {
-          if (r.itemId && !knownMap.has(r.itemId)) {
-            knownMap.set(r.itemId, r.itemName || '—');
-          }
-        }
+        const add = (id, name) => { if (id && !known.has(id)) known.set(id, name || '—'); };
+        add(s.mainItemId, s.mainItemName);
+        if (getItemRoles(s, s.challengeItemId).length) add(s.challengeItemId, s.challengeItemName);
+        for (const r of (s.repLog || [])) add(r.itemId, r.itemName);
       }
+      return known;
+    }
 
-      if (historyItemFilter !== 'all' && !knownMap.has(historyItemFilter)) {
-        historyItemFilter = 'all';
-      }
+    const formatDelta = d => `${d > 0 ? '+' : d < 0 ? '−' : '±'}${Math.abs(d)} BPM`;
+    const sessionsLabel = n => (n === 1 ? t('sessionCountOne') : t('sessionsCountShort', { n }));
+    const repsLabel = n => (n === 1 ? t('evoRepOne') : t('evoRepMany', { n }));
 
-      let html = `<option value="all">${escapeHtml(t('allItemsOption'))}</option>`;
-      for (const [id, name] of knownMap.entries()) {
-        html += `<option value="${escapeHtml(id)}">${escapeHtml(name)}</option>`;
+    function formatDay(iso) {
+      const d = new Date(iso);
+      if (Number.isNaN(d.getTime())) return '—';
+      const opts = { day: 'numeric', month: 'short' };
+      if (Date.now() - d.getTime() > 300 * 86400000) opts.year = 'numeric';
+      const txt = d.toLocaleDateString(currentLang === 'pt' ? 'pt-BR' : currentLang, opts);
+      return currentLang === 'pt' ? txt.replace(/ de /g, ' ').replace('.', '') : txt;
+    }
+
+    function qualityHtml(st) {
+      return ['hard', 'medium', 'easy'].map(q =>
+        `<span>${EVO_ICONS[q]}<span class="evo-sr">${escapeHtml(getQualityLabel(q))}: </span>${st[q]}</span>`).join('');
+    }
+
+    function periodHtml(kind) {
+      return `<div class="evo-period ${kind}" role="group" aria-label="${escapeHtml(t('evoPeriodAria'))}">` +
+        [['7', 'period7'], ['30', 'period30'], ['all', 'periodAll']].map(([v, key]) =>
+          `<button type="button" data-act="period" data-v="${v}" aria-pressed="${historyPeriod === v}">${escapeHtml(t(key))}</button>`).join('') +
+        '</div>';
+    }
+
+    const shareHtml = show => show
+      ? `<button type="button" class="evo-share" data-act="share" aria-label="${escapeHtml(t('evoShareAria'))}">${EVO_ICONS.share}</button>` : '';
+
+    function evoListHtml() {
+      const items = Array.from(getKnownItems()).map(([id, name]) => ({ id, name, rep: getItemReport(id) }));
+      items.sort((a, b) => b.rep.lastTs - a.rep.lastTs);
+      const any = items.some(i => i.rep.rows.length);
+      const anyQuality = items.some(i => i.rep.stats.total);
+
+      const head = `<div class="evo-head"><h2 tabindex="-1" data-k="title">${escapeHtml(t('tabHistory'))}</h2>${shareHtml(any)}</div>${periodHtml('evo-line')}`;
+      if (!items.length) return `${head}<p class="evo-empty">${escapeHtml(t('evoNoItems'))}</p>`;
+
+      const rows = items.map(({ id, name, rep }) => `
+        <li><button type="button" class="evo-item" data-act="open" data-v="${escapeHtml(id)}">
+          <span class="evo-item-main">
+            <span class="evo-item-name">${escapeHtml(name)}</span>
+            <span class="evo-item-meta">${escapeHtml(rep.rows.length ? `${formatDurationShort(rep.sec)} · ${sessionsLabel(rep.rows.length)}` : t('evoNoPractice'))}</span>
+            ${rep.stats.total ? `<span class="evo-item-q">${qualityHtml(rep.stats)}</span>`
+              : rep.reps.length ? `<span class="evo-item-meta">${escapeHtml(repsLabel(rep.reps.length))}</span>` : ''}
+          </span>
+          <span class="evo-item-bpm ${rep.lastBpm === null ? 'none' : ''}"><span class="evo-sr">${escapeHtml(t('evoLastBpm'))}: </span>${rep.lastBpm === null ? '—' : rep.lastBpm}</span>
+          ${EVO_ICONS.next}
+        </button></li>`).join('');
+
+      return `${head}
+        ${any ? '' : `<p class="evo-empty">${escapeHtml(t('evoEmpty'))}</p>`}
+        <div class="evo-cols"><strong>${escapeHtml(t('tabLibrary'))}</strong><span aria-hidden="true">${escapeHtml(t('evoLastBpm'))}</span></div>
+        <ul class="evo-items">${rows}</ul>
+        ${anyQuality ? `<div class="evo-legend">${['hard', 'medium', 'easy'].map(q => `<span>${EVO_ICONS[q]}${escapeHtml(getQualityLabel(q))}</span>`).join('')}</div>` : ''}`;
+    }
+
+    function evoSessionHtml(row, i) {
+      const { s, metro, sec, reps } = row;
+      const open = evoUi.session === s.id;
+      const menu = evoUi.menu === s.id;
+      const day = formatDay(s.dateISO);
+      const bpm = metro.end === null ? '—' : metro.start === metro.end ? `${metro.end} BPM` : `${metro.start} → ${metro.end} BPM`;
+      const st = tallyReps(reps);
+      const beats = metro.beats.length > 1 ? t('evoMixedBeats') : metro.beats[0] === 1 ? t('beatOne') : metro.beats.length ? t('beatMany', { n: metro.beats[0] }) : '';
+      const roles = getItemRoles(s, historyItemFilter).map(r => t(r === 'main' ? 'metroUseMain' : 'metroUseChallenge')).join(' + ');
+      return `
+        <li class="evo-sess">
+          <div class="evo-sess-top">
+            <button type="button" class="evo-sess-row" data-act="session" data-v="${escapeHtml(s.id)}" aria-expanded="${open}">
+              <strong>${escapeHtml(day)}</strong><span>${escapeHtml(formatDurationShort(sec))}</span><span class="evo-sess-bpm">${escapeHtml(bpm)}</span>
+            </button>
+            <button type="button" class="evo-more" data-act="menu" data-v="${escapeHtml(s.id)}" aria-expanded="${menu}" aria-label="${escapeHtml(t('evoSessionMenu', { d: day }))}">${EVO_ICONS.more}</button>
+          </div>
+          ${open ? `<div class="evo-sess-info">
+            <p>${escapeHtml([formatDateShort(s.dateISO), roles, beats].filter(Boolean).join(' · '))}</p>
+            <p>${escapeHtml(metro.end === null ? t('evoNoBpm') : metro.start === metro.end ? `${metro.end} BPM` : t('evoStartEnd', { a: metro.start, b: metro.end }))}</p>
+            <p class="evo-item-q">${escapeHtml(repsLabel(reps.length))}${st.total ? qualityHtml(st) : ''}</p>
+          </div>` : ''}
+          ${menu ? `<div class="evo-sess-menu">${evoUi.confirm
+            ? `<p id="evoAsk">${escapeHtml(t('evoDeleteAsk'))}</p><div>
+                <button type="button" data-act="cancel" data-k="cancel" aria-describedby="evoAsk">${escapeHtml(t('btnCancel'))}</button>
+                <button type="button" class="danger" data-act="delete" data-v="${escapeHtml(s.id)}">${escapeHtml(t('evoDelete'))}</button></div>`
+            : `<button type="button" class="danger" data-act="ask" data-k="ask">${escapeHtml(t('evoDeleteSession'))}</button>`}
+            <p class="evo-error" id="evoDeleteError" role="alert"></p></div>` : ''}
+        </li>`;
+    }
+
+    function evoDetailHtml(itemId, name) {
+      const rep = getItemReport(itemId);
+      const head = `
+        <div class="evo-head"><button type="button" class="evo-back" data-act="back">${EVO_ICONS.back}${escapeHtml(t('tabHistory'))}</button>${shareHtml(rep.rows.length)}</div>
+        <h2 class="evo-title" tabindex="-1" data-k="title">${escapeHtml(name)}</h2>
+        ${periodHtml('evo-seg')}`;
+      if (!rep.rows.length) return `${head}<p class="evo-empty">${escapeHtml(t('evoNoPractice'))}</p>`;
+
+      const foot = [formatDurationShort(rep.sec), sessionsLabel(rep.rows.length), rep.beatsLabel].filter(Boolean).join(' · ');
+      const shown = evoUi.all ? rep.rows : rep.rows.slice(0, 1);
+      return `${head}
+        <section class="evo-card">
+          <h3>${escapeHtml(t('evoFinalBpm'))}</h3>
+          ${rep.lastBpm === null ? `<p class="evo-nobpm">${escapeHtml(t('evoNoBpm'))}</p>` : `
+            <p class="evo-big"><strong>${rep.lastBpm} BPM</strong>${rep.delta === null ? '' : `<span>${formatDelta(rep.delta)}</span>`}</p>
+            <div id="evoChart"></div>`}
+          <p class="evo-foot">${escapeHtml(foot)}</p>
+        </section>
+        <section class="evo-card">
+          <h3>${escapeHtml(repsLabel(rep.reps.length))}</h3>
+          ${rep.stats.total ? `<div class="evo-three">${['hard', 'medium', 'easy'].map(q =>
+            `<div><strong>${EVO_ICONS[q]}${rep.stats[q]}</strong><span>${escapeHtml(getQualityLabel(q))}</span></div>`).join('')}</div>`
+            : `<p class="evo-foot">${escapeHtml(t(rep.reps.length ? 'evoNoDetail' : 'noRepsInFilter'))}</p>`}
+        </section>
+        ${rep.stats.total ? `
+          <button type="button" class="evo-tempo" data-act="tempo" aria-expanded="${evoUi.tempo}">${escapeHtml(t('evoByTempo'))}${EVO_ICONS.down}</button>
+          ${evoUi.tempo ? `<ul class="evo-card evo-ranges">${groupByBpmRange(rep.reps).map(g =>
+            `<li><strong>${escapeHtml(g.label)}</strong><span class="evo-item-q">${qualityHtml(g.stats)}</span></li>`).join('')}</ul>` : ''}` : ''}
+        <div class="evo-sess-head"><h3>${escapeHtml(t('kpiSessions'))}</h3>
+          ${rep.rows.length > 1 ? `<button type="button" data-act="all" aria-expanded="${evoUi.all}">${escapeHtml(evoUi.all ? t('evoSeeLess') : t('evoSeeAll', { n: rep.rows.length }))}</button>` : ''}</div>
+        <ul class="evo-sessions">${shown.map(evoSessionHtml).join('')}</ul>`;
+    }
+
+    // Gráfico do BPM final: um lugar por sessão; sessão sem BPM deixa um vazio na linha
+    function drawEvoChart() {
+      const box = document.getElementById('evoChart');
+      if (!box) return;
+      const rows = getItemReport(historyItemFilter).rows.slice().reverse();
+      const W = Math.max(220, box.clientWidth);
+      const H = 168;
+      const padX = 20;
+      const top = 34;
+      const bottom = H - 34;
+      const vals = rows.map(r => r.metro.end);
+      const valid = vals.map((v, i) => i).filter(i => vals[i] !== null);
+      const lo = Math.min(...valid.map(i => vals[i]));
+      const hi = Math.max(...valid.map(i => vals[i]));
+      const x = i => (rows.length === 1 || valid.length === 1 ? W / 2 : padX + (i * (W - 2 * padX)) / (rows.length - 1));
+      const y = v => (hi === lo ? (top + bottom) / 2 : bottom - ((v - lo) * (bottom - top)) / (hi - lo));
+      const first = valid[0];
+      const last = valid[valid.length - 1];
+
+      let path = '';
+      vals.forEach((v, i) => {
+        if (v === null) return;
+        path += `${i > 0 && vals[i - 1] !== null ? 'L' : 'M'}${x(i).toFixed(1)} ${y(v).toFixed(1)}`;
+      });
+      const r = valid.length > 40 ? 2.2 : valid.length > 20 ? 3.2 : 5;
+      const dots = valid.map(i => `<circle cx="${x(i).toFixed(1)}" cy="${y(vals[i]).toFixed(1)}" r="${evoPoint === i ? r + 3 : r}" fill="${evoPoint === i ? '#f8fafc' : '#60a5fa'}"/>`).join('');
+
+      // Rótulo do lado em que a linha não passa
+      const label = (i, below) => `<text x="${x(i).toFixed(1)}" y="${(y(vals[i]) + (below ? 24 : -13)).toFixed(1)}" text-anchor="middle">${vals[i]}</text>`;
+      const second = valid.length > 1 ? vals[valid[1]] : null;
+      const before = valid.length > 1 ? vals[valid[valid.length - 2]] : null;
+      let labels = label(first, second !== null && second > vals[first]);
+      if (last !== first) labels += label(last, before > vals[last]);
+
+      let tip = '';
+      let tipText = '';
+      if (evoPoint !== null && vals[evoPoint] !== null && vals[evoPoint] !== undefined) {
+        tipText = `${formatDay(rows[evoPoint].s.dateISO)} · ${vals[evoPoint]} BPM`;
+        const w = tipText.length * 8 + 22;
+        const tx = Math.min(W - w - 1, Math.max(1, x(evoPoint) - w / 2));
+        const py = y(vals[evoPoint]);
+        const ty = py > 46 ? py - 44 : py + 14;
+        tip = `<g><rect x="${tx.toFixed(1)}" y="${ty.toFixed(1)}" width="${w}" height="30" rx="8" fill="#0f172a" stroke="#60a5fa"/><text x="${(tx + w / 2).toFixed(1)}" y="${(ty + 20).toFixed(1)}" text-anchor="middle">${escapeHtml(tipText)}</text></g>`;
       }
-      sel.innerHTML = html;
-      sel.value = historyItemFilter;
+      const sr = valid.map(i => `<li>${escapeHtml(`${formatDay(rows[i].s.dateISO)}: ${vals[i]} BPM`)}</li>`).join('');
+      box.innerHTML = `
+        <svg id="evoSvg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" tabindex="0" role="img" data-k="chart"
+          aria-label="${escapeHtml(`${t('evoFinalBpm')}: ${vals[first]} → ${vals[last]}. ${t('evoChartHint')}`)}">
+          <path d="${path}" fill="none" stroke="#60a5fa" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>${dots}${labels}${tip}
+        </svg>
+        <p class="evo-sr" aria-live="polite">${escapeHtml(tipText)}</p><ol class="evo-sr">${sr}</ol>`;
+
+      const svg = document.getElementById('evoSvg');
+      const pick = i => {
+        evoPoint = i;
+        const focused = document.activeElement === svg;
+        drawEvoChart();
+        if (focused) document.getElementById('evoSvg').focus({ preventScroll: true });
+      };
+      svg.addEventListener('click', e => {
+        const px = e.clientX - svg.getBoundingClientRect().left;
+        const near = valid.reduce((a, b) => (Math.abs(x(b) - px) < Math.abs(x(a) - px) ? b : a));
+        pick(evoPoint === near ? null : near);
+      });
+      svg.addEventListener('keydown', e => {
+        const at = valid.indexOf(evoPoint);
+        const to = { ArrowRight: Math.min(valid.length - 1, at + 1), ArrowLeft: at < 0 ? valid.length - 1 : Math.max(0, at - 1), Home: 0, End: valid.length - 1 }[e.key];
+        if (to !== undefined) pick(valid[to]);
+        else if (e.key === 'Escape' && evoPoint !== null) pick(null);
+        else return;
+        e.preventDefault();
+      });
     }
 
     function renderHistoryView() {
-      populateHistoryFilterSelect();
+      const view = document.getElementById('historyView');
+      const known = getKnownItems();
+      if (historyItemFilter !== 'all' && !known.has(historyItemFilter)) historyItemFilter = 'all';
+      const el = document.activeElement;
+      const keep = el && view.contains(el) ? el.dataset.k || [el.dataset.act, el.dataset.v] : null;
 
-      const sessions = getFilteredSessions();
-      const kpisEl = document.getElementById('historyKpis');
-      const overallEl = document.getElementById('historyOverallDist');
-      const dynamicEl = document.getElementById('historyDynamicCards');
-      const shareBtn = document.getElementById('copyPeriodReportBtn');
+      view.innerHTML = historyItemFilter === 'all' ? evoListHtml() : evoDetailHtml(historyItemFilter, known.get(historyItemFilter));
+      drawEvoChart();
 
-      let totalSec = 0;
-      let allReps = [];
-      for (const s of sessions) {
-        totalSec += getSessionTimeForFilter(s, historyItemFilter);
-        allReps = allReps.concat(getSessionRepsForFilter(s, historyItemFilter));
+      // Redesenhar não tira o foco de quem usa teclado ou leitor de tela
+      if (keep) {
+        const same = typeof keep === 'string'
+          ? view.querySelector(`[data-k="${keep}"]`)
+          : Array.from(view.querySelectorAll('[data-act]')).find(b => b.dataset.act === keep[0] && b.dataset.v === keep[1]);
+        if (same) same.focus({ preventScroll: true });
       }
-
-      kpisEl.innerHTML = `
-        <div class="kpi-card">
-          <span>${escapeHtml(t('kpiTime'))}</span>
-          <strong>${escapeHtml(formatDurationShort(totalSec))}</strong>
-        </div>
-        <div class="kpi-card">
-          <span>${escapeHtml(t('kpiSessions'))}</span>
-          <strong>${sessions.length}</strong>
-        </div>
-        <div class="kpi-card">
-          <span>${escapeHtml(t('kpiReps'))}</span>
-          <strong>${allReps.length}</strong>
-        </div>
-      `;
-
-      if (sessions.length === 0) {
-        shareBtn.classList.add('hidden');
-        overallEl.innerHTML = '';
-        dynamicEl.innerHTML = `
-          <div class="card">
-            <p class="summary-empty">${escapeHtml(t('evoEmpty'))}</p>
-          </div>
-        `;
-        return;
-      }
-
-      shareBtn.classList.remove('hidden');
-      shareBtn.textContent = t('btnSharePeriod');
-
-      if (allReps.length > 0) {
-        const stats = tallyReps(allReps);
-        overallEl.innerHTML = `
-          ${buildDistBarHtml(stats)}
-          ${buildPillsHtml(stats)}
-        `;
-      } else {
-        overallEl.innerHTML = `<p class="hint" style="margin-top: 4px;">${escapeHtml(t('noRepsInFilter'))}</p>`;
-      }
-
-      const cardsHtml = [];
-
-      // 1. Se "Todos os itens", mostrar resumo clicável por item
-      if (historyItemFilter === 'all') {
-        const itemStatsMap = new Map();
-        const ensureEntry = (id, fallbackName) => {
-          if (!id) return null;
-          if (!itemStatsMap.has(id)) {
-            itemStatsMap.set(id, {
-              id,
-              name: resolveItemName(id, fallbackName),
-              sessionIds: new Set(),
-              sec: 0,
-              reps: [],
-              lastTs: 0
-            });
-          }
-          return itemStatsMap.get(id);
-        };
-
-        for (const s of sessions) {
-          const ts = new Date(s.dateISO).getTime();
-          const mainEntry = ensureEntry(s.mainItemId, s.mainItemName);
-          if (mainEntry) {
-            mainEntry.sessionIds.add(s.id);
-            mainEntry.sec += (s.mainSec || 0);
-            if (ts > mainEntry.lastTs) mainEntry.lastTs = ts;
-          }
-          const chalUsed = (s.challengeSec || 0) > 0 || (s.challengesDone || 0) > 0 || (s.repLog || []).some(r => r.role === 'challenge');
-          if (chalUsed && s.challengeItemId) {
-            const chalEntry = ensureEntry(s.challengeItemId, s.challengeItemName);
-            if (chalEntry) {
-              chalEntry.sessionIds.add(s.id);
-              chalEntry.sec += (s.challengeSec || 0);
-              if (ts > chalEntry.lastTs) chalEntry.lastTs = ts;
-            }
-          }
-          for (const r of (s.repLog || [])) {
-            const e = ensureEntry(r.itemId, r.itemName);
-            if (e) {
-              e.sessionIds.add(s.id);
-              e.reps.push(r);
-              if (ts > e.lastTs) e.lastTs = ts;
-            }
-          }
-        }
-
-        const itemList = Array.from(itemStatsMap.values()).sort((a, b) => b.lastTs - a.lastTs);
-        const overviewRows = itemList.map(it => {
-          const st = tallyReps(it.reps);
-          const sessLabel = it.sessionIds.size === 1
-            ? t('sessionCountOne')
-            : t('sessionsCountShort', { n: it.sessionIds.size });
-          const bpms = Array.from(new Set(it.reps.filter(r => r.bpm !== null && r.bpm !== undefined).map(r => r.bpm))).sort((a, b) => a - b);
-          const bpmText = bpms.length === 0 ? '' : bpms.length === 1 ? ` • ${bpms[0]} BPM` : ` • ${bpms[0]}–${bpms[bpms.length - 1]} BPM`;
-
-          return `
-            <button type="button" class="item-overview-card" onclick="selectItemFilterFromCard('${escapeHtml(it.id)}')">
-              <div class="item-overview-top">
-                <span class="item-overview-name">${escapeHtml(it.name)}</span>
-                <span style="font-size: 0.74rem; color: var(--muted); flex-shrink: 0;">${escapeHtml(formatRelativeDay(it.lastTs))}</span>
-              </div>
-              <div class="item-overview-meta">
-                <span>${escapeHtml(formatDurationShort(it.sec))} • ${escapeHtml(sessLabel)}${escapeHtml(bpmText)}</span>
-                <span>${escapeHtml(t('repsCountShort', { n: st.total }))}</span>
-              </div>
-              ${st.total > 0 ? buildDistBarHtml(st, true) : ''}
-            </button>
-          `;
-        }).join('');
-
-        cardsHtml.push(`
-          <div class="card" style="margin-bottom: 14px;">
-            <div class="section-title">${escapeHtml(t('evoByItemTitle'))}</div>
-            ${overviewRows}
-          </div>
-        `);
-      }
-
-      // 2. Desempenho por Andamento (BPM) no período
-      if (allReps.length > 0) {
-        cardsHtml.push(`
-          <div class="card" style="margin-bottom: 14px;">
-            <div class="section-title">${escapeHtml(t('evoByTempoTitle'))}</div>
-            ${buildTempoRowsHtml(allReps)}
-          </div>
-        `);
-      }
-
-      // 3. Linha do tempo (quando filtrado por item) ou Sessões Registradas (com botão excluir)
-      const timelineRowsHtml = sessions.map(s => {
-        const reps = getSessionRepsForFilter(s, historyItemFilter);
-        const st = tallyReps(reps);
-        const dur = getSessionTimeForFilter(s, historyItemFilter);
-        const mainName = resolveItemName(s.mainItemId, s.mainItemName);
-        const chalName = resolveItemName(s.challengeItemId, s.challengeItemName);
-
-        const roleTags = [];
-        if (historyItemFilter !== 'all') {
-          if (s.mainItemId === historyItemFilter) {
-            roleTags.push(`<span class="role-tag role-tag-main">${escapeHtml(t('metroUseMain'))}</span>`);
-          }
-          if (s.challengeItemId === historyItemFilter && ((s.challengeSec || 0) > 0 || (s.challengesDone || 0) > 0 || reps.some(r => r.role === 'challenge'))) {
-            roleTags.push(`<span class="role-tag role-tag-chal">${escapeHtml(t('metroUseChallenge'))}</span>`);
-          }
-        }
-
-        const bpms = Array.from(new Set(reps.filter(r => r.bpm !== null && r.bpm !== undefined).map(r => r.bpm))).sort((a, b) => a - b);
-        const bpmSummary = bpms.length > 0 ? bpms.map(b => `${b} BPM`).join(', ') : (reps.length > 0 ? t('repNoMetro') : '');
-
-        const subtitle = historyItemFilter === 'all'
-          ? `${t('metroUseMain')}: ${mainName}${(s.challengesDone > 0 || (s.challengeSec || 0) > 0) ? ` • ${t('metroUseChallenge')}: ${chalName}` : ''}`
-          : bpmSummary;
-
-        return `
-          <div class="session-hist-card">
-            <div class="session-hist-top">
-              <div>
-                <span class="timeline-date">${escapeHtml(formatDateShort(s.dateISO))}</span>
-                <span style="font-size: 0.75rem; color: var(--muted); margin-left: 6px;">${escapeHtml(formatDurationShort(dur))}</span>
-              </div>
-              <div style="display: flex; align-items: center; gap: 6px;">
-                ${roleTags.join('')}
-                <button type="button" class="rep-mini-btn" onclick="deleteSessionRecord('${escapeHtml(s.id)}', this)">✕</button>
-              </div>
-            </div>
-            ${subtitle ? `<div class="timeline-sub">${escapeHtml(subtitle)}</div>` : ''}
-            ${historyItemFilter === 'all' && bpmSummary ? `<div class="timeline-sub" style="margin-top: -2px;">${escapeHtml(bpmSummary)}</div>` : ''}
-            ${st.total > 0 ? `
-              ${buildDistBarHtml(st, true)}
-              <div class="tempo-counts" style="font-size: 0.76rem;">
-                <span class="c-hard">▲ ${st.hard}</span>
-                <span class="c-medium">● ${st.medium}</span>
-                <span class="c-easy">✓ ${st.easy}</span>
-                <span style="color: var(--muted); font-weight: 600; margin-left: auto;">${escapeHtml(t('repTotalLabel'))}: ${st.total}</span>
-              </div>
-            ` : ''}
-          </div>
-        `;
-      }).join('');
-
-      cardsHtml.push(`
-        <div class="card">
-          <div class="section-title">${escapeHtml(historyItemFilter === 'all' ? t('evoRecentSessions') : t('evoTimelineTitle'))}</div>
-          ${timelineRowsHtml}
-        </div>
-      `);
-
-      dynamicEl.innerHTML = cardsHtml.join('');
     }
 
-    function selectItemFilterFromCard(itemId) {
+    function focusEvo(key) {
+      const el = document.querySelector(`#historyView [data-k="${key}"]`);
+      if (el) el.focus({ preventScroll: true });
+    }
+
+    function openItemReport(itemId) {
+      evoListScroll = window.scrollY;
       historyItemFilter = itemId;
+      evoUi = { tempo: false, all: false, session: null, menu: null, confirm: false };
+      evoPoint = null;
+      try {
+        history.pushState({ evo: 1 }, '');
+        evoPushed = true;
+      } catch (e) {}
       renderHistoryView();
-      window.scrollTo({ top: 0, behavior: 'smooth' });
+      window.scrollTo(0, Math.min(window.scrollY, document.getElementById('historyView').getBoundingClientRect().top + window.scrollY - 12));
+      focusEvo('title');
     }
 
-    function deleteSessionRecord(sessionId, btn) {
-      if (btn.dataset.confirm !== '1') {
-        btn.dataset.confirm = '1';
-        btn.textContent = t('btnConfirmDelete');
-        btn.classList.add('rep-mini-btn-danger');
-        setTimeout(() => {
-          if (btn && btn.dataset.confirm === '1') {
-            btn.dataset.confirm = '';
-            btn.textContent = '✕';
-            btn.classList.remove('rep-mini-btn-danger');
-          }
-        }, 3000);
+    // Volta à lista. keepPage: a pessoa só trocou de aba
+    function closeItemReport(keepPage) {
+      const was = historyItemFilter;
+      historyItemFilter = 'all';
+      if (evoPushed) {
+        evoPushed = false;
+        history.back();
+      }
+      if (keepPage || was === 'all') return;
+      renderHistoryView();
+      window.scrollTo(0, evoListScroll);
+      const btn = Array.from(document.querySelectorAll('#historyView .evo-item')).find(b => b.dataset.v === was);
+      if (btn) btn.focus({ preventScroll: true });
+    }
+
+    window.addEventListener('popstate', () => {
+      if (!evoPushed) return;
+      evoPushed = false;
+      if (currentTab === 'history') closeItemReport();
+    });
+    if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+
+    document.getElementById('historyView').addEventListener('click', e => {
+      const btn = e.target.closest('[data-act]');
+      if (!btn) return;
+      const v = btn.dataset.v;
+      const act = btn.dataset.act;
+      if (act === 'period') return setHistoryPeriod(v);
+      if (act === 'open') return openItemReport(v);
+      if (act === 'back') return closeItemReport();
+      if (act === 'share') return window.openEvolutionShare();
+      if (act === 'delete') return deleteSessionRecord(v);
+      if (act === 'tempo') evoUi.tempo = !evoUi.tempo;
+      if (act === 'all') {
+        evoUi.all = !evoUi.all;
+        evoUi.session = evoUi.menu = null;
+      }
+      if (act === 'session') evoUi.session = evoUi.session === v ? null : v;
+      if (act === 'menu') {
+        evoUi.menu = evoUi.menu === v ? null : v;
+        evoUi.confirm = false;
+      }
+      if (act === 'ask') evoUi.confirm = true;
+      const menu = evoUi.menu;
+      if (act === 'cancel') {
+        evoUi.menu = null;
+        evoUi.confirm = false;
+      }
+      renderHistoryView();
+      if (act === 'ask') focusEvo('cancel');
+      if (act === 'cancel') {
+        const more = Array.from(document.querySelectorAll('#historyView .evo-more')).find(b => b.dataset.v === menu);
+        if (more) more.focus({ preventScroll: true });
+      }
+    });
+
+    window.addEventListener('resize', drawEvoChart);
+
+    function deleteSessionRecord(sessionId) {
+      const before = sessionHistory;
+      sessionHistory = sessionHistory.filter(s => s.id !== sessionId);
+      if (!saveSessionHistory()) {
+        sessionHistory = before;
+        document.getElementById('evoDeleteError').textContent = t('evoDeleteFailed');
         return;
       }
-      sessionHistory = sessionHistory.filter(s => s.id !== sessionId);
-      saveSessionHistory();
-      renderHistoryView();
+      evoUi.menu = evoUi.session = null;
+      evoUi.confirm = false;
+      evoPoint = null;
+      // O item pode ter existido só nessa sessão
+      if (!getKnownItems().has(historyItemFilter)) closeItemReport();
+      else renderHistoryView();
+      focusEvo('title');
+    }
+
+    function buildPeriodReportText() {
+      const itemId = historyItemFilter;
+      const sessions = getFilteredSessions();
+      const reps = sessions.reduce((all, s) => all.concat(getSessionRepsForFilter(s, itemId)), []);
+      const sec = sessions.reduce((sum, s) => sum + getSessionTimeForFilter(s, itemId), 0);
+      const known = getKnownItems();
+      const counts = st => `▲ ${st.hard}  ● ${st.medium}  ✓ ${st.easy}`;
+      const periodLabel = t(historyPeriod === '7' ? 'period7' : historyPeriod === '30' ? 'period30' : 'periodAll');
+
+      const lines = [`Mustimer — ${itemId === 'all' ? t('tabHistory') : known.get(itemId)} (${periodLabel})`];
+      lines.push(`${formatDurationShort(sec)} · ${sessionsLabel(sessions.length)} · ${repsLabel(reps.length)}`);
+      if (reps.length) lines.push(counts(tallyReps(reps)) + `  (▲ ${t('repHard')}, ● ${t('repMedium')}, ✓ ${t('repEasy')})`);
+
+      if (itemId === 'all') {
+        lines.push('', `${t('tabLibrary')}:`);
+        for (const [id, name] of known) {
+          const rep = getItemReport(id);
+          if (!rep.rows.length) continue;
+          lines.push(`• ${name}: ${formatDurationShort(rep.sec)}, ${sessionsLabel(rep.rows.length)}` +
+            (rep.lastBpm === null ? '' : `, ${rep.lastBpm} BPM`) + (rep.stats.total ? ` — ${counts(rep.stats)}` : ''));
+        }
+        return lines.join('\n');
+      }
+
+      const rep = getItemReport(itemId);
+      lines.push('', `${t('evoFinalBpm')}: ${rep.lastBpm === null ? t('evoNoBpm') : `${rep.lastBpm} BPM${rep.delta === null ? '' : ` (${formatDelta(rep.delta)})`}`}${rep.beatsLabel ? ` · ${rep.beatsLabel}` : ''}`);
+      if (rep.stats.total) {
+        lines.push('', `${t('evoByTempo')}:`);
+        for (const g of groupByBpmRange(rep.reps)) lines.push(`• ${g.label}: ${counts(g.stats)}`);
+      }
+      lines.push('', `${t('kpiSessions')}:`);
+      for (const row of rep.rows) {
+        const m = row.metro;
+        const st = tallyReps(row.reps);
+        lines.push(`• ${formatDay(row.s.dateISO)} · ${formatDurationShort(row.sec)}` +
+          (m.end === null ? '' : ` · ${m.start === m.end ? m.end : `${m.start} → ${m.end}`} BPM`) + (st.total ? ` — ${counts(st)}` : ''));
+      }
+      return lines.join('\n');
     }
 
     function copyPeriodReport() {
-      const sessions = getFilteredSessions();
-      if (sessions.length === 0) return;
-
-      const periodLabel = historyPeriod === '7' ? t('period7') : historyPeriod === '30' ? t('period30') : t('periodAll');
-      const filterLabel = historyItemFilter === 'all'
-        ? t('allItemsOption')
-        : resolveItemName(historyItemFilter, '');
-
-      let totalSec = 0;
-      let allReps = [];
-      for (const s of sessions) {
-        totalSec += getSessionTimeForFilter(s, historyItemFilter);
-        allReps = allReps.concat(getSessionRepsForFilter(s, historyItemFilter));
-      }
-
-      const lines = [];
-      lines.push(`Mustimer — ${t('evoTitle')} (${periodLabel})`);
-      lines.push(`${t('filterByItemLabel')}: ${filterLabel}`);
-      lines.push(`${t('kpiTime')}: ${formatDurationShort(totalSec)} | ${t('kpiSessions')}: ${sessions.length} | ${t('kpiReps')}: ${allReps.length}`);
-
-      if (allReps.length > 0) {
-        const overall = tallyReps(allReps);
-        lines.push(`${t('repHard')}: ${overall.hard} (${overall.hardPct}%) | ${t('repMedium')}: ${overall.medium} (${overall.mediumPct}%) | ${t('repEasy')}: ${overall.easy} (${overall.easyPct}%)`);
-        lines.push('');
-        lines.push(`${t('evoByTempoTitle')}:`);
-        for (const g of groupByBpm(allReps)) {
-          lines.push(`• ${formatBpmLabel(g.bpm)} (${g.stats.total}): ${t('repHard')} ${g.stats.hard}, ${t('repMedium')} ${g.stats.medium}, ${t('repEasy')} ${g.stats.easy}`);
-        }
-      }
-
-      lines.push('');
-      lines.push(`${t('evoRecentSessions')}:`);
-      for (const s of sessions.slice(0, 15)) {
-        const reps = getSessionRepsForFilter(s, historyItemFilter);
-        const st = tallyReps(reps);
-        const dur = formatDurationShort(getSessionTimeForFilter(s, historyItemFilter));
-        const bpms = Array.from(new Set(reps.filter(r => r.bpm !== null && r.bpm !== undefined).map(r => r.bpm))).sort((a, b) => a - b);
-        const bpmStr = bpms.length ? ` [${bpms.join('/')} BPM]` : '';
-        const repStr = st.total ? ` — ▲${st.hard} ●${st.medium} ✓${st.easy}` : '';
-        const itemNames = historyItemFilter === 'all'
-          ? ` (${resolveItemName(s.mainItemId, s.mainItemName)})`
-          : '';
-        lines.push(`• ${formatDateShort(s.dateISO)} • ${dur}${itemNames}${bpmStr}${repStr}`);
-      }
-
-      copyTextWithFeedback(lines.join('\n'), document.getElementById('copyPeriodReportBtn'), 'btnSharePeriod');
+      if (getFilteredSessions().length === 0) return;
+      copyTextWithFeedback(buildPeriodReportText(), document.getElementById('copyPeriodReportBtn'), 'btnSharePeriod');
     }
 
     // --- ABA BIBLIOTECA & BACKUP ---
@@ -5406,6 +5553,27 @@
       renderUI();
     }
 
+    // Guarda o BPM inicial e o final de cada assunto, para a Evolução. Um andamento só conta depois de
+    // 5 s, para não valer o valor de passagem de quem ainda está ajustando; marcar uma repetição conta já
+    function noteMetro(now) {
+      const role = now ? getActiveStudyTopic() : state.mode;
+      if ((role !== 'main' && role !== 'challenge') || !isMetroEnabledForTopic(role)) {
+        state.metroHeld = null;
+        return;
+      }
+      const chal = role === 'challenge';
+      const bpm = chal ? state.metroBpmChallenge : state.metroBpmMain;
+      const held = state.metroHeld && state.metroHeld.role === role && state.metroHeld.bpm === bpm
+        ? state.metroHeld : { role, bpm, sec: 0 };
+      if (!now) held.sec++;
+      state.metroHeld = held;
+      if (!now && held.sec < 5) return;
+      if (!state.metroUsed) state.metroUsed = {};
+      const used = state.metroUsed[role] || (state.metroUsed[role] = { start: bpm });
+      used.end = bpm;
+      used.beats = (chal ? state.metroBeatsChallenge : state.metroBeatsMain) || state.metroBeats;
+    }
+
     function advanceOneSecond() {
       state.elapsedSec++;
       if (state.mode === 'main') {
@@ -5413,6 +5581,8 @@
       } else if (state.mode === 'challenge') {
         state.challengeElapsedSec++;
       }
+
+      noteMetro();
 
       state.totalSecLeft--;
 
@@ -6765,34 +6935,6 @@
 
 <!-- === COMPARTILHAR EVOLUÇÃO EM PNG (MUSTIMER) === -->
 <style>
-  #historyView .summary-header {
-    flex-wrap: wrap;
-    row-gap: 8px;
-  }
-  #mts-header-actions {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    flex-wrap: wrap;
-  }
-  #mts-share-open-btn {
-    display: inline-flex;
-    align-items: center;
-    gap: 5px;
-    background: var(--primary, #3b82f6);
-    color: #fff;
-    border: none;
-    border-radius: 8px;
-    padding: 6px 11px;
-    font-size: 0.78rem;
-    font-weight: 700;
-    cursor: pointer;
-    touch-action: manipulation;
-    white-space: nowrap;
-  }
-  #mts-share-open-btn:hover {
-    background: var(--primary-hover, #2563eb);
-  }
   #mts-overlay {
     position: fixed;
     inset: 0;
@@ -7027,6 +7169,8 @@
         <span id="mts-copy-label">Copiar</span>
       </button>
     </div>
+
+    <button id="copyPeriodReportBtn" type="button" class="rep-mini-btn" data-i18n="btnSharePeriod" onclick="copyPeriodReport()">Copiar relatório</button>
 
     <div id="mts-status"></div>
   </div>
@@ -7333,45 +7477,16 @@
       dateRangeStr = sMin === sMax ? sMin : (sMin + ' – ' + sMax);
     }
 
-    var filterName = filterId === 'all' ? t('allItemsOption') : resolveItemName(filterId, '—');
+    var filterName = filterId === 'all' ? t('allItemsOption') : (getKnownItems().get(filterId) || '—');
+    var itemReport = filterId === 'all' ? null : getItemReport(filterId);
 
     var itemList = [];
     if (filterId === 'all') {
-      var map = new Map();
-      var ensure = function (id, fb) {
-        if (!id) return null;
-        if (!map.has(id)) {
-          map.set(id, { id: id, name: resolveItemName(id, fb), sessionIds: new Set(), sec: 0, reps: [], lastTs: 0 });
-        }
-        return map.get(id);
-      };
-      sessions.forEach(function (sess) {
-        var ts = new Date(sess.dateISO).getTime();
-        var m = ensure(sess.mainItemId, sess.mainItemName);
-        if (m) {
-          m.sessionIds.add(sess.id);
-          m.sec += (sess.mainSec || 0);
-          if (ts > m.lastTs) m.lastTs = ts;
-        }
-        var chalUsed = (sess.challengeSec || 0) > 0 || (sess.challengesDone || 0) > 0 || (sess.repLog || []).some(function (r) { return r.role === 'challenge'; });
-        if (chalUsed && sess.challengeItemId) {
-          var c = ensure(sess.challengeItemId, sess.challengeItemName);
-          if (c) {
-            c.sessionIds.add(sess.id);
-            c.sec += (sess.challengeSec || 0);
-            if (ts > c.lastTs) c.lastTs = ts;
-          }
-        }
-        (sess.repLog || []).forEach(function (r) {
-          var e = ensure(r.itemId, r.itemName);
-          if (e) {
-            e.sessionIds.add(sess.id);
-            e.reps.push(r);
-            if (ts > e.lastTs) e.lastTs = ts;
-          }
-        });
+      getKnownItems().forEach(function (name, id) {
+        var rep = getItemReport(id);
+        if (rep.rows.length) itemList.push({ name: name, rep: rep });
       });
-      itemList = Array.from(map.values()).sort(function (a, b) { return b.lastTs - a.lastTs; });
+      itemList.sort(function (a, b) { return b.rep.lastTs - a.rep.lastTs; });
     }
 
     var chartSessions = sessions.slice(0, 10).reverse().map(function (sess) {
@@ -7392,7 +7507,8 @@
       totalSec: totalSec,
       allReps: allReps,
       overallStats: tallyReps(allReps),
-      bpmGroups: allReps.length > 0 ? groupByBpm(allReps) : [],
+      bpmGroups: allReps.length > 0 ? groupByBpmRange(allReps) : [],
+      itemReport: itemReport,
       itemList: itemList,
       chartSessions: chartSessions
     };
@@ -7416,6 +7532,9 @@
     H += 28 + 12 + 30 + (cleanName ? 24 : 0) + 22 + 20; // header
     H += 78 + 16; // KPIs
     if (data.allReps.length > 0) H += 118 + 16; // overall dist
+    var bpmRows = data.itemReport ? data.itemReport.rows.slice(0, 30).reverse() : [];
+    var hasBpm = data.itemReport && data.itemReport.lastBpm !== null;
+    if (data.itemReport) H += (hasBpm ? 262 : 104) + 16; // BPM final por sessão
     if (data.chartSessions.length > 0) H += 248 + 16; // session chart
     if (visibleBpms.length > 0) {
       H += 56 + visibleBpms.length * 32 + (extraBpms > 0 ? 22 : 0) + 16;
@@ -7535,6 +7654,85 @@
       ctx.fillText(k.val, kx + kpiW / 2, y + 38);
     });
     y += 94;
+
+    // Card: BPM final por sessão (relatório de um item)
+    if (data.itemReport) {
+      var mH = hasBpm ? 262 : 104;
+      roundRectPath(ctx, PAD, y, IW, mH, 14);
+      ctx.fillStyle = '#1e293b';
+      ctx.fill();
+      ctx.strokeStyle = '#334155';
+      ctx.stroke();
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'top';
+      ctx.font = '700 12px ' + FONT;
+      ctx.fillStyle = '#94a3b8';
+      ctx.fillText(t('evoFinalBpm').toUpperCase(), PAD + 18, y + 16);
+      if (data.itemReport.beatsLabel) {
+        ctx.textAlign = 'right';
+        ctx.font = '600 13px ' + FONT;
+        ctx.fillStyle = '#cbd5e1';
+        ctx.fillText(data.itemReport.beatsLabel, PAD + IW - 18, y + 15);
+        ctx.textAlign = 'left';
+      }
+      if (!hasBpm) {
+        ctx.font = '700 17px ' + FONT;
+        ctx.fillStyle = '#f8fafc';
+        ctx.fillText(t('evoNoBpm'), PAD + 18, y + 48);
+      } else {
+        ctx.font = '800 34px ' + FONT;
+        ctx.fillStyle = '#f8fafc';
+        var bigTxt = data.itemReport.lastBpm + ' BPM';
+        ctx.fillText(bigTxt, PAD + 18, y + 40);
+        if (data.itemReport.delta !== null) {
+          var bigW = ctx.measureText(bigTxt).width;
+          ctx.font = '700 17px ' + FONT;
+          ctx.fillStyle = '#93c5fd';
+          ctx.fillText(formatDelta(data.itemReport.delta), PAD + 34 + bigW, y + 54);
+        }
+        var bv = bpmRows.map(function (row) { return row.metro.end; });
+        var known = bv.filter(function (v) { return v !== null; });
+        var bMin = Math.min.apply(null, known);
+        var bMax = Math.max.apply(null, known);
+        var bTop = y + 118;
+        var bBot = y + 212;
+        var bX = function (i) { return known.length < 2 ? PAD + IW / 2 : PAD + 40 + i * (IW - 80) / (bv.length - 1); };
+        var bY = function (v) { return bMax === bMin ? (bTop + bBot) / 2 : bBot - (v - bMin) * (bBot - bTop) / (bMax - bMin); };
+        ctx.strokeStyle = '#60a5fa';
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        bv.forEach(function (v, i) {
+          if (v === null) return;
+          if (i > 0 && bv[i - 1] !== null) ctx.lineTo(bX(i), bY(v));
+          else ctx.moveTo(bX(i), bY(v));
+        });
+        ctx.stroke();
+        ctx.lineWidth = 1;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        var few = bv.length <= 12;
+        var lastI = bv.length - 1;
+        while (bv[lastI] === null) lastI--;
+        var firstI = 0;
+        while (bv[firstI] === null) firstI++;
+        bv.forEach(function (v, i) {
+          if (v === null) return;
+          ctx.fillStyle = '#60a5fa';
+          ctx.beginPath();
+          ctx.arc(bX(i), bY(v), few ? 5 : 3.5, 0, Math.PI * 2);
+          ctx.fill();
+          if (few || i === firstI || i === lastI) {
+            ctx.font = '700 13px ' + FONT;
+            ctx.fillStyle = '#f8fafc';
+            ctx.fillText(String(v), bX(i), bY(v) - 16);
+            ctx.font = '600 11px ' + FONT;
+            ctx.fillStyle = '#94a3b8';
+            ctx.fillText(fmtDayMonth(new Date(bpmRows[i].s.dateISO)), bX(i), y + 240);
+          }
+        });
+      }
+      y += mH + 16;
+    }
 
     // Card: Distribuição Geral
     if (data.allReps.length > 0) {
@@ -7735,7 +7933,7 @@
         ctx.textAlign = 'left';
         ctx.font = '700 13px ' + FONT;
         ctx.fillStyle = '#f8fafc';
-        var bpmLabel = formatBpmLabel(g.bpm) + ' (' + g.stats.total + ')';
+        var bpmLabel = g.label + ' (' + g.stats.total + ')';
         ctx.fillText(fitText(ctx, bpmLabel, 178), PAD + 18, ry + 11);
 
         drawStackedBar(ctx, PAD + 206, ry + 5, 290, 12, g.stats, 6);
@@ -7781,11 +7979,9 @@
 
       var iy = y + 44;
       visibleItems.forEach(function (it) {
-        var st = tallyReps(it.reps);
-        var bpms = Array.from(new Set(it.reps.filter(function (r) { return r.bpm !== null && r.bpm !== undefined; }).map(function (r) { return r.bpm; }))).sort(function (a, b) { return a - b; });
-        var bpmTxt = bpms.length === 0 ? '' : bpms.length === 1 ? ' • ' + bpms[0] + ' BPM' : ' • ' + bpms[0] + '–' + bpms[bpms.length - 1] + ' BPM';
-        var sessTxt = it.sessionIds.size === 1 ? t('sessionCountOne') : t('sessionsCountShort', { n: it.sessionIds.size });
-        var metaTxt = formatDurationShort(it.sec) + ' • ' + sessTxt + bpmTxt + ' • ' + t('repsCountShort', { n: st.total });
+        var st = it.rep.stats;
+        var metaTxt = formatDurationShort(it.rep.sec) + ' • ' + sessionsLabel(it.rep.rows.length) +
+          (it.rep.lastBpm === null ? '' : ' • ' + it.rep.lastBpm + ' BPM') + ' • ' + t('repsCountShort', { n: it.rep.reps.length });
 
         ctx.textAlign = 'left';
         ctx.textBaseline = 'top';
@@ -7834,6 +8030,7 @@
   var currentFileName = 'mustimer-evolucao.png';
   var currentReportMeta = null;
   var previewTimer = null;
+  var opener = null;
 
   var overlay = document.getElementById('mts-overlay');
   var closeBtn = document.getElementById('mts-close-btn');
@@ -7944,8 +8141,7 @@
     document.getElementById('mts-native-label').textContent = s('nativeBtn');
     document.getElementById('mts-dl-label').textContent = s('dlBtn');
     document.getElementById('mts-copy-label').textContent = s('copyBtn');
-    var openBtnText = document.getElementById('mts-share-open-text');
-    if (openBtnText) openBtnText.textContent = s('btnShare');
+    closeBtn.setAttribute('aria-label', t('btnCancel'));
   }
 
   function openShareModal() {
@@ -7956,11 +8152,15 @@
       nameInput.value = localStorage.getItem(NAME_KEY) || '';
     } catch (e) {}
     overlay.classList.add('mts-open');
+    opener = document.activeElement;
+    closeBtn.focus({ preventScroll: true });
     refreshPreview();
   }
 
   function closeShareModal() {
     overlay.classList.remove('mts-open');
+    if (opener && opener.isConnected) opener.focus({ preventScroll: true });
+    opener = null;
   }
 
   nameInput.addEventListener('input', function () {
@@ -8039,64 +8239,7 @@
     });
   });
 
-  function syncShareButtonVisibility() {
-    var copyReportBtn = document.getElementById('copyPeriodReportBtn');
-    var openBtn = document.getElementById('mts-share-open-btn');
-    if (!copyReportBtn || !openBtn) return;
-    openBtn.classList.toggle('hidden', copyReportBtn.classList.contains('hidden'));
-    syncModalTexts();
-  }
-
-  function mountShareButton() {
-    var copyReportBtn = document.getElementById('copyPeriodReportBtn');
-    if (!copyReportBtn || document.getElementById('mts-share-open-btn')) return;
-
-    // Deixa o "Copiar relatório" como botão secundário para destacar o "Compartilhar"
-    copyReportBtn.classList.remove('rep-mini-btn-primary');
-
-    var actionsWrap = document.createElement('div');
-    actionsWrap.id = 'mts-header-actions';
-    copyReportBtn.parentNode.insertBefore(actionsWrap, copyReportBtn);
-    actionsWrap.appendChild(copyReportBtn);
-
-    var shareBtn = document.createElement('button');
-    shareBtn.id = 'mts-share-open-btn';
-    shareBtn.type = 'button';
-    shareBtn.innerHTML =
-      '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
-        '<circle cx="18" cy="5" r="3"></circle><circle cx="6" cy="12" r="3"></circle><circle cx="18" cy="19" r="3"></circle>' +
-        '<line x1="8.59" y1="13.51" x2="15.42" y2="17.49"></line><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"></line>' +
-      '</svg>' +
-      '<span id="mts-share-open-text"></span>';
-    shareBtn.addEventListener('click', openShareModal);
-    actionsWrap.appendChild(shareBtn);
-
-    if (typeof window.renderHistoryView === 'function') {
-      var origRenderHistory = window.renderHistoryView;
-      window.renderHistoryView = function () {
-        var r = origRenderHistory.apply(this, arguments);
-        syncShareButtonVisibility();
-        return r;
-      };
-    }
-
-    if (typeof window.setLanguage === 'function') {
-      var origSetLang = window.setLanguage;
-      window.setLanguage = function () {
-        var r = origSetLang.apply(this, arguments);
-        syncShareButtonVisibility();
-        return r;
-      };
-    }
-
-    syncShareButtonVisibility();
-  }
-
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', mountShareButton);
-  } else {
-    mountShareButton();
-  }
+  window.openEvolutionShare = openShareModal;
 })();
 </script>
 <!-- === FIM COMPARTILHAR EVOLUÇÃO EM PNG (MUSTIMER) === -->
